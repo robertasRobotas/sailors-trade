@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Table widget: liquid glass</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:Inter,system-ui,sans-serif}
+a{color:#4b5563}a:hover{color:#111827}
+.dw-x:hover{background:rgba(255,255,255,.7)}
+.dw-range{width:100%;accent-color:#5B47F0}
+.dw-play{border:1px solid rgba(42,36,51,.2);background:rgba(255,255,255,.6);border-radius:18px;height:36px;font:600 13px Inter,sans-serif;color:#2A2433;cursor:pointer}
+.dw-play:hover{background:#fff}
+</style>
+</helmet>
+<div style="width: 480px; height: 700px; box-sizing: border-box; background: radial-gradient(circle at 50% 38%, #F4EFE8 0%, #E4DBCF 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; padding: 40px">
+
+<div style="position: relative; width: 252px; box-sizing: border-box; padding: 14px 14px 12px; border-radius: 28px; background: rgba(255,255,255,0.42); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); border: 1px solid rgba(255,255,255,0.85); box-shadow: inset 0 1px 0 rgba(255,255,255,0.9), 0 24px 60px rgba(60,40,20,0.18), 0 2px 6px rgba(60,40,20,0.08); display: flex; flex-direction: column; gap: 12px; color: #1F1B2E">
+  <div style="position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 20">
+    <sc-for list="{{confetti}}" as="c" hint-placeholder-count="0">
+      <span style="{{c.style}}"></span>
+    </sc-for>
+  </div>
+
+  <div style="display: flex; align-items: center; justify-content: space-between; padding-left: 4px">
+    <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: #4A4458">Rewards</span>
+    <button class="dw-x" aria-label="Close discount widget" style="width: 30px; height: 30px; border: 1px solid rgba(255,255,255,0.9); border-radius: 15px; background: rgba(255,255,255,0.45); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+      <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#4A4458" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>
+    </button>
+  </div>
+
+  <div style="display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 20px; background: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.95)">
+    <div style="flex: none; width: 60px; height: 60px; border-radius: 30px; background: radial-gradient(circle at 34% 30%, {{accentLight}} 0%, {{accent}} 62%, {{accentDeep}} 100%); box-shadow: 0 8px 20px {{accentShadow}}; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #FFFFFF; transform: {{heroScale}}">
+      <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 700; line-height: 1">{{currentLabel}}</span>
+      <span style="font-size: 7px; font-weight: 700; letter-spacing: 0.16em; margin-top: 2px">OFF NOW</span>
+    </div>
+    <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; opacity: {{footOp}}; transform: {{footTf}}">
+      <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 1px">
+          <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 18px; font-weight: 700; line-height: 1.05">{{leftFmt}}</span>
+          <span style="font-size: 11px; color: #4A4458; white-space: nowrap">to unlock <b style="color: {{accentDeep}}">{{nextLabel}} off</b></span>
+        </div>
+      </sc-if>
+      <sc-if value="{{isMax}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; gap: 1px">
+          <span style="font-family: 'Space Grotesk', Inter, sans-serif; font-size: 15px; font-weight: 700; line-height: 1.05; color: {{accentDeep}}">Maxed out</span>
+          <span style="font-size: 10px; color: #4A4458; white-space: nowrap">Best price unlocked</span>
+        </div>
+      </sc-if>
+      <div style="position: relative; height: 8px; border-radius: 4px; background: rgba(31,27,46,0.08); overflow: hidden">
+        <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {{barW}}%; border-radius: 4px; background: linear-gradient(90deg, {{accentLight}}, {{accent}})"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 2px">
+    <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+      <div style="{{r.rowStyle}}">
+        <span style="{{r.iconStyle}}">
+          <sc-if value="{{r.isReached}}" hint-placeholder-val="{{ false }}">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.2l2.3 2.3 4.7-5"/></svg>
+          </sc-if>
+        </span>
+        <span style="{{r.textStyle}}">Spend {{r.amount}}</span>
+        <span style="position: relative; margin-left: auto; display: inline-flex">
+          <span style="{{r.pillStyle}}">{{r.label}} off</span>
+          <span style="position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none">
+            <span style="{{r.ringStyle}}"></span>
+            <sc-for list="{{r.sparks}}" as="k" hint-placeholder-count="0">
+              <span style="{{k.style}}"></span>
+            </sc-for>
+          </span>
+        </span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+
+<div style="width: 240px; display: flex; flex-direction: column; gap: 10px; color: #2A2433">
+  <label for="dw-t" style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 500"><span>Preview cart</span><span style="font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700">{{cartFmt}}</span></label>
+  <input id="dw-t" class="dw-range" type="range" min="0" max="7500" step="10" value="{{cartVal}}" onChange="{{onCart}}">
+  <button class="dw-play" onClick="{{togglePlay}}">{{playLabel}}</button>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":480,"height":700}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { cart: 0, shown: 0, playing: true, t: 0 };
+    this.hold = 0; this.prevTier = 0; this.burst = null; this.last = 0;
+  }
+  componentDidMount() {
+    const loop = (now) => {
+      const dt = this.last ? Math.min(64, now - this.last) : 16;
+      this.last = now;
+      let { cart, shown, playing } = this.state;
+      if (playing) {
+        if (cart >= 7000) {
+          this.hold += dt;
+          if (this.hold > 3400) { this.hold = 0; cart = 0; shown = 0; this.prevTier = 0; this.burst = null; }
+        } else cart = Math.min(7000, cart + dt * 0.95);
+      }
+      shown += (cart - shown) * Math.min(1, dt / 110);
+      if (Math.abs(cart - shown) < 0.5) shown = cart;
+      const tier = Math.floor(Math.min(shown, 7000) / 1000);
+      if (tier > this.prevTier) this.burst = { tier, start: now };
+      this.prevTier = tier;
+      this.setState({ cart, shown, t: now });
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  shade(hex, amt) {
+    const n = parseInt(hex.slice(1), 16);
+    const f = c => Math.max(0, Math.min(255, Math.round(amt > 0 ? c + (255 - c) * amt : c * (1 + amt))));
+    const r = f(n >> 16), g = f((n >> 8) & 255), b = f(n & 255);
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+  }
+  heatColor(x) {
+    const stops = [[0, [47, 107, 255]], [0.35, [122, 75, 255]], [0.65, [240, 56, 154]], [0.85, [255, 74, 61]], [1, [240, 36, 36]]];
+    let i = 0; while (i < stops.length - 2 && x > stops[i + 1][0]) i++;
+    const [a, ca] = stops[i], [b, cb] = stops[i + 1], k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return '#' + ca.map((v, j) => Math.round(v + (cb[j] - v) * k).toString(16).padStart(2, '0')).join('');
+  }
+  renderVals() {
+    const { cart, shown, t } = this.state, max = 7000;
+    const clamp = v => Math.max(0, Math.min(1, v)), out3 = p => 1 - Math.pow(1 - p, 3);
+    const back = p => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+    const accent = this.heatColor(clamp(shown / max));
+    const accentLight = this.shade(accent, 0.4), accentDeep = this.shade(accent, -0.38);
+    const tiers = [1, 2, 3, 4, 5, 6, 7].map(p => ({ amount: p * 1000, pct: p }));
+    const reached = tiers.filter(x => shown >= x.amount);
+    const current = reached.length ? reached[reached.length - 1].pct : 0;
+    const next = tiers.find(x => shown < x.amount);
+    const money = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const b = this.burst, age = b ? t - b.start : 1e9;
+    const pa = b ? clamp((age - 260) / 520) : 1;
+    const footA = b ? clamp((age - 120) / 480) : 1;
+    const hidden = 'opacity: 0';
+    const rows = tiers.map(x => {
+      const isR = shown >= x.amount, isN = !!(next && next.amount === x.amount), isC = x.pct === current;
+      const bursting = !!(b && b.tier === x.pct && age < 1200);
+      let pop = 1;
+      if (bursting) { const p = clamp(age / 520); pop = 1 + 0.45 * Math.sin(Math.PI * p) * (1 - 0.35 * p); }
+      const rowBase = 'display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 8px 0 10px; border-radius: 14px; box-sizing: border-box; ';
+      let rowStyle = rowBase + 'background: transparent';
+      if (isN) rowStyle = rowBase + 'background: rgba(255,255,255,' + (0.7 * pa).toFixed(3) + '); box-shadow: 0 0 0 1px rgba(255,255,255,' + (0.95 * pa).toFixed(3) + ')';
+      if (isC) rowStyle = rowBase + 'background: transparent; position: relative; z-index: 5';
+      const iconBase = 'flex: none; width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; ';
+      let iconStyle = iconBase + 'border: 1.5px solid rgba(31,27,46,0.2)';
+      if (isR) iconStyle = iconBase + 'background: ' + accent;
+      if (isN) iconStyle = iconBase + 'border: 1.5px dashed ' + accent + '; opacity: ' + (0.4 + 0.6 * pa).toFixed(3);
+      let textStyle = 'font-size: 13px; font-weight: 500; color: #6B6478';
+      if (isR) textStyle = 'font-size: 13px; font-weight: 500; color: #4A4458';
+      if (isN) textStyle = 'font-size: 13px; font-weight: 700; color: #1F1B2E';
+      const pillBase = 'display: inline-block; font-family: Space Grotesk, Inter, sans-serif; font-size: 12px; font-weight: 700; line-height: 22px; padding: 0 9px; border-radius: 11px; white-space: nowrap; box-sizing: border-box; ';
+      let pillStyle = pillBase + 'color: #6B6478; background: rgba(31,27,46,0.05)';
+      if (isR) pillStyle = pillBase + 'color: ' + accentDeep + '; background: rgba(255,255,255,0.7)';
+      if (isC) pillStyle = pillBase + 'color: #FFFFFF; background: ' + accentDeep + '; box-shadow: 0 4px 12px ' + accent + '66, 0 0 ' + Math.round(18 * (pop - 1) / 0.45) + 'px ' + Math.round(10 * (pop - 1) / 0.45) + 'px ' + accentLight + '; transform: scale(' + pop.toFixed(3) + ')';
+      if (isN) pillStyle = pillBase + 'color: ' + accentDeep + '; background: rgba(255,255,255,0.9); border: 1.5px dashed ' + accent + '; line-height: 19px; opacity: ' + pa.toFixed(3) + '; transform: scale(' + (0.55 + 0.45 * back(pa)).toFixed(3) + ')';
+      let ringStyle = hidden, sparks = [];
+      if (bursting) {
+        const top = x.pct === 7;
+        const pr = clamp(age / 650), er = out3(pr);
+        ringStyle = 'position: absolute; left: -30px; top: -13px; width: 56px; height: 22px; border-radius: 13px; border: 2px solid ' + (top ? '#FFB020' : accent) + '; opacity: ' + (0.9 * (1 - pr)).toFixed(3) + '; transform: scale(' + (1 + 0.35 * er).toFixed(3) + ',' + (1 + 0.8 * er).toFixed(3) + ')';
+        const n = top ? 18 : 14, cols = top ? ['#FF3B3B', '#FFB020', '#FFD84D', '#FF6A3D'] : [accent, accentLight, accentDeep];
+        sparks = Array.from({ length: n }, (_, i) => {
+          const delay = top ? (i % 3) * 50 : 0, ps = clamp((age - delay) / (top ? 760 : 600)), es = out3(ps);
+          const ang = i * 360 / n + (i % 2 ? 8 : 0), rad = ang * Math.PI / 180;
+          const r0 = 1 / Math.sqrt(Math.pow(Math.sin(rad) / 27, 2) + Math.pow(Math.cos(rad) / 12, 2));
+          const d = top ? (i % 2 ? 14 : 24) : (i % 2 ? 8 : 15);
+          const dist = r0 * pop + 2 + d * es, h = top ? 9 : 7;
+          return { style: 'position: absolute; left: -1.5px; top: -' + (h / 2) + 'px; width: 3px; height: ' + h + 'px; border-radius: 2px; background: ' + cols[i % cols.length] + '; opacity: ' + (ps <= 0 ? 0 : (1 - ps)).toFixed(3) + '; transform: rotate(' + ang + 'deg) translateY(' + (-dist).toFixed(1) + 'px) scaleY(' + (1 - 0.7 * ps).toFixed(3) + ')' };
+        });
+      }
+      return { amount: '$' + x.amount.toLocaleString('en-US'), label: x.pct + '%', isReached: isR, rowStyle, iconStyle, textStyle, pillStyle, ringStyle, sparks };
+    });
+    let confetti = [];
+    if (b && b.tier === 7 && age < 2600) {
+      const cols = ['#FF3B3B', '#FFB020', '#FFD84D', '#2EC4FF', '#7A4BFF', '#FF4FA3', '#22D39A'];
+      const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+      confetti = Array.from({ length: 64 }, (_, i) => {
+        const tt = Math.max(0, age - rnd(i, 9) * 90);
+        const x0 = 30 + rnd(i, 1) * 192, y0 = 24;
+        const vx = (rnd(i, 2) - 0.5) * 0.36, vy = -0.22 - rnd(i, 3) * 0.32, g = 0.00055;
+        const drag = 1 - Math.min(0.55, tt / 3000);
+        const xx = x0 + vx * tt * drag + Math.sin(tt * 0.006 + i) * 6 * Math.min(1, tt / 400);
+        const yy = y0 + vy * tt + 0.5 * g * tt * tt;
+        const rot = rnd(i, 4) * 360 + tt * (0.25 + rnd(i, 5) * 0.4) * (i % 2 ? 1 : -1);
+        const flip = Math.cos(tt * (0.008 + rnd(i, 6) * 0.01) + i).toFixed(3);
+        const op = tt < 1700 ? 1 : Math.max(0, 1 - (tt - 1700) / 700);
+        const w = 4 + Math.round(rnd(i, 7) * 3), h = i % 4 === 0 ? w : w + 4;
+        return { style: 'position: absolute; left: ' + xx.toFixed(1) + 'px; top: ' + yy.toFixed(1) + 'px; width: ' + w + 'px; height: ' + h + 'px; border-radius: ' + (i % 4 === 0 ? '50%' : '1.5px') + '; background: ' + cols[i % cols.length] + '; opacity: ' + op.toFixed(3) + '; transform: rotate(' + rot.toFixed(0) + 'deg) scaleX(' + flip + ')' };
+      });
+    }
+    let hero = 1;
+    if (b && age < 500) hero = 1 + 0.12 * Math.sin(Math.PI * (age / 500));
+    const prevAmt = current * 1000, barW = next ? clamp((shown - prevAmt) / (next.amount - prevAmt)) * 100 : 100;
+    return {
+      accent, accentLight, accentDeep, accentShadow: accent + '55',
+      rows, confetti,
+      footOp: footA.toFixed(3), footTf: 'translateY(' + (6 * (1 - out3(footA))).toFixed(1) + 'px)',
+      heroScale: 'scale(' + hero.toFixed(3) + ')',
+      barW: barW.toFixed(2),
+      currentLabel: current + '%',
+      hasNext: !!next, isMax: !next,
+      nextLabel: next ? next.pct + '%' : '',
+      leftFmt: next ? money(Math.max(0, next.amount - shown)) : '',
+      cartFmt: money(shown), cartVal: Math.round(cart),
+      onCart: e => this.setState({ cart: Number(e.target.value), playing: false }),
+      togglePlay: () => { this.hold = 0; this.setState({ playing: !this.state.playing, cart: this.state.cart >= 7000 ? 0 : this.state.cart }); },
+      playLabel: this.state.playing ? 'Pause animation' : 'Play animation'
+    };
+  }
+}
+</script>
+</body>
+</html>

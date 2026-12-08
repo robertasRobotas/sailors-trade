@@ -1,0 +1,4 @@
+.dw-x:hover{opacity:.7}
+.dw-range-stepper{width:100%;accent-color:#1E2A4A}
+.dw-play-stepper{border:2px solid #1E2A4A;background:#FFFFFF;border-radius:6px;height:38px;font:700 14px 'DM Sans',system-ui,sans-serif;color:#1E2A4A;cursor:pointer}
+.dw-play-stepper:hover{background:#E3E8F2}

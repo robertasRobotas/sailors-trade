@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Circle widget: refined ring</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Manrope',system-ui,sans-serif}
+.dw-x:hover{opacity:.7}
+.dw-range{width:100%;accent-color:#16213E}
+.dw-play{border:2px solid #16213E;background:#FFFFFF;border-radius:6px;height:38px;font:700 14px 'Manrope',system-ui,sans-serif;color:#16213E;cursor:pointer}
+.dw-play:hover{background:#E9EDF5}
+</style>
+</helmet>
+<div style="width: 480px; height: 700px; box-sizing: border-box; background-color: #F3F5F9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; padding: 40px">
+
+<div style="position: relative; box-sizing: border-box; width: 236px; padding: 10px 12px 14px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 1px 0 rgba(22,33,62,0.04), 0 12px 32px rgba(22,33,62,0.12); color: #16213E; display: flex; flex-direction: column; align-items: center; gap: 2px">
+  <div style="position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 30">
+    <sc-for list="{{confetti}}" as="c" hint-placeholder-count="0">
+      <span style="{{c.style}}"></span>
+    </sc-for>
+  </div>
+  <div style="width: 100%; display: flex; justify-content: flex-end; height: 8px; position: relative; z-index: 3">
+    <button class="dw-x" aria-label="Close discount widget" style="width: 26px; height: 26px; margin: -2px -2px 0 0; border: 0; border-radius: 13px; background: #F1F3F8; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+      <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="#16213E" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10"/></svg>
+    </button>
+  </div>
+  <div style="position: relative; width: 210px; height: 222px">
+    <svg width="210" height="222" viewBox="0 0 210 222" aria-hidden="true" style="position: absolute; left: 0; top: 0; overflow: visible">
+      <circle cx="105" cy="111" r="{{glowR}}" fill="{{accent}}" fill-opacity="{{glowO}}"></circle>
+      <sc-for list="{{segs}}" as="s" hint-placeholder-count="7">
+        <path d="{{s.track}}" stroke="#E9EDF5" stroke-width="12" stroke-linecap="round" fill="none"></path>
+        <path d="{{s.fill}}" stroke="{{s.c}}" stroke-width="{{s.w}}" stroke-linecap="round" fill="none"></path>
+      </sc-for>
+      <circle cx="{{tipX}}" cy="{{tipY}}" r="{{tipR2}}" fill="{{accent}}" fill-opacity="0.22"></circle>
+      <circle cx="{{tipX}}" cy="{{tipY}}" r="{{tipR}}" fill="#FFFFFF" stroke="{{accent}}" stroke-width="2.4"></circle>
+      <circle cx="105" cy="111" r="54" fill="#FFFFFF"></circle>
+      <circle cx="105" cy="111" r="54" fill="none" stroke="#16213E" stroke-opacity="0.05" stroke-width="1"></circle>
+      <sc-for list="{{nodes}}" as="n" hint-placeholder-count="7">
+        <g transform="{{n.tf}}">
+          <sc-for list="{{n.rays}}" as="r" hint-placeholder-count="0">
+            <path d="{{r.d}}" stroke="{{r.c}}" stroke-width="2.2" stroke-linecap="round" fill="none" stroke-opacity="{{r.o}}"></path>
+          </sc-for>
+          <circle cx="0" cy="0" r="{{n.ringR}}" fill="none" stroke="{{n.ringC}}" stroke-width="1.6" stroke-opacity="{{n.ringO}}"></circle>
+        </g>
+      </sc-for>
+    </svg>
+    <sc-for list="{{nodes}}" as="n" hint-placeholder-count="7">
+      <span style="{{n.pill}}"><span style="{{n.check}}">✓</span>{{n.label}}</span>
+    </sc-for>
+    <div style="position: absolute; left: 51px; top: 57px; width: 108px; height: 108px; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: {{headScale}}">
+      <span style="font-size: 40px; font-weight: 800; line-height: 0.95; letter-spacing: -1.5px">{{currentLabel}}</span>
+      <span style="font-size: 10px; font-weight: 800; letter-spacing: 2.2px; margin-top: 3px; color: rgba(22,33,62,0.55)">OFF</span>
+    </div>
+  </div>
+  <div style="height: 36px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: {{footOp}}; transform: {{footTf}}">
+    <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}">
+      <span style="font-size: 15px; font-weight: 800; line-height: 1.15">{{leftFmt}} more</span>
+      <span style="font-size: 11px; font-weight: 500; line-height: 1.4; color: rgba(22,33,62,0.6)">unlocks <b style="color: #16213E">{{nextLabel}} off</b> your order</span>
+    </sc-if>
+    <sc-if value="{{isMax}}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 15px; font-weight: 800; line-height: 1.15">Maxed out</span>
+      <span style="font-size: 10px; font-weight: 500; line-height: 1.5; color: rgba(22,33,62,0.6)">best price unlocked</span>
+    </sc-if>
+  </div>
+</div>
+
+<div style="width: 240px; display: flex; flex-direction: column; gap: 10px; color: #16213E">
+  <label for="dw-c" style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 700"><span>Preview cart</span><span>{{cartFmt}}</span></label>
+  <input id="dw-c" class="dw-range" type="range" min="0" max="7500" step="10" value="{{cartVal}}" onChange="{{onCart}}">
+  <button class="dw-play" onClick="{{togglePlay}}">{{playLabel}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":480,"height":700}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { cart: 0, shown: 0, playing: true, t: 0 };
+    this.hold = 0; this.prevTier = 0; this.burst = null; this.last = 0;
+  }
+  componentDidMount() {
+    const loop = (now) => {
+      const dt = this.last ? Math.min(64, now - this.last) : 16;
+      this.last = now;
+      let { cart, shown, playing } = this.state;
+      if (playing) {
+        if (cart >= 7000) {
+          this.hold += dt;
+          if (this.hold > 3400) { this.hold = 0; cart = 0; shown = 0; this.prevTier = 0; this.burst = null; }
+        } else cart = Math.min(7000, cart + dt * 0.95);
+      }
+      shown += (cart - shown) * Math.min(1, dt / 110);
+      if (Math.abs(cart - shown) < 0.5) shown = cart;
+      const tier = Math.floor(Math.min(shown, 7000) / 1000);
+      if (tier > this.prevTier) this.burst = { tier, start: now };
+      this.prevTier = tier;
+      this.setState({ cart, shown, t: now });
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  heatColor(x) {
+    const stops = [[0, [74, 140, 255]], [0.35, [150, 96, 240]], [0.65, [240, 80, 138]], [0.85, [240, 80, 50]], [1, [226, 46, 34]]];
+    let i = 0; while (i < stops.length - 2 && x > stops[i + 1][0]) i++;
+    const [a, ca] = stops[i], [b, cb] = stops[i + 1], k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return '#' + ca.map((v, j) => Math.round(v + (cb[j] - v) * k).toString(16).padStart(2, '0')).join('');
+  }
+  kit() {
+    const { cart, shown, t } = this.state, max = 7000;
+    const clamp = v => Math.max(0, Math.min(1, v)), out3 = p => 1 - Math.pow(1 - p, 3);
+    const back = p => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+    const seed = Math.floor(t / 120) % 4;
+    const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
+    const jit = (i, k, a) => (rnd(i, k) - 0.5) * 2 * a;
+    const f = v => v.toFixed(1);
+    const smooth = (pts, closed) => {
+      if (pts.length < 2) return '';
+      if (closed) {
+        const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const s0 = m(pts[pts.length - 1], pts[0]);
+        let d = 'M' + f(s0[0]) + ' ' + f(s0[1]);
+        pts.forEach((p, i) => { const q = m(p, pts[(i + 1) % pts.length]); d += ' Q' + f(p[0]) + ' ' + f(p[1]) + ' ' + f(q[0]) + ' ' + f(q[1]); });
+        return d + ' Z';
+      }
+      let d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+      for (let i = 1; i < pts.length - 1; i++) { const q = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2]; d += ' Q' + f(pts[i][0]) + ' ' + f(pts[i][1]) + ' ' + f(q[0]) + ' ' + f(q[1]); }
+      const l = pts[pts.length - 1]; return d + ' L' + f(l[0]) + ' ' + f(l[1]);
+    };
+    const circlePts = (cx, cy, rx, ry, n, amp, k, turns, start) => Array.from({ length: n }, (_, i) => {
+      const a = (start || 0) + (i / n) * Math.PI * 2 * (turns || 1), w = 1 + jit(i, k, amp);
+      return [cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w];
+    });
+    const tiers = [1, 2, 3, 4, 5, 6, 7].map(p => ({ amount: p * 1000, pct: p }));
+    const reached = tiers.filter(x => shown >= x.amount);
+    const current = reached.length ? reached[reached.length - 1].pct : 0;
+    const next = tiers.find(x => shown < x.amount);
+    const money = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const b = this.burst, age = b ? t - b.start : 1e9;
+    const pa = b ? clamp((age - 260) / 520) : 1;
+    const footA = b ? clamp((age - 120) / 480) : 1;
+    const excite = b && age < 650 ? Math.sin(Math.PI * clamp(age / 650)) : 0;
+    const accent = this.heatColor(clamp(shown / max));
+    const popOf = pct => { if (b && b.tier === pct && age < 1300) { const p = clamp(age / 520); return 1 + 0.4 * Math.sin(Math.PI * p) * (1 - 0.35 * p); } return 1; };
+    const bursting = pct => !!(b && b.tier === pct && age < 1300);
+    const sunBurst = (pct, scale) => {
+      if (!bursting(pct)) return { sun: '', sunOp: 0, rays: [] };
+      const ps = clamp(age / 700), es = out3(ps), top = pct === 7;
+      const n = top ? 14 : 11, R = (top ? 34 : 27) * scale * (0.5 + 0.7 * es), r2 = R * 0.62;
+      const sp = [];
+      for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * Math.PI * 2 + age * 0.0012, rr = (i % 2 ? r2 : R) * (1 + jit(i, 120, 0.08)); sp.push([Math.cos(a) * rr * 1.15, Math.sin(a) * rr * 0.8]); }
+      const cols = top ? ['#FFC93C', '#E8402E', '#FFF4DC', '#F0508A'] : ['#FFC93C', '#FFF4DC', '#E8402E'];
+      const m = top ? 12 : 9;
+      const rays = Array.from({ length: m }, (_, i) => {
+        const pr = clamp((age - (i % 3) * 40) / 650), a = (i / m) * Math.PI * 2 + 0.3, d0 = (24 + 18 * out3(pr)) * scale, len = (8 * (1 - pr) + 2) * scale;
+        const x0 = Math.cos(a) * d0 * 1.1, y0 = Math.sin(a) * d0 * 0.8, x1 = Math.cos(a) * (d0 + len) * 1.1, y1 = Math.sin(a) * (d0 + len) * 0.8;
+        return { d: 'M' + f(x0) + ' ' + f(y0) + ' Q' + f((x0 + x1) / 2 + jit(i, 130, 2)) + ' ' + f((y0 + y1) / 2 + jit(i, 131, 2)) + ' ' + f(x1) + ' ' + f(y1), c: cols[i % cols.length], o: (pr <= 0 ? 0 : 1 - pr).toFixed(3) };
+      });
+      return { sun: 'M' + sp.map(p => f(p[0]) + ' ' + f(p[1])).join(' L') + ' Z', sunOp: (ps < 0.15 ? ps / 0.15 : 1 - Math.max(0, ps - 0.45) / 0.55).toFixed(3), rays };
+    };
+    const scribbleAround = (rx, ry, k) => { const turns = 1.12 * pa, n = Math.max(3, Math.round(18 * turns)); return smooth(circlePts(0, 0, rx, ry, n, 0.06, k, turns, -2.4), false); };
+    const face = (cx, cy, s) => {
+      const eyeRy = (6.5 + 3.5 * excite) * s, eyeRx = (5 + 1.5 * excite) * s, eyeY = cy - (10 + 2 * excite) * s, look = next ? -2 * s : 0;
+      const mouth = excite > 0.05
+        ? smooth(circlePts(cx, cy + 3 * s, (5 + 2 * excite) * s, (4 + 4 * excite) * s, 10, 0.06, 81), true)
+        : (current === 7 ? 'M' + f(cx - 9 * s) + ' ' + f(cy) + ' Q' + f(cx) + ' ' + f(cy + 11 * s) + ' ' + f(cx + 9 * s) + ' ' + f(cy) + ' Q' + f(cx) + ' ' + f(cy + 5 * s) + ' ' + f(cx - 9 * s) + ' ' + f(cy) + ' Z'
+          : 'M' + f(cx - 7 * s) + ' ' + f(cy) + ' Q' + f(cx) + ' ' + f(cy + (5 + jit(1, 82, 0.6)) * s) + ' ' + f(cx + 7 * s) + ' ' + f(cy));
+      return { eyeLx: f(cx - 10 * s), eyeRx2: f(cx + 10 * s), eyeY: f(eyeY), eyeW: f(eyeRx), eyeH: f(eyeRy), pupY: f(eyeY + look), pupL: f(cx - 10 * s + jit(1, 140, 0.3)), pupR: f(cx + 10 * s + jit(2, 140, 0.3)), pupS: f(2.6 * s), mouth, mouthFill: excite > 0.05 || current === 7 ? '#7A1020' : 'none' };
+    };
+    const confettiAt = (x0a, x0w, y0, n, pal) => {
+      if (!(b && b.tier === 7 && age < 2600)) return [];
+      const cols = pal || ['#FFC93C', '#E8402E', '#FFF4DC', '#F0508A', '#2E8B57', '#4A8CFF'];
+      const r2 = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+      return Array.from({ length: n }, (_, i) => {
+        const tt = Math.max(0, age - r2(i, 9) * 90);
+        const x0 = x0a + r2(i, 1) * x0w;
+        const vx = (r2(i, 2) - 0.5) * 0.34, vy = -0.22 - r2(i, 3) * 0.3, g = 0.00055;
+        const drag = 1 - Math.min(0.55, tt / 3000);
+        const xx = x0 + vx * tt * drag + Math.sin(tt * 0.006 + i) * 6 * Math.min(1, tt / 400);
+        const yy = y0 + vy * tt + 0.5 * g * tt * tt;
+        const rot = r2(i, 4) * 360 + tt * (0.25 + r2(i, 5) * 0.4) * (i % 2 ? 1 : -1);
+        const flip = Math.cos(tt * (0.008 + r2(i, 6) * 0.01) + i).toFixed(3);
+        const op = tt < 1700 ? 1 : Math.max(0, 1 - (tt - 1700) / 700);
+        const w = 5 + Math.round(r2(i, 7) * 4), h = i % 3 === 0 ? w : w + 3;
+        const rad = Math.round(1 + r2(i, 8) * 4) + 'px ' + Math.round(1 + r2(i, 10) * 4) + 'px ' + Math.round(1 + r2(i, 11) * 4) + 'px ' + Math.round(1 + r2(i, 12) * 4) + 'px';
+        return { style: 'position: absolute; left: ' + xx.toFixed(1) + 'px; top: ' + yy.toFixed(1) + 'px; width: ' + w + 'px; height: ' + h + 'px; border-radius: ' + rad + '; background: ' + cols[i % cols.length] + '; box-shadow: inset 0 0 0 1px rgba(27,27,58,0.35); opacity: ' + op.toFixed(3) + '; transform: rotate(' + rot.toFixed(0) + 'deg) scaleX(' + flip + ')' };
+      });
+    };
+    const common = {
+      currentLabel: current + '%', hasNext: !!next, isMax: !next,
+      nextLabel: next ? next.pct + '%' : '', leftFmt: next ? money(Math.max(0, next.amount - shown)) : '',
+      cartFmt: money(shown), cartVal: Math.round(cart),
+      footOp: footA.toFixed(3), footTf: 'translateY(' + (6 * (1 - out3(footA))).toFixed(1) + 'px)',
+      headScale: 'scale(' + (b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1).toFixed(3) + ')',
+      accent,
+      onCart: e => this.setState({ cart: Number(e.target.value), playing: false }),
+      togglePlay: () => { this.hold = 0; this.setState({ playing: !this.state.playing, cart: this.state.cart >= 7000 ? 0 : this.state.cart }); },
+      playLabel: this.state.playing ? 'Pause animation' : 'Play animation'
+    };
+    return { cart, shown, t, max, clamp, out3, back, rnd, jit, f, smooth, circlePts, tiers, reached, current, next, b, age, pa, excite, accent, popOf, bursting, sunBurst, scribbleAround, face, confettiAt, common };
+  }
+
+  renderVals() {
+    const K = this.kit();
+    const { f, t, shown, max, tiers, next, current, b, age, pa, clamp, out3, back, bursting, popOf, confettiAt, common } = K;
+    const C = [105, 111], R = 70, GAP = 4, SEG = 360 / 7;
+    const pt = (deg, r) => { const a = (deg - 90) * Math.PI / 180; return [C[0] + Math.cos(a) * r, C[1] + Math.sin(a) * r]; };
+    const arc = (d0, d1, r) => { if (d1 - d0 < 0.2) return ''; const p0 = pt(d0, r), p1 = pt(d1, r); return 'M' + f(p0[0]) + ' ' + f(p0[1]) + ' A' + r + ' ' + r + ' 0 ' + (d1 - d0 > 180 ? 1 : 0) + ' 1 ' + f(p1[0]) + ' ' + f(p1[1]); };
+    const fr = clamp(shown / max);
+    const segs = tiers.map(x => {
+      const i = x.pct, k = i - 1, d0 = k * SEG + GAP / 2, d1 = (k + 1) * SEG - GAP / 2;
+      const p = clamp((shown - (x.amount - 1000)) / 1000);
+      const w = bursting(i) ? 12 + 5 * Math.sin(Math.PI * clamp(age / 500)) : 12;
+      return { track: arc(d0, d1, R), fill: p > 0.004 ? arc(d0, d0 + (d1 - d0) * p, R) : '', c: this.heatColor((i - 0.5) / 7), w: f(w) };
+    });
+    const tipDeg = (() => { const k = Math.min(6, Math.floor(fr * 7)), p = fr * 7 - k; const d0 = k * SEG + GAP / 2, d1 = (k + 1) * SEG - GAP / 2; return fr >= 1 ? 360 - GAP / 2 : d0 + (d1 - d0) * p; })();
+    const tip = pt(tipDeg, R);
+    const nodes = tiers.map(x => {
+      const i = x.pct, k = i - 1, isR = shown >= x.amount, isN = !!(next && next.amount === x.amount), isC = i === current, bu = bursting(i);
+      const deg = (k + 1) * SEG - GAP / 2, P = pt(deg, R + 29), pop = popOf(i);
+      const col = this.heatColor((i - 0.5) / 7);
+      const rays = bu ? Array.from({ length: 10 }, (_, j) => { const pr = clamp((age - 40 - (j % 2) * 50) / 560), a = j / 10 * Math.PI * 2 + 0.2, d0 = 15 + 14 * out3(pr), L = 6 * (1 - pr) + 1.5; return { d: 'M' + f(Math.cos(a) * d0) + ' ' + f(Math.sin(a) * d0) + ' L' + f(Math.cos(a) * (d0 + L)) + ' ' + f(Math.sin(a) * (d0 + L)), c: j % 2 ? '#16213E' : col, o: (pr <= 0 ? 0 : 1 - pr).toFixed(3) }; }) : [];
+      let ringR = 0, ringO = 0;
+      if (bu) { const p2 = clamp(age / 600); ringR = 14 + 16 * out3(p2); ringO = 1 - p2; }
+      else if (isN) { const ph = (t % 1600) / 1600; ringR = 14 + 7 * ph; ringO = (1 - ph) * 0.7 * pa; }
+      const W = isC || isN ? 40 : 34, Hh = isC || isN ? 24 : 20;
+      let pill = 'position: absolute; left: ' + f(P[0] - W / 2) + 'px; top: ' + f(P[1] - Hh / 2) + 'px; width: ' + W + 'px; height: ' + Hh + 'px; box-sizing: border-box; border-radius: ' + Hh + 'px; display: flex; align-items: center; justify-content: center; gap: 2px; font-weight: 800; letter-spacing: -0.2px; transform: scale(' + pop.toFixed(3) + '); ';
+      let check = 'display: none';
+      if (isC) { pill += 'background: ' + col + '; color: #FFFFFF; font-size: 13px; box-shadow: 0 4px 12px ' + col + '66'; }
+      else if (isR) { pill += 'background: #EEF1F7; color: #16213E; font-size: 11px'; check = 'font-size: 9px; color: ' + col; }
+      else if (isN) { pill += 'background: #FFFFFF; color: #16213E; font-size: 13px; border: 1.6px dashed #16213E; opacity: ' + (0.55 + 0.45 * pa).toFixed(2) + '; box-shadow: 0 4px 10px rgba(22,33,62,0.1)'; }
+      else { pill += 'background: #FFFFFF; color: rgba(22,33,62,0.38); font-size: 11px; border: 1px solid #E3E7EF'; }
+      return { tf: 'translate(' + f(P[0]) + ' ' + f(P[1]) + ')', rays, ringR: f(ringR), ringO: ringO.toFixed(3), ringC: isN && !bu ? '#16213E' : col, label: i + '%', pill, check };
+    });
+    let glowR = 0, glowO = 0;
+    if (b && age < 900) { const p = clamp(age / 900); glowR = 60 + 26 * out3(p); glowO = (1 - p) * 0.14; }
+    if (current === 7) { glowR = Math.max(glowR, 80 + Math.sin(t * 0.003) * 3); glowO = Math.max(glowO, 0.08); }
+    return { ...common, segs, nodes, tipX: f(tip[0]), tipY: f(tip[1]), tipR: fr > 0.002 && fr < 1 ? 4.5 : 0, tipR2: fr > 0.002 && fr < 1 ? 9 : 0, glowR: f(glowR), glowO: glowO.toFixed(3),
+      confetti: confettiAt(10, 216, 30, 60, ['#16213E', '#4A8CFF', '#F0508A', '#E22E22', '#FFC93C', '#96A0F0']) };
+  }
+}
+</script>
+</body>
+</html>

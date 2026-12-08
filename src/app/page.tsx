@@ -1,6 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
+import Link from "next/link";
 import Demo from "@/components/landing/Demo";
+import { SiteFooter, SiteHeader, installLinkProps } from "@/components/landing/SiteChrome";
 import WidgetFrame from "@/components/landing/WidgetFrame";
+import { CATEGORIES, FAQ, categoryPath } from "@/lib/catalog";
+import { SHOPIFY_APP_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl, jsonLd } from "@/lib/site";
 
 const display = "'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif";
 const heat = "linear-gradient(90deg, #4A8CFF 0%, #9660F0 35%, #F0508A 65%, #F05032 85%, #E22E22 100%)";
@@ -73,23 +77,55 @@ const STATS = [
   { value: "[X.X ★]", label: "[Shopify App Store rating]" },
 ];
 
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: absoluteUrl("/icon.svg"),
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      url: SITE_URL,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#app`,
+      name: SITE_NAME,
+      description: SITE_DESCRIPTION,
+      url: SITE_URL,
+      applicationCategory: "BusinessApplication",
+      applicationSubCategory: "Shopify app",
+      operatingSystem: "Shopify",
+      featureList: [
+        "Tiered spend discounts shown as an animated cart widget",
+        "Shows the amount left to the next discount tier",
+        "Reward animation at every tier and confetti at the top tier",
+        ...CATEGORIES.map((c) => `Custom widgets for ${c.slug === "any-store" ? "any store (generic)" : c.name.toLowerCase()}`),
+      ],
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      ...(SHOPIFY_APP_URL ? { installUrl: SHOPIFY_APP_URL, sameAs: [SHOPIFY_APP_URL] } : {}),
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+    },
+  ],
+};
+
 export default function Home() {
   return (
     <div style={{ background: "#FFF8EE", color: "#1B1530", fontFamily: "'DM Sans', system-ui, sans-serif", overflow: "hidden" }}>
-      <header style={{ ...container, padding: "22px 32px", display: "flex", flexWrap: "wrap", gap: 16, alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ width: 30, height: 30, borderRadius: 9, background: heat }} />
-          <span style={{ fontFamily: display, fontWeight: 800, fontSize: 21 }}>Discount Widgets</span>
-        </div>
-        <nav style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 28, fontSize: 15, fontWeight: 500 }}>
-          <a href="#demo" style={{ textDecoration: "none" }}>Widgets</a>
-          <a href="#how" style={{ textDecoration: "none" }}>How it works</a>
-          <a href="#install" style={{ textDecoration: "none" }}>Pricing</a>
-          <a href="#install" style={{ display: "inline-flex", alignItems: "center", height: 40, padding: "0 18px", borderRadius: 20, background: "#1B1530", color: "#FFF8EE", fontWeight: 700, textDecoration: "none" }}>
-            Add to Shopify
-          </a>
-        </nav>
-      </header>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
+      <SiteHeader />
+      <main>
 
       <section style={{ ...container, padding: "48px 32px 72px", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 48 }}>
         <div style={{ flex: "1 1 440px", minWidth: 0, display: "flex", flexDirection: "column", gap: 22 }}>
@@ -101,10 +137,10 @@ export default function Home() {
             <span style={{ background: heat, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>fun to chase.</span>
           </h1>
           <p style={{ margin: 0, fontSize: 19, lineHeight: 1.55, color: "#4A4360", maxWidth: 520 }}>
-            You set the spend tiers. Shoppers watch their reward grow as the cart fills: a candy drops, a gem gets polished, a bell rings. The next percent is always one step away.
+            You set the spend tiers. Shoppers watch their reward grow as the cart fills: a candy drops, a gem gets polished, a bell rings. The next percent is always one step away, so carts grow and your average order value goes up.
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20 }}>
-            <a href="#install" style={ctaDark}>Add to Shopify</a>
+            <a {...installLinkProps} style={ctaDark}>Add to Shopify</a>
             <a href="#demo" style={{ fontWeight: 700, fontSize: 16 }}>Try the live demo</a>
           </div>
         </div>
@@ -125,6 +161,28 @@ export default function Home() {
       </section>
 
       <Demo />
+
+      <section aria-labelledby="categories-title" style={{ ...container, padding: "88px 32px 0", display: "flex", flexDirection: "column", gap: 32 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <h2 id="categories-title" style={h2}>Custom widgets for 10 store categories, plus generic ones.</h2>
+          <p style={{ ...body, fontSize: 18, maxWidth: 720 }}>
+            Each category gets its own mechanic that matches what you sell. If your store doesn&apos;t fit a niche, the generic designs work with any catalog.
+          </p>
+        </div>
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 16 }}>
+          {CATEGORIES.map((c) => (
+            <li key={c.slug}>
+              <Link href={categoryPath(c)} className="lp-card-link" style={{ ...card, height: "100%", textDecoration: "none", color: "#1B1530" }}>
+                <h3 style={{ margin: 0, fontFamily: display, fontSize: 20, lineHeight: 1.2, fontWeight: 700 }}>{c.slug === "any-store" ? "Any store (generic)" : c.name}</h3>
+                <p style={body}>{c.storeTypes.slice(0, 3).map((t, i) => (i ? t.toLowerCase() : t)).join(", ")}</p>
+                <span style={{ fontSize: 14, fontWeight: 700 }}>
+                  {c.widgets.length} {c.widgets.length === 1 ? "widget" : "widgets"} →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section style={{ ...container, padding: "88px 32px 40px", display: "flex", flexDirection: "column", gap: 32 }}>
         <h2 style={{ ...h2, maxWidth: 960 }}>Every widget follows the same four rules.</h2>
@@ -178,6 +236,18 @@ export default function Home() {
         </div>
       </section>
 
+      <section aria-labelledby="faq-title" style={{ ...container, padding: "0 32px 88px", display: "flex", flexDirection: "column", gap: 24 }}>
+        <h2 id="faq-title" style={h2}>Questions merchants ask.</h2>
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          {FAQ.map((f) => (
+            <details key={f.q} style={{ ...card, gap: 0 }}>
+              <summary style={{ cursor: "pointer", fontFamily: display, fontSize: 20, fontWeight: 700 }}>{f.q}</summary>
+              <p style={{ ...body, marginTop: 10 }}>{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       <section id="install" style={{ background: heat, padding: "72px 32px" }}>
         <div style={{ ...container, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 40 }}>
           <div style={{ flex: "1 1 460px", minWidth: 0, display: "flex", flexDirection: "column", gap: 18, color: "#FFFFFF" }}>
@@ -185,7 +255,7 @@ export default function Home() {
             <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5, maxWidth: 480 }}>
               Install in a few clicks, keep your tiers, and pick a widget that looks like your store. [YOUR PRICE]
             </p>
-            <a href="#install" style={{ ...ctaDark, alignSelf: "flex-start", background: "#FFFFFF", color: "#1B1530" }}>Add to Shopify</a>
+            <a {...installLinkProps} style={{ ...ctaDark, alignSelf: "flex-start", background: "#FFFFFF", color: "#1B1530" }}>Add to Shopify</a>
           </div>
           <div style={{ flex: "none", filter: "drop-shadow(0 20px 30px rgba(27,21,48,0.3))" }}>
             <WidgetFrame name="Striker" scale={1.2} />
@@ -193,10 +263,8 @@ export default function Home() {
         </div>
       </section>
 
-      <footer style={{ ...container, padding: "28px 32px", display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, fontSize: 14, color: "#4A4360" }}>
-        <span style={{ fontFamily: display, fontWeight: 800, color: "#1B1530" }}>Discount Widgets</span>
-        <span>A Shopify app for tiered discounts</span>
-      </footer>
+      </main>
+      <SiteFooter />
     </div>
   );
 }

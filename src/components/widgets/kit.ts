@@ -18,9 +18,11 @@ export type WidgetProps = {
   cart?: number;
   /** Embedded: card only (240px wide), no stage background and no preview controls. */
   embed?: boolean;
+  /** Set false to pause the animation loop (e.g. while the widget is scrolled out of view). */
+  active?: boolean;
 };
 
-type State = { cart: number; shown: number; playing: boolean; t: number };
+type State = { cart: number; shown: number; playing: boolean; t: number; burst: Burst };
 
 export function heatColor(x: number): string {
   const stops: [number, number[]][] = [
@@ -39,17 +41,22 @@ export function heatColor(x: number): string {
 }
 
 export function useWidgetKit(props: WidgetProps) {
-  const [state, setState] = useState<State>({ cart: 0, shown: 0, playing: true, t: 0 });
+  const [state, setState] = useState<State>({ cart: 0, shown: 0, playing: true, t: 0, burst: null });
   const stateRef = useRef(state);
   const propCart = useRef<number | undefined>(props.cart);
-  propCart.current = props.cart;
+  useEffect(() => {
+    propCart.current = props.cart;
+  }, [props.cart]);
   const hold = useRef(0);
   const prevTier = useRef(0);
   const burstRef = useRef<Burst>(null);
   const last = useRef(0);
 
+  const active = props.active !== false;
   useEffect(() => {
+    if (!active) return;
     let raf = 0;
+    last.current = 0;
     const loop = (now: number) => {
       const dt = last.current ? Math.min(64, now - last.current) : 16;
       last.current = now;
@@ -75,21 +82,21 @@ export function useWidgetKit(props: WidgetProps) {
       if (tier > prevTier.current) burstRef.current = { tier, start: now };
       else if (tier < prevTier.current) burstRef.current = null;
       prevTier.current = tier;
-      const next = { ...stateRef.current, cart, shown, t: now };
+      const next = { ...stateRef.current, cart, shown, t: now, burst: burstRef.current };
       stateRef.current = next;
       setState(next);
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, []);
+  }, [active]);
 
   const update = useCallback((patch: Partial<State>) => {
     stateRef.current = { ...stateRef.current, ...patch };
     setState(stateRef.current);
   }, []);
 
-  const { cart, shown, t, playing } = state;
+  const { cart, shown, t, playing, burst } = state;
   const max = 7000;
   const clamp = (v: number) => Math.max(0, Math.min(1, v));
   const out3 = (p: number) => 1 - Math.pow(1 - p, 3);
@@ -147,7 +154,7 @@ export function useWidgetKit(props: WidgetProps) {
   const next = tiers.find((x) => shown < x.amount);
   const money = (v: number) =>
     "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const b = burstRef.current,
+  const b = burst,
     age = b ? t - b.start : 1e9;
   const pa = b ? clamp((age - 260) / 520) : 1;
   const footA = b ? clamp((age - 120) / 480) : 1;

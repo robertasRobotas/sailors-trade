@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Warp widget: rocket through the stars</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Space Grotesk',system-ui,sans-serif}
+.dw-x:hover{opacity:.7}
+.dw-range{width:100%;accent-color:#D9452E}
+.dw-play{border:2px solid #141A3A;background:#F3E6CC;border-radius:6px;height:38px;font:700 14px 'Space Grotesk',system-ui,sans-serif;color:#141A3A;cursor:pointer}
+.dw-play:hover{background:#E8B04A}
+</style>
+</helmet>
+<div style="width: 480px; height: 700px; box-sizing: border-box; background-color: #E9E1D0; background-image: radial-gradient(rgba(20,30,60,0.07) 1px, transparent 1.4px); background-size: 8px 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; padding: 40px">
+
+<div style="position: relative; box-sizing: border-box; width: 240px; padding: 12px 14px 12px; border-radius: 16px; background: #141A3A; box-shadow: inset 0 0 0 1px rgba(243,230,204,0.08), 0 20px 40px rgba(10,15,40,0.4); color: #F3E6CC; display: flex; flex-direction: column; gap: 8px">
+  <div style="position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 30">
+    <sc-for list="{{confetti}}" as="c" hint-placeholder-count="0">
+      <span style="{{c.style}}"></span>
+    </sc-for>
+  </div>
+  <div style="display: flex; align-items: flex-start; justify-content: space-between">
+    <div style="display: flex; align-items: baseline; gap: 8px; transform: {{headScale}}; transform-origin: left center">
+      <span style="font-size: 38px; font-weight: 700; line-height: 0.9; letter-spacing: -1px">{{currentLabel}}</span>
+      <span style="font-family: 'Space Mono', monospace; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; color: #E8B04A">{{warpLabel}}</span>
+    </div>
+    <button class="dw-x" aria-label="Close discount widget" style="width: 26px; height: 26px; margin: -4px -6px 0 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#F3E6CC" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg>
+    </button>
+  </div>
+  <div style="position: relative; width: 212px; height: 132px; border-radius: 10px; overflow: hidden; background: radial-gradient(120% 90% at 70% 40%, #1F2A5C 0%, #0A0E24 70%)">
+    <svg width="212" height="132" viewBox="0 0 212 132" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+      <circle cx="{{planetX}}" cy="34" r="17" fill="#3FA08F"></circle>
+      <path d="{{planetShade}}" fill="#0A0E24" fill-opacity="0.35"></path>
+      <ellipse cx="{{planetX}}" cy="34" rx="28" ry="6" fill="none" stroke="#E8B04A" stroke-width="2" transform="{{ringTf}}"></ellipse>
+      <path d="{{far}}" stroke="#F3E6CC" stroke-opacity="0.35" stroke-width="1" stroke-linecap="round"></path>
+      <path d="{{mid}}" stroke="#F3E6CC" stroke-opacity="0.6" stroke-width="1.4" stroke-linecap="round"></path>
+      <path d="{{near}}" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="2" stroke-linecap="round"></path>
+      <path d="{{tint}}" stroke="{{tintCol}}" stroke-opacity="0.7" stroke-width="1.6" stroke-linecap="round"></path>
+      <g transform="{{shipTf}}">
+        <circle cx="0" cy="0" r="{{ringR}}" fill="none" stroke="#E8B04A" stroke-width="2" stroke-opacity="{{ringO}}"></circle>
+        <circle cx="0" cy="0" r="{{ring2R}}" fill="none" stroke="#F3E6CC" stroke-width="1.2" stroke-opacity="{{ring2O}}"></circle>
+        <path d="{{flameOut}}" fill="#D9452E"></path>
+        <path d="{{flameMid}}" fill="#F39A2B"></path>
+        <path d="{{flameIn}}" fill="#FFE7A0"></path>
+        <path d="M-12 -8 L-26 -21 L-20 -21 L-2 -9 Z" fill="#D9452E"></path>
+        <path d="M-12 8 L-26 21 L-20 21 L-2 9 Z" fill="#D9452E"></path>
+        <path d="M-24 0 Q-20 -11 2 -11 Q22 -9 32 0 Q22 9 2 11 Q-20 11 -24 0 Z" fill="#F3E6CC"></path>
+        <path d="M-24 0 Q-20 11 2 11 Q22 9 32 0 Z" fill="#000" fill-opacity="0.12"></path>
+        <path d="M-6 -10.6 L-1 -10.8 L-1 10.8 L-6 10.6 Z" fill="#D9452E"></path>
+        <circle cx="11" cy="-1" r="5" fill="#141A3A" stroke="#E8B04A" stroke-width="1.6"></circle>
+        <circle cx="9.5" cy="-2.6" r="1.4" fill="#FFFFFF" fill-opacity="0.7"></circle>
+        <path d="M-25 0 L-18 0" stroke="#D9452E" stroke-width="1.6"></path>
+      </g>
+      <rect x="0" y="0" width="212" height="132" fill="#FFFFFF" fill-opacity="{{flash}}"></rect>
+    </svg>
+    <span style="position: absolute; right: 8px; bottom: 6px; font-family: 'Space Mono', monospace; font-size: 9px; letter-spacing: 1px; color: rgba(243,230,204,0.7)">{{speedLabel}}</span>
+  </div>
+  <div style="position: relative; height: 30px; margin: 0 4px">
+    <svg width="204" height="30" viewBox="0 0 204 30" aria-hidden="true" style="position: absolute; left: 0; top: 0; overflow: visible">
+      <path d="M6 9 L198 9" stroke="#F3E6CC" stroke-opacity="0.2" stroke-width="2" stroke-dasharray="2 4" stroke-linecap="round"></path>
+      <path d="{{track}}" stroke="{{trackCol}}" stroke-width="3" stroke-linecap="round"></path>
+      <sc-for list="{{stops}}" as="s" hint-placeholder-count="7">
+        <g transform="{{s.tf}}">
+          <sc-for list="{{s.rays}}" as="r" hint-placeholder-count="0">
+            <path d="{{r.d}}" stroke="#E8B04A" stroke-width="1.8" stroke-linecap="round" stroke-opacity="{{r.o}}"></path>
+          </sc-for>
+          <circle cx="0" cy="0" r="{{s.r}}" fill="{{s.fill}}" stroke="{{s.stroke}}" stroke-width="1.5" stroke-dasharray="{{s.dash}}"></circle>
+        </g>
+      </sc-for>
+    </svg>
+    <sc-for list="{{stops}}" as="s" hint-placeholder-count="7">
+      <span style="{{s.txt}}">{{s.label}}</span>
+    </sc-for>
+  </div>
+  <div style="height: 38px; display: flex; flex-direction: column; justify-content: center; opacity: {{footOp}}; transform: {{footTf}}">
+    <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}">
+      <span style="font-size: 19px; font-weight: 700; line-height: 1.05">{{leftFmt}} more</span>
+      <span style="font-size: 12px; line-height: 1.4; color: rgba(243,230,204,0.75)">to hit warp {{nextWarp}} and <b style="color: #E8B04A">{{nextLabel}} off</b></span>
+    </sc-if>
+    <sc-if value="{{isMax}}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 16px; font-weight: 700; line-height: 1.1; color: #E8B04A">Light speed. Maxed out</span>
+      <span style="font-size: 10px; line-height: 1.5; color: rgba(243,230,204,0.75)">best price unlocked</span>
+    </sc-if>
+  </div>
+</div>
+
+<div style="width: 240px; display: flex; flex-direction: column; gap: 10px; color: #141A3A">
+  <label for="dw-c" style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 700"><span>Preview cart</span><span>{{cartFmt}}</span></label>
+  <input id="dw-c" class="dw-range" type="range" min="0" max="7500" step="10" value="{{cartVal}}" onChange="{{onCart}}">
+  <button class="dw-play" onClick="{{togglePlay}}">{{playLabel}}</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":480,"height":700}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { cart: 0, shown: 0, playing: true, t: 0 };
+    this.hold = 0; this.prevTier = 0; this.burst = null; this.last = 0;
+  }
+  componentDidMount() {
+    const loop = (now) => {
+      const dt = this.last ? Math.min(64, now - this.last) : 16;
+      this.last = now;
+      let { cart, shown, playing } = this.state;
+      if (playing) {
+        if (cart >= 7000) {
+          this.hold += dt;
+          if (this.hold > 3400) { this.hold = 0; cart = 0; shown = 0; this.prevTier = 0; this.burst = null; }
+        } else cart = Math.min(7000, cart + dt * 0.95);
+      }
+      shown += (cart - shown) * Math.min(1, dt / 110);
+      if (Math.abs(cart - shown) < 0.5) shown = cart;
+      const tier = Math.floor(Math.min(shown, 7000) / 1000);
+      if (tier > this.prevTier) this.burst = { tier, start: now };
+      this.prevTier = tier;
+      this.setState({ cart, shown, t: now });
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  heatColor(x) {
+    const stops = [[0, [74, 140, 255]], [0.35, [150, 96, 240]], [0.65, [240, 80, 138]], [0.85, [240, 80, 50]], [1, [226, 46, 34]]];
+    let i = 0; while (i < stops.length - 2 && x > stops[i + 1][0]) i++;
+    const [a, ca] = stops[i], [b, cb] = stops[i + 1], k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return '#' + ca.map((v, j) => Math.round(v + (cb[j] - v) * k).toString(16).padStart(2, '0')).join('');
+  }
+  kit() {
+    const { cart, shown, t } = this.state, max = 7000;
+    const clamp = v => Math.max(0, Math.min(1, v)), out3 = p => 1 - Math.pow(1 - p, 3);
+    const back = p => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+    const seed = Math.floor(t / 120) % 4;
+    const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
+    const jit = (i, k, a) => (rnd(i, k) - 0.5) * 2 * a;
+    const f = v => v.toFixed(1);
+    const smooth = (pts, closed) => {
+      if (pts.length < 2) return '';
+      if (closed) {
+        const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const s0 = m(pts[pts.length - 1], pts[0]);
+        let d = 'M' + f(s0[0]) + ' ' + f(s0[1]);
+        pts.forEach((p, i) => { const q = m(p, pts[(i + 1) % pts.length]); d += ' Q' + f(p[0]) + ' ' + f(p[1]) + ' ' + f(q[0]) + ' ' + f(q[1]); });
+        return d + ' Z';
+      }
+      let d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+      for (let i = 1; i < pts.length - 1; i++) { const q = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2]; d += ' Q' + f(pts[i][0]) + ' ' + f(pts[i][1]) + ' ' + f(q[0]) + ' ' + f(q[1]); }
+      const l = pts[pts.length - 1]; return d + ' L' + f(l[0]) + ' ' + f(l[1]);
+    };
+    const circlePts = (cx, cy, rx, ry, n, amp, k, turns, start) => Array.from({ length: n }, (_, i) => {
+      const a = (start || 0) + (i / n) * Math.PI * 2 * (turns || 1), w = 1 + jit(i, k, amp);
+      return [cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w];
+    });
+    const tiers = [1, 2, 3, 4, 5, 6, 7].map(p => ({ amount: p * 1000, pct: p }));
+    const reached = tiers.filter(x => shown >= x.amount);
+    const current = reached.length ? reached[reached.length - 1].pct : 0;
+    const next = tiers.find(x => shown < x.amount);
+    const money = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const b = this.burst, age = b ? t - b.start : 1e9;
+    const pa = b ? clamp((age - 260) / 520) : 1;
+    const footA = b ? clamp((age - 120) / 480) : 1;
+    const excite = b && age < 650 ? Math.sin(Math.PI * clamp(age / 650)) : 0;
+    const accent = this.heatColor(clamp(shown / max));
+    const popOf = pct => { if (b && b.tier === pct && age < 1300) { const p = clamp(age / 520); return 1 + 0.4 * Math.sin(Math.PI * p) * (1 - 0.35 * p); } return 1; };
+    const bursting = pct => !!(b && b.tier === pct && age < 1300);
+    const sunBurst = (pct, scale) => {
+      if (!bursting(pct)) return { sun: '', sunOp: 0, rays: [] };
+      const ps = clamp(age / 700), es = out3(ps), top = pct === 7;
+      const n = top ? 14 : 11, R = (top ? 34 : 27) * scale * (0.5 + 0.7 * es), r2 = R * 0.62;
+      const sp = [];
+      for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * Math.PI * 2 + age * 0.0012, rr = (i % 2 ? r2 : R) * (1 + jit(i, 120, 0.08)); sp.push([Math.cos(a) * rr * 1.15, Math.sin(a) * rr * 0.8]); }
+      const cols = top ? ['#FFC93C', '#E8402E', '#FFF4DC', '#F0508A'] : ['#FFC93C', '#FFF4DC', '#E8402E'];
+      const m = top ? 12 : 9;
+      const rays = Array.from({ length: m }, (_, i) => {
+        const pr = clamp((age - (i % 3) * 40) / 650), a = (i / m) * Math.PI * 2 + 0.3, d0 = (24 + 18 * out3(pr)) * scale, len = (8 * (1 - pr) + 2) * scale;
+        const x0 = Math.cos(a) * d0 * 1.1, y0 = Math.sin(a) * d0 * 0.8, x1 = Math.cos(a) * (d0 + len) * 1.1, y1 = Math.sin(a) * (d0 + len) * 0.8;
+        return { d: 'M' + f(x0) + ' ' + f(y0) + ' Q' + f((x0 + x1) / 2 + jit(i, 130, 2)) + ' ' + f((y0 + y1) / 2 + jit(i, 131, 2)) + ' ' + f(x1) + ' ' + f(y1), c: cols[i % cols.length], o: (pr <= 0 ? 0 : 1 - pr).toFixed(3) };
+      });
+      return { sun: 'M' + sp.map(p => f(p[0]) + ' ' + f(p[1])).join(' L') + ' Z', sunOp: (ps < 0.15 ? ps / 0.15 : 1 - Math.max(0, ps - 0.45) / 0.55).toFixed(3), rays };
+    };
+    const scribbleAround = (rx, ry, k) => { const turns = 1.12 * pa, n = Math.max(3, Math.round(18 * turns)); return smooth(circlePts(0, 0, rx, ry, n, 0.06, k, turns, -2.4), false); };
+    const face = (cx, cy, s) => {
+      const eyeRy = (6.5 + 3.5 * excite) * s, eyeRx = (5 + 1.5 * excite) * s, eyeY = cy - (10 + 2 * excite) * s, look = next ? -2 * s : 0;
+      const mouth = excite > 0.05
+        ? smooth(circlePts(cx, cy + 3 * s, (5 + 2 * excite) * s, (4 + 4 * excite) * s, 10, 0.06, 81), true)
+        : (current === 7 ? 'M' + f(cx - 9 * s) + ' ' + f(cy) + ' Q' + f(cx) + ' ' + f(cy + 11 * s) + ' ' + f(cx + 9 * s) + ' ' + f(cy) + ' Q' + f(cx) + ' ' + f(cy + 5 * s) + ' ' + f(cx - 9 * s) + ' ' + f(cy) + ' Z'
+          : 'M' + f(cx - 7 * s) + ' ' + f(cy) + ' Q' + f(cx) + ' ' + f(cy + (5 + jit(1, 82, 0.6)) * s) + ' ' + f(cx + 7 * s) + ' ' + f(cy));
+      return { eyeLx: f(cx - 10 * s), eyeRx2: f(cx + 10 * s), eyeY: f(eyeY), eyeW: f(eyeRx), eyeH: f(eyeRy), pupY: f(eyeY + look), pupL: f(cx - 10 * s + jit(1, 140, 0.3)), pupR: f(cx + 10 * s + jit(2, 140, 0.3)), pupS: f(2.6 * s), mouth, mouthFill: excite > 0.05 || current === 7 ? '#7A1020' : 'none' };
+    };
+    const confettiAt = (x0a, x0w, y0, n, pal) => {
+      if (!(b && b.tier === 7 && age < 2600)) return [];
+      const cols = pal || ['#FFC93C', '#E8402E', '#FFF4DC', '#F0508A', '#2E8B57', '#4A8CFF'];
+      const r2 = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+      return Array.from({ length: n }, (_, i) => {
+        const tt = Math.max(0, age - r2(i, 9) * 90);
+        const x0 = x0a + r2(i, 1) * x0w;
+        const vx = (r2(i, 2) - 0.5) * 0.34, vy = -0.22 - r2(i, 3) * 0.3, g = 0.00055;
+        const drag = 1 - Math.min(0.55, tt / 3000);
+        const xx = x0 + vx * tt * drag + Math.sin(tt * 0.006 + i) * 6 * Math.min(1, tt / 400);
+        const yy = y0 + vy * tt + 0.5 * g * tt * tt;
+        const rot = r2(i, 4) * 360 + tt * (0.25 + r2(i, 5) * 0.4) * (i % 2 ? 1 : -1);
+        const flip = Math.cos(tt * (0.008 + r2(i, 6) * 0.01) + i).toFixed(3);
+        const op = tt < 1700 ? 1 : Math.max(0, 1 - (tt - 1700) / 700);
+        const w = 5 + Math.round(r2(i, 7) * 4), h = i % 3 === 0 ? w : w + 3;
+        const rad = Math.round(1 + r2(i, 8) * 4) + 'px ' + Math.round(1 + r2(i, 10) * 4) + 'px ' + Math.round(1 + r2(i, 11) * 4) + 'px ' + Math.round(1 + r2(i, 12) * 4) + 'px';
+        return { style: 'position: absolute; left: ' + xx.toFixed(1) + 'px; top: ' + yy.toFixed(1) + 'px; width: ' + w + 'px; height: ' + h + 'px; border-radius: ' + rad + '; background: ' + cols[i % cols.length] + '; box-shadow: inset 0 0 0 1px rgba(27,27,58,0.35); opacity: ' + op.toFixed(3) + '; transform: rotate(' + rot.toFixed(0) + 'deg) scaleX(' + flip + ')' };
+      });
+    };
+    const common = {
+      currentLabel: current + '%', hasNext: !!next, isMax: !next,
+      nextLabel: next ? next.pct + '%' : '', leftFmt: next ? money(Math.max(0, next.amount - shown)) : '',
+      cartFmt: money(shown), cartVal: Math.round(cart),
+      footOp: footA.toFixed(3), footTf: 'translateY(' + (6 * (1 - out3(footA))).toFixed(1) + 'px)',
+      headScale: 'scale(' + (b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1).toFixed(3) + ')',
+      accent,
+      onCart: e => this.setState({ cart: Number(e.target.value), playing: false }),
+      togglePlay: () => { this.hold = 0; this.setState({ playing: !this.state.playing, cart: this.state.cart >= 7000 ? 0 : this.state.cart }); },
+      playLabel: this.state.playing ? 'Pause animation' : 'Play animation'
+    };
+    return { cart, shown, t, max, clamp, out3, back, rnd, jit, f, smooth, circlePts, tiers, reached, current, next, b, age, pa, excite, accent, popOf, bursting, sunBurst, scribbleAround, face, confettiAt, common };
+  }
+
+  renderVals() {
+    const K = this.kit();
+    const { f, t, shown, max, tiers, next, current, b, age, pa, clamp, out3, back, bursting, popOf, confettiAt, common } = K;
+    const r2 = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const W = 212, H = 132;
+    if (!this.stars) {
+      this.stars = Array.from({ length: 54 }, (_, i) => ({ x: r2(i, 1) * W, y: 4 + r2(i, 2) * (H - 8), z: i % 3 }));
+      this.vel = 0.02; this.lt = t; this.planet = 150; this.lastTier = 0;
+    }
+    const dt = Math.min(64, Math.max(0, t - this.lt)); this.lt = t;
+    if (current > this.lastTier) this.vel += 0.35 + (current === 7 ? 0.5 : 0);
+    this.lastTier = current;
+    const target = 0.025 + current * 0.055 + (next ? clamp((shown - (next.amount - 1000)) / 1000) * 0.02 : 0);
+    this.vel += (target - this.vel) * Math.min(1, dt / 420);
+    const v = this.vel;
+    const depth = [0.35, 0.7, 1.25];
+    const lines = [[], [], []], tint = [];
+    this.stars.forEach((s, i) => {
+      s.x -= v * dt * depth[s.z];
+      if (s.x < -60) { s.x = W + r2(i, Math.floor(t)) * 20; s.y = 4 + r2(i, Math.floor(t) + 7) * (H - 8); }
+      const L = Math.max(0.6, v * depth[s.z] * 70);
+      const seg = 'M' + f(s.x) + ' ' + f(s.y) + ' L' + f(s.x + L) + ' ' + f(s.y);
+      if (v > 0.3 && i % 4 === 0) tint.push(seg); else lines[s.z].push(seg);
+    });
+    this.planet -= v * dt * 0.12; if (this.planet < -40) this.planet = W + 40;
+    const px = this.planet;
+    const planetShade = 'M' + f(px + 4) + ' 17.5 A17 17 0 0 1 ' + f(px + 4) + ' 50.5 A13 17 0 0 0 ' + f(px + 4) + ' 17.5 Z';
+    const shake = v > 0.25 ? (v - 0.25) * 2.2 : 0;
+    const sx = 74 + Math.sin(t * 0.0021) * 3 + (r2(Math.floor(t / 30), 3) - 0.5) * shake;
+    const sy = 70 + Math.sin(t * 0.0033) * 3 + (r2(Math.floor(t / 30), 4) - 0.5) * shake;
+    const pop = current ? popOf(current) : 1;
+    const shipTf = 'translate(' + f(sx) + ' ' + f(sy) + ') rotate(' + f(Math.sin(t * 0.0027) * 2.5) + ') scale(' + f(pop) + ')';
+    const fl = Math.sin(t * 0.05) * 0.5 + Math.sin(t * 0.083) * 0.5;
+    const flame = (len, w) => { const L = len * (1 + 0.12 * fl); return 'M-23 ' + f(-w) + ' Q' + f(-23 - L * 0.5) + ' ' + f(-w * 1.2) + ' ' + f(-23 - L) + ' 0 Q' + f(-23 - L * 0.5) + ' ' + f(w * 1.2) + ' -23 ' + f(w) + ' Z'; };
+    const fLen = 8 + v * 70;
+    let ringR = 0, ringO = 0, ring2R = 0, ring2O = 0, flash = 0;
+    if (b && age < 900) { const p = clamp(age / 700), p2 = clamp((age - 120) / 700); ringR = 14 + 40 * out3(p); ringO = p >= 1 ? 0 : 1 - p; ring2R = 14 + 52 * out3(p2); ring2O = p2 <= 0 || p2 >= 1 ? 0 : (1 - p2) * 0.7; flash = age < 160 ? (1 - age / 160) * (b.tier === 7 ? 0.45 : 0.18) : 0; }
+    const xOf = a => 6 + (Math.min(a, max) / max) * 192;
+    const stops = tiers.map(x => {
+      const i = x.pct, isR = shown >= x.amount, isN = !!(next && next.amount === x.amount), bu = bursting(i), pp = popOf(i);
+      const rays = bu ? Array.from({ length: 8 }, (_, j) => { const pr = clamp((age - 60) / 520), a = j / 8 * Math.PI * 2, d0 = 7 + 9 * out3(pr), L = 5 * (1 - pr) + 1; return { d: 'M' + f(Math.cos(a) * d0) + ' ' + f(Math.sin(a) * d0) + ' L' + f(Math.cos(a) * (d0 + L)) + ' ' + f(Math.sin(a) * (d0 + L)), o: (pr <= 0 ? 0 : 1 - pr).toFixed(3) }; }) : [];
+      let txt = 'position: absolute; left: ' + f(xOf(x.amount) - 15) + 'px; top: 16px; width: 30px; text-align: center; font-family: \'Space Mono\', monospace; font-size: 10px; font-weight: 700; line-height: 13px; transform: scale(' + pp.toFixed(3) + '); color: ';
+      txt += i === current ? '#E8B04A' : isR ? '#F3E6CC' : 'rgba(243,230,204,' + (isN ? (0.45 + 0.5 * pa).toFixed(2) : '0.35') + ')';
+      return { tf: 'translate(' + f(xOf(x.amount)) + ' 9) scale(' + pp.toFixed(3) + ')', rays, r: i === current ? 5 : 4, fill: isR ? (i === current ? '#E8B04A' : '#F3E6CC') : '#141A3A', stroke: isR ? 'none' : (isN ? '#E8B04A' : 'rgba(243,230,204,0.35)'), dash: isN ? '2 2' : '', label: i + '%', txt };
+    });
+    const fr = clamp(shown / max);
+    return { ...common, far: lines[0].join(' '), mid: lines[1].join(' '), near: lines[2].join(' '), tint: tint.join(' '), tintCol: current === 7 ? '#E8B04A' : '#9FB7FF',
+      planetX: f(px), planetShade, ringTf: 'rotate(-18 ' + f(px) + ' 34)',
+      shipTf, flameOut: flame(fLen, 6.5), flameMid: flame(fLen * 0.72, 4.6), flameIn: flame(fLen * 0.42, 2.8),
+      ringR: f(ringR), ringO: ringO.toFixed(3), ring2R: f(ring2R), ring2O: ring2O.toFixed(3), flash: flash.toFixed(3),
+      warpLabel: 'WARP ' + current, nextWarp: next ? next.pct : '', speedLabel: Math.round(v * 3600).toLocaleString('en-US') + ' km/s',
+      track: fr > 0.003 ? 'M6 9 L' + f(xOf(shown)) + ' 9' : '', trackCol: this.heatColor(fr), stops,
+      confetti: confettiAt(10, 220, 90, 60, ['#E8B04A', '#F3E6CC', '#D9452E', '#3FA08F', '#9FB7FF']) };
+  }
+}
+</script>
+</body>
+</html>

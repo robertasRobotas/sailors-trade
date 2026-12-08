@@ -1,0 +1,4 @@
+.dw-x:hover{opacity:.7}
+.dw-range-piano{width:100%;accent-color:#E9B44C}
+.dw-play-piano{border:2px solid #F4EBDD;background:#2A2232;border-radius:6px;height:38px;font:700 14px 'DM Sans',system-ui,sans-serif;color:#F4EBDD;cursor:pointer}
+.dw-play-piano:hover{background:#E9B44C}
