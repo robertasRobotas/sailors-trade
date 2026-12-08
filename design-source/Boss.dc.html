@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Boss gate widget</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Metal+Mania&amp;family=DM+Sans:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'DM Sans',system-ui,sans-serif}
+.dw-x:hover{opacity:.7}
+.dw-range-boss{width:100%;accent-color:#FF4D3D}
+.dw-play-boss{border:2px solid #E9E2D6;background:#1E1A24;border-radius:6px;height:38px;font:700 14px 'DM Sans',system-ui,sans-serif;color:#E9E2D6;cursor:pointer}
+.dw-play-boss:hover{background:#FF4D3D}
+</style>
+</helmet>
+<div style="{{rootStyle}}">
+<div style="position: relative; box-sizing: border-box; width: 240px; padding: 12px 14px 12px; display: flex; flex-direction: column; gap: 4px; border-radius: 12px; background: linear-gradient(180deg, #1F1B26 0%, #121016 100%); box-shadow: inset 0 0 0 1px rgba(255,77,61,0.2), 0 20px 44px rgba(0,0,0,0.6); color: #E9E2D6">
+  <div style="position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; z-index: 30">
+    <sc-for list="{{confetti}}" as="c" hint-placeholder-count="0">
+      <span style="{{c.style}}"></span>
+    </sc-for>
+  </div>
+  <div style="display: flex; align-items: flex-start; justify-content: space-between; padding: 2px 2px 0">
+    <div style="display: flex; flex-direction: column">
+      <span style="font-family: 'Metal Mania', Impact, serif; font-size: 30px; line-height: 1; color: #FF4D3D; transform: {{headScale}}; transform-origin: left center">{{currentLabel}} off</span>
+      <span style="font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; opacity: 0.7">Break a seal per $1,000</span>
+    </div>
+    <button class="dw-x" aria-label="Close discount widget" style="width: 26px; height: 26px; margin: -2px -2px 0 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#E9E2D6" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg>
+    </button>
+  </div>
+
+  <div style="position: relative; width: 212px; height: 176px">
+    <svg width="212" height="176" viewBox="0 0 212 176" aria-hidden="true" style="position: absolute; left: 0; top: 0; overflow: visible">
+      <clipPath id="arch"><path d="M44 170 L44 50 Q44 14 106 14 Q168 14 168 50 L168 170 Z"></path></clipPath>
+      <path d="M30 172 L30 46 Q30 2 106 2 Q182 2 182 46 L182 172 Z" fill="#4A4552" stroke="#0C0A10" stroke-width="1.6"></path>
+      <path d="M36 60 h-6 M36 90 h-6 M36 120 h-6 M36 150 h-6 M176 60 h6 M176 90 h6 M176 120 h6 M176 150 h6" stroke="#0C0A10" stroke-width="1.2"></path>
+      <g clip-path="url(#arch)">
+        <rect x="40" y="10" width="132" height="166" fill="#07060A"></rect>
+        <rect x="40" y="10" width="132" height="166" fill="#FF2A1A" fill-opacity="{{redO}}"></rect>
+        <g opacity="{{bossO}}" transform="{{bossTf}}">
+          <path d="M70 120 Q70 70 106 66 Q142 70 142 120 L150 176 L62 176 Z" fill="#1A0E12"></path>
+          <path d="M80 76 Q66 52 58 40 Q78 52 90 68 Z M132 76 Q146 52 154 40 Q134 52 122 68 Z" fill="#1A0E12" stroke="#3A1E24" stroke-width="1"></path>
+          <path d="M88 96 L100 100 L88 103 Z M124 96 L112 100 L124 103 Z" fill="#FF3B2A"></path>
+          <circle cx="94" cy="100" r="8" fill="#FF3B2A" fill-opacity="0.25"></circle>
+          <circle cx="118" cy="100" r="8" fill="#FF3B2A" fill-opacity="0.25"></circle>
+        </g>
+        <g transform="{{doorL}}">
+          <rect x="40" y="10" width="66" height="166" fill="#5B5563" stroke="#0C0A10" stroke-width="1.4"></rect>
+          <path d="M40 40 h66 M40 76 h66 M40 112 h66 M40 148 h66 M62 10 v166 M84 10 v166" stroke="#3F3A47" stroke-width="1.2"></path>
+          <circle cx="94" cy="96" r="3" fill="#2A2630"></circle>
+        </g>
+        <g transform="{{doorR}}">
+          <rect x="106" y="10" width="66" height="166" fill="#5B5563" stroke="#0C0A10" stroke-width="1.4"></rect>
+          <path d="M106 40 h66 M106 76 h66 M106 112 h66 M106 148 h66 M128 10 v166 M150 10 v166" stroke="#3F3A47" stroke-width="1.2"></path>
+          <circle cx="118" cy="96" r="3" fill="#2A2630"></circle>
+        </g>
+      </g>
+      <path d="M44 170 L44 50 Q44 14 106 14 Q168 14 168 50 L168 170" fill="none" stroke="#0C0A10" stroke-width="2"></path>
+      <sc-for list="{{seals}}" as="s" hint-placeholder-count="7">
+        <g transform="{{s.tf}}" opacity="{{s.o}}">
+          <circle cx="0" cy="0" r="{{s.ring}}" fill="none" stroke="#FF4D3D" stroke-width="1.5" stroke-opacity="{{s.ringO}}"></circle>
+          <circle cx="0" cy="0" r="8" fill="#2A2630" stroke="{{s.c}}" stroke-width="2"></circle>
+          <path d="M0 -5 L4 3 L-4 3 Z" fill="none" stroke="{{s.c}}" stroke-width="1.3"></path>
+          <path d="{{s.crack}}" stroke="#FF4D3D" stroke-width="1.2"></path>
+        </g>
+        <sc-for list="{{s.shards}}" as="q" hint-placeholder-count="0">
+          <path d="{{q.d}}" fill="#5B5563" stroke="#FF4D3D" stroke-width="0.6" fill-opacity="{{q.o}}" stroke-opacity="{{q.o}}"></path>
+        </sc-for>
+        <sc-for list="{{s.rays}}" as="r" hint-placeholder-count="0">
+            <path d="{{r.d}}" stroke="{{r.c}}" stroke-width="2" stroke-linecap="round" fill="none" stroke-opacity="{{r.o}}"></path>
+          </sc-for>
+      </sc-for>
+    </svg>
+    <sc-for list="{{seals}}" as="s" hint-placeholder-count="7">
+      <span style="{{s.txt}}">{{s.label}}</span>
+    </sc-for>
+  </div>
+  <div style="height: 40px; display: flex; flex-direction: column; justify-content: center; padding: 0 2px; opacity: {{footOp}}; transform: {{footTf}}">
+    <sc-if value="{{hasNext}}" hint-placeholder-val="{{ true }}">
+      <span style="font-family: 'DM Sans', system-ui, sans-serif; font-size: 19px; font-weight: 700; line-height: 1.05">{{leftFmt}} more</span>
+      <span style="font-size: 11px; line-height: 1.4">breaks seal <b style="color: #FF4D3D">{{nextLabel}}</b></span>
+    </sc-if>
+    <sc-if value="{{isMax}}" hint-placeholder-val="{{ false }}">
+      <span style="font-family: 'DM Sans', system-ui, sans-serif; font-size: 16px; font-weight: 700; line-height: 1.1; color: #FF4D3D">Boss unlocked! 7% off</span>
+      <span style="font-size: 10px; line-height: 1.5">best price unlocked</span>
+    </sc-if>
+  </div>
+</div>
+
+<sc-if value="{{showCtl}}" hint-placeholder-val="{{ true }}">
+<div style="width: 240px; display: flex; flex-direction: column; gap: 10px; color: #E9E2D6">
+  <label for="dw-c" style="display: flex; justify-content: space-between; font-size: 14px; font-weight: 700"><span>Preview cart</span><span>{{cartFmt}}</span></label>
+  <input id="dw-c" class="dw-range-boss" type="range" min="0" max="7500" step="10" value="{{cartVal}}" onChange="{{onCart}}">
+  <button class="dw-play-boss" onClick="{{togglePlay}}">{{playLabel}}</button>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":480,"height":700}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { cart: 0, shown: 0, playing: true, t: 0 };
+    this.hold = 0; this.prevTier = 0; this.burst = null; this.last = 0;
+  }
+  componentDidMount() {
+    const loop = (now) => {
+      const dt = this.last ? Math.min(64, now - this.last) : 16;
+      this.last = now;
+      let { cart, shown, playing } = this.state;
+      if (this.props.cart != null) { cart = Number(this.props.cart) || 0; }
+      else if (playing) {
+        if (cart >= 7000) {
+          this.hold += dt;
+          if (this.hold > 3400) { this.hold = 0; cart = 0; shown = 0; this.prevTier = 0; this.burst = null; }
+        } else cart = Math.min(7000, cart + dt * 0.95);
+      }
+      shown += (cart - shown) * Math.min(1, dt / 110);
+      if (Math.abs(cart - shown) < 0.5) shown = cart;
+      const tier = Math.floor(Math.min(shown, 7000) / 1000);
+      if (tier > this.prevTier) this.burst = { tier, start: now };
+      else if (tier < this.prevTier) this.burst = null;
+      this.prevTier = tier;
+      this.setState({ cart, shown, t: now });
+      this.raf = requestAnimationFrame(loop);
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  heatColor(x) {
+    const stops = [[0, [74, 140, 255]], [0.35, [150, 96, 240]], [0.65, [240, 80, 138]], [0.85, [240, 80, 50]], [1, [226, 46, 34]]];
+    let i = 0; while (i < stops.length - 2 && x > stops[i + 1][0]) i++;
+    const [a, ca] = stops[i], [b, cb] = stops[i + 1], k = Math.max(0, Math.min(1, (x - a) / (b - a)));
+    return '#' + ca.map((v, j) => Math.round(v + (cb[j] - v) * k).toString(16).padStart(2, '0')).join('');
+  }
+  kit() {
+    const { cart, shown, t } = this.state, max = 7000;
+    const clamp = v => Math.max(0, Math.min(1, v)), out3 = p => 1 - Math.pow(1 - p, 3);
+    const back = p => { const c1 = 1.7, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
+    const seed = Math.floor(t / 120) % 4;
+    const rnd = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7 + seed * 74.7) * 43758.5453; return v - Math.floor(v); };
+    const jit = (i, k, a) => (rnd(i, k) - 0.5) * 2 * a;
+    const f = v => v.toFixed(1);
+    const smooth = (pts, closed) => {
+      if (pts.length < 2) return '';
+      if (closed) {
+        const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        const s0 = m(pts[pts.length - 1], pts[0]);
+        let d = 'M' + f(s0[0]) + ' ' + f(s0[1]);
+        pts.forEach((p, i) => { const q = m(p, pts[(i + 1) % pts.length]); d += ' Q' + f(p[0]) + ' ' + f(p[1]) + ' ' + f(q[0]) + ' ' + f(q[1]); });
+        return d + ' Z';
+      }
+      let d = 'M' + f(pts[0][0]) + ' ' + f(pts[0][1]);
+      for (let i = 1; i < pts.length - 1; i++) { const q = [(pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2]; d += ' Q' + f(pts[i][0]) + ' ' + f(pts[i][1]) + ' ' + f(q[0]) + ' ' + f(q[1]); }
+      const l = pts[pts.length - 1]; return d + ' L' + f(l[0]) + ' ' + f(l[1]);
+    };
+    const circlePts = (cx, cy, rx, ry, n, amp, k, turns, start) => Array.from({ length: n }, (_, i) => {
+      const a = (start || 0) + (i / n) * Math.PI * 2 * (turns || 1), w = 1 + jit(i, k, amp);
+      return [cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w];
+    });
+    const tiers = [1, 2, 3, 4, 5, 6, 7].map(p => ({ amount: p * 1000, pct: p }));
+    const reached = tiers.filter(x => shown >= x.amount);
+    const current = reached.length ? reached[reached.length - 1].pct : 0;
+    const next = tiers.find(x => shown < x.amount);
+    const money = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const b = this.burst, age = b ? t - b.start : 1e9;
+    const pa = b ? clamp((age - 260) / 520) : 1;
+    const footA = b ? clamp((age - 120) / 480) : 1;
+    const excite = b && age < 650 ? Math.sin(Math.PI * clamp(age / 650)) : 0;
+    const accent = this.heatColor(clamp(shown / max));
+    const popOf = pct => { if (b && b.tier === pct && age < 1300) { const p = clamp(age / 520); return 1 + 0.4 * Math.sin(Math.PI * p) * (1 - 0.35 * p); } return 1; };
+    const bursting = pct => !!(b && b.tier === pct && age < 1300);
+    const sunBurst = (pct, scale) => {
+      if (!bursting(pct)) return { sun: '', sunOp: 0, rays: [] };
+      const ps = clamp(age / 700), es = out3(ps), top = pct === 7;
+      const n = top ? 14 : 11, R = (top ? 34 : 27) * scale * (0.5 + 0.7 * es), r2 = R * 0.62;
+      const sp = [];
+      for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * Math.PI * 2 + age * 0.0012, rr = (i % 2 ? r2 : R) * (1 + jit(i, 120, 0.08)); sp.push([Math.cos(a) * rr * 1.15, Math.sin(a) * rr * 0.8]); }
+      const cols = top ? ['#FFC93C', '#E8402E', '#FFF4DC', '#F0508A'] : ['#FFC93C', '#FFF4DC', '#E8402E'];
+      const m = top ? 12 : 9;
+      const rays = Array.from({ length: m }, (_, i) => {
+        const pr = clamp((age - (i % 3) * 40) / 650), a = (i / m) * Math.PI * 2 + 0.3, d0 = (24 + 18 * out3(pr)) * scale, len = (8 * (1 - pr) + 2) * scale;
+        const x0 = Math.cos(a) * d0 * 1.1, y0 = Math.sin(a) * d0 * 0.8, x1 = Math.cos(a) * (d0 + len) * 1.1, y1 = Math.sin(a) * (d0 + len) * 0.8;
+        return { d: 'M' + f(x0) + ' ' + f(y0) + ' Q' + f((x0 + x1) / 2 + jit(i, 130, 2)) + ' ' + f((y0 + y1) / 2 + jit(i, 131, 2)) + ' ' + f(x1) + ' ' + f(y1), c: cols[i % cols.length], o: (pr <= 0 ? 0 : 1 - pr).toFixed(3) };
+      });
+      return { sun: 'M' + sp.map(p => f(p[0]) + ' ' + f(p[1])).join(' L') + ' Z', sunOp: (ps < 0.15 ? ps / 0.15 : 1 - Math.max(0, ps - 0.45) / 0.55).toFixed(3), rays };
+    };
+    const scribbleAround = (rx, ry, k) => { const turns = 1.12 * pa, n = Math.max(3, Math.round(18 * turns)); return smooth(circlePts(0, 0, rx, ry, n, 0.06, k, turns, -2.4), false); };
+    const face = (cx, cy, s) => {
+      const eyeRy = (6.5 + 3.5 * excite) * s, eyeRx = (5 + 1.5 * excite) * s, eyeY = cy - (10 + 2 * excite) * s, look = next ? -2 * s : 0;
+      const mouth = excite > 0.05
+        ? smooth(circlePts(cx, cy + 3 * s, (5 + 2 * excite) * s, (4 + 4 * excite) * s, 10, 0.06, 81), true)
+        : (current === 7 ? 'M' + f(cx - 9 * s) + ' ' + f(cy) + ' Q' + f(cx) + ' ' + f(cy + 11 * s) + ' ' + f(cx + 9 * s) + ' ' + f(cy) + ' Q' + f(cx) + ' ' + f(cy + 5 * s) + ' ' + f(cx - 9 * s) + ' ' + f(cy) + ' Z'
+          : 'M' + f(cx - 7 * s) + ' ' + f(cy) + ' Q' + f(cx) + ' ' + f(cy + (5 + jit(1, 82, 0.6)) * s) + ' ' + f(cx + 7 * s) + ' ' + f(cy));
+      return { eyeLx: f(cx - 10 * s), eyeRx2: f(cx + 10 * s), eyeY: f(eyeY), eyeW: f(eyeRx), eyeH: f(eyeRy), pupY: f(eyeY + look), pupL: f(cx - 10 * s + jit(1, 140, 0.3)), pupR: f(cx + 10 * s + jit(2, 140, 0.3)), pupS: f(2.6 * s), mouth, mouthFill: excite > 0.05 || current === 7 ? '#7A1020' : 'none' };
+    };
+    const confettiAt = (x0a, x0w, y0, n, pal) => {
+      if (!(b && b.tier === 7 && age < 2600)) return [];
+      const cols = pal || ['#FFC93C', '#E8402E', '#FFF4DC', '#F0508A', '#2E8B57', '#4A8CFF'];
+      const r2 = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+      return Array.from({ length: n }, (_, i) => {
+        const tt = Math.max(0, age - r2(i, 9) * 90);
+        const x0 = x0a + r2(i, 1) * x0w;
+        const vx = (r2(i, 2) - 0.5) * 0.34, vy = -0.22 - r2(i, 3) * 0.3, g = 0.00055;
+        const drag = 1 - Math.min(0.55, tt / 3000);
+        const xx = x0 + vx * tt * drag + Math.sin(tt * 0.006 + i) * 6 * Math.min(1, tt / 400);
+        const yy = y0 + vy * tt + 0.5 * g * tt * tt;
+        const rot = r2(i, 4) * 360 + tt * (0.25 + r2(i, 5) * 0.4) * (i % 2 ? 1 : -1);
+        const flip = Math.cos(tt * (0.008 + r2(i, 6) * 0.01) + i).toFixed(3);
+        const op = tt < 1700 ? 1 : Math.max(0, 1 - (tt - 1700) / 700);
+        const w = 5 + Math.round(r2(i, 7) * 4), h = i % 3 === 0 ? w : w + 3;
+        const rad = Math.round(1 + r2(i, 8) * 4) + 'px ' + Math.round(1 + r2(i, 10) * 4) + 'px ' + Math.round(1 + r2(i, 11) * 4) + 'px ' + Math.round(1 + r2(i, 12) * 4) + 'px';
+        return { style: 'position: absolute; left: ' + xx.toFixed(1) + 'px; top: ' + yy.toFixed(1) + 'px; width: ' + w + 'px; height: ' + h + 'px; border-radius: ' + rad + '; background: ' + cols[i % cols.length] + '; box-shadow: inset 0 0 0 1px rgba(27,27,58,0.35); opacity: ' + op.toFixed(3) + '; transform: rotate(' + rot.toFixed(0) + 'deg) scaleX(' + flip + ')' };
+      });
+    };
+    const common = {
+      currentLabel: current + '%', hasNext: !!next, isMax: !next,
+      nextLabel: next ? next.pct + '%' : '', leftFmt: next ? money(Math.max(0, next.amount - shown)) : '',
+      cartFmt: money(shown), cartVal: Math.round(cart),
+      footOp: footA.toFixed(3), footTf: 'translateY(' + (6 * (1 - out3(footA))).toFixed(1) + 'px)',
+      headScale: 'scale(' + (b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1).toFixed(3) + ')',
+      accent,
+      onCart: e => this.setState({ cart: Number(e.target.value), playing: false }),
+      togglePlay: () => { this.hold = 0; this.setState({ playing: !this.state.playing, cart: this.state.cart >= 7000 ? 0 : this.state.cart }); },
+      playLabel: this.state.playing ? 'Pause animation' : 'Play animation'
+    };
+    return { cart, shown, t, max, clamp, out3, back, rnd, jit, f, smooth, circlePts, tiers, reached, current, next, b, age, pa, excite, accent, popOf, bursting, sunBurst, scribbleAround, face, confettiAt, common };
+  }
+
+  renderVals() {
+    const E = !!this.props.embed;
+    return Object.assign(this.rv(), { rootStyle: E ? "width: 240px; font-family: 'DM Sans',system-ui,sans-serif" : "width: 480px; height: 700px; box-sizing: border-box; background-color: #0C0A10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; padding: 40px; font-family: 'DM Sans',system-ui,sans-serif", showCtl: !E });
+  }
+  rv() {
+    const K = this.kit();
+    const { f, t, shown, max, tiers, next, current, b, age, pa, clamp, out3, back, bursting, popOf, confettiAt, common } = K;
+    const r2 = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const fr = clamp(shown / max);
+    const tierP = x => clamp((shown - (x.amount - 1000)) / 1000);
+    const sparks = (i, cx, cy, n, r0, r1, cols, delay) => { if (!bursting(i)) return []; return Array.from({ length: n }, (_, j) => { const pr = clamp((age - (delay || 0) - (j % 2) * 40) / 560), a = j / n * Math.PI * 2 + 0.3, d0 = r0 + (r1 - r0) * out3(pr), L = 6 * (1 - pr) + 1.5; return { d: 'M' + f(cx + Math.cos(a) * d0) + ' ' + f(cy + Math.sin(a) * d0) + ' L' + f(cx + Math.cos(a) * (d0 + L)) + ' ' + f(cy + Math.sin(a) * (d0 + L)), c: cols[j % cols.length], o: (pr <= 0 ? 0 : 1 - pr).toFixed(3) }; }); };
+    const lbl = (i, x, y, base, onCur, onR, onRest, origin) => { const isR = shown >= i * 1000, isN = !!(next && next.pct === i), pop = popOf(i); let s = 'position: absolute; left: ' + f(x) + 'px; top: ' + f(y) + 'px; white-space: nowrap; transform-origin: ' + (origin || 'center') + '; transform: scale(' + pop.toFixed(3) + '); ' + base + '; '; if (i === current) s += onCur; else if (isR) s += onR; else s += onRest + '; opacity: ' + (isN ? (0.45 + 0.55 * pa).toFixed(2) : 0.32); return s; };
+    const SY = k => 146 - k * 18;
+    const mA = current === 7 ? (b && b.tier === 7 ? age : 1e9) : -1, open = mA >= 0 ? out3(clamp((mA - 400) / 900)) : 0;
+    const quake = b && age < 400 ? Math.sin(age * 0.09) * 2 * (1 - age / 400) : 0;
+    const seals = tiers.map(x => { const i = x.pct, k = i - 1, isR = shown >= x.amount, isN = !!(next && next.pct === i), p = isN ? tierP(x) : 0, y = SY(k);
+      const ph = (t % 1200) / 1200;
+      let crack = isR ? 'M-6 -4 L-1 0 L-3 5 M5 -5 L1 -1 L4 4 M0 -8 L0 -3' : ''; if (isN && p > 0.3) crack = 'M-6 -4 L-1 0 L-3 5' + (p > 0.65 ? ' M5 -5 L1 -1 L4 4' : '');
+      const shards = []; if (bursting(i) && age < 900) for (let j = 0; j < 6; j++) { const a = j / 6 * Math.PI * 2 + 0.4, q = age / 900, d = 4 + 30 * out3(q), x0 = 106 + Math.cos(a) * d, y0 = y + Math.sin(a) * d + 30 * q * q; shards.push({ d: 'M' + f(x0) + ' ' + f(y0) + ' l3 -2 l1 4 Z', o: (1 - q).toFixed(2) }); }
+      return { tf: 'translate(' + f(106 + quake) + ' ' + y + ')', o: (isR ? 0.5 : 1) * (1 - open), c: isN || isR ? '#FF4D3D' : '#8C8496', ring: isN ? f(10 + 6 * ph) : 0, ringO: isN ? ((1 - ph) * p).toFixed(2) : 0, crack, shards,
+        rays: sparks(i, 106, y, 10, 8, 20, ['#FF4D3D', '#FFB13D', '#E9E2D6']), label: i + '%',
+        txt: lbl(i, 64, y - 7, 'width: 30px; text-align: right; font-family: Metal Mania, Impact, serif; font-size: 12px; line-height: 14px; opacity: ' + (1 - open).toFixed(2), 'color: #FF4D3D; font-size: 14px', 'color: #E9E2D6', 'color: #A49CB0', 'right center') }; });
+    const breath = 0.6 + 0.4 * Math.sin(t * 0.003);
+    return { ...common, seals, doorL: 'translate(' + f(-64 * open + quake) + ' 0)', doorR: 'translate(' + f(64 * open + quake) + ' 0)', redO: (0.06 * fr + 0.12 * open * breath).toFixed(3),
+      bossO: open.toFixed(2), bossTf: 'translate(0 ' + f(10 * (1 - open)) + ')',
+      confetti: confettiAt(10, 224, 60, 55, ['#FF4D3D', '#FFB13D', '#E9E2D6', '#8C8496', '#7CFF6B']) };
+  }
+}
+</script>
+</body>
+</html>

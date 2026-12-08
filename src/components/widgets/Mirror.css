@@ -1,0 +1,4 @@
+.dw-x:hover{opacity:.7}
+.dw-range-mirror{width:100%;accent-color:#D9B062}
+.dw-play-mirror{border:2px solid #F3E6D2;background:#3A2A46;border-radius:6px;height:38px;font:700 14px 'DM Sans',system-ui,sans-serif;color:#F3E6D2;cursor:pointer}
+.dw-play-mirror:hover{background:#D9B062}

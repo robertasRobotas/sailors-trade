@@ -1,0 +1,4 @@
+.dw-x:hover{opacity:.7}
+.dw-range-boss{width:100%;accent-color:#FF4D3D}
+.dw-play-boss{border:2px solid #E9E2D6;background:#1E1A24;border-radius:6px;height:38px;font:700 14px 'DM Sans',system-ui,sans-serif;color:#E9E2D6;cursor:pointer}
+.dw-play-boss:hover{background:#FF4D3D}
