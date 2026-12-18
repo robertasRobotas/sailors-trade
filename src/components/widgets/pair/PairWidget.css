@@ -1,0 +1,4 @@
+.dw-x:hover{opacity:.7}
+.dw-pair-range{width:100%}
+.dw-pair-play{border:2px solid var(--ink);background:var(--card);border-radius:6px;height:38px;font:700 14px 'DM Sans',system-ui,sans-serif;color:var(--ink);cursor:pointer}
+.dw-pair-play:hover{background:var(--hover)}

@@ -57,3 +57,13 @@ a:hover {
     font-size: 48px !important;
   }
 }
+
+/* Product widget pairs (card + mini bubble, ~360×330) scaled into showcase tiles. */
+.lp-pair{position:relative;flex:none;width:310px;height:284px}
+.lp-pair>div{position:absolute;left:0;top:0;transform:scale(.86);transform-origin:top left}
+@media (max-width:420px){
+  .lp-pair{width:263px;height:241px}
+  .lp-pair>div{transform:scale(.73)}
+}
+.lp-pill{padding:8px 14px;border-radius:999px;background:#FFFFFF;border:1.5px solid #E9E1D3;font-size:14px;font-weight:700;color:#1B1530;text-decoration:none}
+.lp-pill:hover{border-color:#1B1530}

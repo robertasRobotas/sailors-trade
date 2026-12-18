@@ -3,6 +3,7 @@ import Link from "next/link";
 import Demo from "@/components/landing/Demo";
 import { SiteFooter, SiteHeader, installLinkProps } from "@/components/landing/SiteChrome";
 import WidgetFrame from "@/components/landing/WidgetFrame";
+import BestsellerShowcase from "@/components/landing/BestsellerShowcase";
 import { CATEGORIES, FAQ, categoryPath } from "@/lib/catalog";
 import { SHOPIFY_APP_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl, jsonLd } from "@/lib/site";
 
@@ -166,22 +167,18 @@ export default function Home() {
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           <h2 id="categories-title" style={h2}>Custom widgets for 10 store categories, plus generic ones.</h2>
           <p style={{ ...body, fontSize: 18, maxWidth: 720 }}>
-            Each category gets its own mechanic that matches what you sell. If your store doesn&apos;t fit a niche, the generic designs work with any catalog.
+            Each widget acts out what you sell: cookies dunk, flowers turn to the sun, a watch starts to glow. Every one comes as a full card and a small bubble that sits in the corner until the shopper opens it.
           </p>
         </div>
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))", gap: 16 }}>
+        <BestsellerShowcase />
+        <nav aria-label="Widget categories" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 10 }}>
+          <span style={{ fontSize: 15, fontWeight: 700, marginRight: 4 }}>More widgets by category:</span>
           {CATEGORIES.map((c) => (
-            <li key={c.slug}>
-              <Link href={categoryPath(c)} className="lp-card-link" style={{ ...card, height: "100%", textDecoration: "none", color: "#1B1530" }}>
-                <h3 style={{ margin: 0, fontFamily: display, fontSize: 20, lineHeight: 1.2, fontWeight: 700 }}>{c.slug === "any-store" ? "Any store (generic)" : c.name}</h3>
-                <p style={body}>{c.storeTypes.slice(0, 3).map((t, i) => (i ? t.toLowerCase() : t)).join(", ")}</p>
-                <span style={{ fontSize: 14, fontWeight: 700 }}>
-                  {c.widgets.length} {c.widgets.length === 1 ? "widget" : "widgets"} →
-                </span>
-              </Link>
-            </li>
+            <Link key={c.slug} href={categoryPath(c)} className="lp-pill">
+              {c.slug === "any-store" ? "Any store" : c.name}
+            </Link>
           ))}
-        </ul>
+        </nav>
       </section>
 
       <section style={{ ...container, padding: "88px 32px 40px", display: "flex", flexDirection: "column", gap: 32 }}>
