@@ -1,0 +1,444 @@
+/*
+  Discount Widgets: thermometer ("liquid glass").
+  One stylesheet for all three variants: .dtg--default, .dtg--light, .dtg--dark.
+  Accent colours (--dtg-accent*) are set by widget-thermometer.js as the cart grows.
+*/
+
+/* ---------- Minimized (pill) state ---------- */
+.discount-thermometer-widget.is-minimized {
+  padding: 0;
+  border-radius: 999px;
+  width: auto;
+  height: auto;
+  min-width: auto;
+  background: none;
+  border: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.discount-thermometer-widget.is-minimized > :not(.discount-thermometer-minipill) {
+  display: none !important;
+}
+.discount-thermometer-widget:not(.is-minimized) .discount-thermometer-minipill {
+  display: none !important;
+}
+
+/* ---------- Variant palettes ---------- */
+.dtg {
+  --dtg-accent: #2f6bff;
+  --dtg-accent-light: #82a6ff;
+  --dtg-accent-deep: #1d4299;
+  --dtg-ink: #1f1b2e;
+  --dtg-muted: #4a4458;
+  --dtg-soft: #6b6478;
+  --dtg-surface: rgba(255, 255, 255, 0.42);
+  --dtg-edge: rgba(255, 255, 255, 0.85);
+  --dtg-inset: rgba(255, 255, 255, 0.6);
+  --dtg-tube: rgba(255, 255, 255, 0.55);
+  --dtg-tick: rgba(31, 27, 46, 0.22);
+  --dtg-chip: rgba(255, 255, 255, 0.85);
+  --dtg-shadow: 0 24px 60px rgba(60, 40, 20, 0.18), 0 2px 6px rgba(60, 40, 20, 0.08);
+  --dtg-bulb-ring: rgba(255, 255, 255, 0.7);
+}
+.dtg--light {
+  --dtg-surface: rgba(255, 255, 255, 0.86);
+  --dtg-edge: #ffffff;
+  --dtg-inset: rgba(246, 244, 250, 0.95);
+  --dtg-tube: rgba(236, 233, 243, 0.9);
+  --dtg-shadow: 0 18px 44px rgba(31, 27, 46, 0.14), 0 2px 6px rgba(31, 27, 46, 0.06);
+}
+.dtg--dark {
+  --dtg-ink: #f5f3fa;
+  --dtg-muted: #c9c3d6;
+  --dtg-soft: #a69fb5;
+  --dtg-surface: rgba(24, 21, 33, 0.72);
+  --dtg-edge: rgba(255, 255, 255, 0.14);
+  --dtg-inset: rgba(255, 255, 255, 0.08);
+  --dtg-tube: rgba(255, 255, 255, 0.1);
+  --dtg-tick: rgba(255, 255, 255, 0.3);
+  --dtg-chip: rgba(24, 21, 33, 0.9);
+  --dtg-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+  --dtg-bulb-ring: rgba(255, 255, 255, 0.18);
+}
+
+/* ---------- Card ---------- */
+.discount-thermometer-widget.dtg {
+  position: fixed;
+  bottom: var(--dt-position-bottom);
+  right: var(--dt-position-right);
+  z-index: 9999;
+  width: 144px;
+  box-sizing: border-box;
+  padding: 14px 12px;
+  border-radius: 36px;
+  background: var(--dtg-surface);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid var(--dtg-edge);
+  box-shadow: inset 0 1px 0 var(--dtg-edge), var(--dtg-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--dtg-ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  line-height: normal;
+  text-align: left;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.dtg *,
+.dtg *::before,
+.dtg *::after {
+  box-sizing: border-box;
+}
+.discount-thermometer-widget.dtg.is-loaded {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+.discount-thermometer-widget.dtg.draggable:not(.is-minimized) {
+  cursor: move;
+}
+.discount-thermometer-widget.hidden {
+  display: none;
+}
+
+.dtg-num {
+  font-family: "Space Grotesk", Inter, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Header ---------- */
+.dtg-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 6px;
+}
+.dtg-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dtg-muted);
+  /* Long custom titles wrap to two lines. */
+  min-width: 0;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.dtg .close-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  border-radius: 15px;
+  border: 1px solid var(--dtg-edge);
+  background: var(--dtg-inset);
+  color: var(--dtg-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+.dtg .close-btn:hover {
+  background: var(--dtg-chip);
+}
+.dtg .close-btn:focus-visible {
+  outline: 2px solid var(--dtg-accent-deep);
+  outline-offset: 2px;
+}
+
+/* ---------- Scale (tube + tiers + bulb) ---------- */
+.dtg-scale {
+  position: relative;
+  width: 112px;
+  height: 312px; /* set by JS from the number of tiers */
+}
+.dtg-tube {
+  position: absolute;
+  left: 48px;
+  bottom: 52px;
+  width: 32px;
+  height: 256px; /* set by JS */
+  border-radius: 16px;
+  background: var(--dtg-tube);
+  border: 1px solid var(--dtg-edge);
+  box-shadow: inset 4px 0 10px rgba(255, 255, 255, 0.5), inset -6px 0 14px rgba(60, 40, 90, 0.1);
+  overflow: hidden;
+}
+.dtg-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34px;
+  background: linear-gradient(180deg, var(--dtg-accent-light) 0%, var(--dtg-accent) 100%);
+}
+.dtg-wave {
+  position: absolute;
+  left: 0;
+  top: -7px;
+  width: 160px;
+  height: 10px;
+  color: var(--dtg-accent-light);
+  animation: dtg-wave 1.4s linear infinite;
+}
+.dtg-shine {
+  position: absolute;
+  left: 6px;
+  top: 8px;
+  bottom: 8px;
+  width: 4px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.45);
+}
+@keyframes dtg-wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-40px); }
+}
+
+.dtg-row {
+  position: absolute;
+  left: 0;
+  width: 112px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  z-index: 1;
+}
+.dtg-row.is-bursting {
+  z-index: 6;
+}
+.dtg-label {
+  width: 38px;
+  text-align: right;
+  font-family: "Space Grotesk", Inter, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dtg-soft);
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dtg-row.is-reached .dtg-label {
+  font-weight: 700;
+  color: var(--dtg-ink);
+}
+.dtg-row.is-current .dtg-label,
+.dtg-row.is-next .dtg-label {
+  margin-left: 2px;
+  width: 36px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 11px;
+  line-height: 22px;
+}
+.dtg-row.is-current .dtg-label {
+  color: #fff;
+  background: var(--dtg-accent-deep);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--dtg-accent) 40%, transparent);
+}
+.dtg-row.is-current.is-popping .dtg-label {
+  animation: dtg-pop 0.52s ease-out;
+}
+.dtg-row.is-next .dtg-label {
+  color: var(--dtg-accent-deep);
+  background: var(--dtg-chip);
+  border: 1.5px dashed var(--dtg-accent);
+  line-height: 19px;
+  animation: dtg-appear 0.52s cubic-bezier(0.34, 1.7, 0.64, 1) 0.26s both;
+}
+.dtg--dark .dtg-row.is-next .dtg-label {
+  color: var(--dtg-accent-light);
+}
+
+.dtg-mark {
+  position: absolute;
+  left: 48px;
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--dtg-tick);
+}
+.dtg-row.is-reached .dtg-mark {
+  background: rgba(255, 255, 255, 0.85);
+}
+.dtg-row.is-next .dtg-mark {
+  left: 57px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--dtg-accent);
+  animation: dtg-appear 0.52s cubic-bezier(0.34, 1.7, 0.64, 1) 0.26s both;
+}
+
+.dtg-burst {
+  position: absolute;
+  left: 20px;
+  top: 11px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.dtg-burst span {
+  position: absolute;
+  display: block;
+}
+
+@keyframes dtg-pop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.42); box-shadow: 0 0 18px 10px var(--dtg-accent-light); }
+  100% { transform: scale(1); }
+}
+@keyframes dtg-appear {
+  from { opacity: 0; transform: scale(0.55); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- Bulb ---------- */
+.dtg-bulb {
+  position: absolute;
+  left: 28px;
+  bottom: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 36px;
+  background: radial-gradient(circle at 34% 30%, var(--dtg-accent-light) 0%, var(--dtg-accent) 62%, var(--dtg-accent-deep) 100%);
+  box-shadow: 0 0 0 4px var(--dtg-bulb-ring), 0 12px 26px color-mix(in srgb, var(--dtg-accent) 33%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  z-index: 2;
+}
+.dtg-bulb-pct {
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.dtg-bulb-sub {
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  margin-top: 2px;
+  opacity: 0.95;
+}
+.dtg-bulb.is-pulsing {
+  animation: dtg-bulb 0.5s ease-in-out;
+}
+@keyframes dtg-bulb {
+  50% { transform: scale(1.1); }
+}
+
+/* ---------- Footer ---------- */
+.dtg-foot {
+  width: 100%;
+  min-height: 58px;
+  margin-top: 4px;
+  padding: 6px;
+  border-radius: 20px;
+  background: var(--dtg-inset);
+  border: 1px solid var(--dtg-edge);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+.dtg-foot-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dtg-foot-inner.is-swapping {
+  animation: dtg-foot 0.48s cubic-bezier(0.33, 1, 0.68, 1) 0.12s both;
+}
+@keyframes dtg-foot {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.dtg-left {
+  font-size: 19px;
+  line-height: 1.05;
+  color: var(--dtg-ink);
+  word-break: break-word;
+}
+.dtg-left.is-long {
+  font-size: 15px;
+}
+.dtg-sub {
+  font-size: 12px;
+  color: var(--dtg-muted);
+}
+.dtg-sub b {
+  color: var(--dtg-accent-deep);
+}
+.dtg--dark .dtg-sub b,
+.dtg--dark .dtg-max {
+  color: var(--dtg-accent-light);
+}
+.dtg-max {
+  font-size: 15px;
+  line-height: 1.05;
+  color: var(--dtg-accent-deep);
+}
+.dtg-max-sub {
+  font-size: 10px;
+  color: var(--dtg-muted);
+}
+
+.dtg .watermark {
+  font-size: 7px;
+  color: var(--dtg-muted);
+  opacity: 0.7;
+  text-align: center;
+}
+
+/* ---------- Confetti layer (final tier) ---------- */
+.dtg-confetti {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 20;
+}
+.dtg-confetti span {
+  position: absolute;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dtg-wave,
+  .dtg-row .dtg-label,
+  .dtg-row .dtg-mark,
+  .dtg-bulb,
+  .dtg-foot-inner {
+    animation: none !important;
+  }
+}
+
+/* Merchant option "Remove background": only the thermometer and text stay. */
+[data-dw-root][data-nobg] .discount-thermometer-widget.dtg {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

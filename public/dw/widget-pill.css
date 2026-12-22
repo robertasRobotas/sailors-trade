@@ -1,0 +1,127 @@
+.discount-thermometer-minipill {
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 0;
+  width: 40px;
+  height: 40px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  transition: 1s;
+
+  /* ENHANCEMENT: Setup for layered background texture */
+  position: relative;
+  overflow: visible;
+  z-index: 1;
+  animation: dt-pill-pulse 5s infinite ease-in-out;
+  display: flex;
+}
+
+.discount-thermometer-pill-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: rotate(-90deg);
+}
+
+.dt-pill-ring-bg {
+  fill: none;
+  stroke: rgba(0, 0, 0, 0.1);
+  stroke-width: 8;
+}
+
+.dt-pill-ring-progress {
+  fill: none;
+  stroke: currentColor; /* Will inherit from pill color or set by JS */
+  stroke-width: 8;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease-out;
+}
+
+.discount-thermometer-minipill-label {
+  position: relative;
+  z-index: 2; /* Ensure label is on top of the main gradient and the texture */
+}
+
+.discount-thermometer-widget.is-minimized .discount-thermometer-minipill {
+  display: inline-flex;
+}
+
+.discount-thermometer-minipill.pill-shake {
+  /* Gentle, smooth shake to highlight the goal. */
+  animation: dt-pill-shake 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.discount-thermometer-minipill-label.pill-bump {
+  animation: dt-pill-bump 0.25s ease-out;
+}
+
+@keyframes dt-pill-shake {
+  0% {
+    transform: translateX(0);
+  }
+  10% {
+    transform: translateX(-1.5px);
+  }
+  25% {
+    transform: translateX(1.5px);
+  }
+  40% {
+    transform: translateX(-1px);
+  }
+  55% {
+    transform: translateX(1px);
+  }
+  70% {
+    transform: translateX(-0.5px);
+  }
+  85% {
+    transform: translateX(0.5px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes dt-pill-bump {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.24);
+  }
+  70% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes dt-pill-pulse {
+  0% {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  }
+  50% {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  }
+  100% {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  }
+}
+
+/* Black theme: the renderer adds .dw-dark to its widget. */
+.dw-dark .discount-thermometer-minipill {
+  background: #1c1a20;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+.dw-dark .dt-pill-ring-bg {
+  stroke: rgba(255, 255, 255, 0.15);
+}

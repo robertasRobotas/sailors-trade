@@ -10,14 +10,14 @@ npm run build && npm start
 
 ## Layout
 
-- `src/app/page.tsx` – the landing page (static sections, server-rendered).
-- `src/components/landing/Demo.tsx` – the interactive "One cart, three widgets" section (niche tabs, cart slider, tier ladder).
-- `src/components/landing/WidgetFrame.tsx` – renders an embedded widget at a given scale.
-- `src/components/widgets/kit.ts` – the animation engine shared by every widget (cart loop, easing, tier bursts, confetti).
-- `src/components/widgets/<Name>.tsx/.css` – the 24 widgets. Pass `cart` to drive one from outside; omit it and it auto-plays. `embed` hides the standalone stage and preview controls.
-- `design-source/` – the original design files the port was made from (reference only, not used at runtime).
+- `src/app/page.tsx` + `src/app/home.css` – the home page. It shows the Shopify app's real widgets.
+- `src/components/home/HomeSections.tsx` – the interactive parts: hero, the picker with all widgets, cart sums, store sample.
+- `src/components/app/` – runs the app's storefront widget code in a sandboxed frame with a fake cart (ported from the app's admin preview).
+- `public/dw/` and `src/lib/app-widgets.json` – copied from `../discount-thermometer` by `npm run widgets:sync`. Run it again whenever the app's widgets change (set `DISCOUNT_APP_DIR` if the app lives elsewhere).
+- `src/app/widgets/` – category pages. These still show the older design-canvas widgets in `src/components/widgets/`, which are not the ones the app ships.
+- `design-source/` – the original design files (reference only, not used at runtime).
 
-The design's placeholder stats, merchant quote and `[YOUR PRICE]` line are not rendered. Add them back to `src/app/page.tsx` once real figures, a real quote and a price exist; the header has no Pricing link until then.
+The home page has no stats, merchant quote or price, because no real figures exist yet.
 
 ## SEO setup
 

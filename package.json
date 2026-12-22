@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "widgets:sync": "node scripts/sync-app-widgets.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

@@ -17,7 +17,7 @@ export function SiteHeader() {
       </Link>
       <nav aria-label="Main" className="lp-nav">
         <Link href="/widgets">Widgets</Link>
-        <Link href="/#how">How it works</Link>
+        <Link href="/#setup">How it works</Link>
         <a {...installLinkProps} className="lp-nav-cta">
           Add to Shopify
         </a>
@@ -45,7 +45,7 @@ export function SiteFooter() {
         <span style={{ display: "flex", flexWrap: "wrap", gap: "8px 20px", alignItems: "baseline" }}>
           <span style={{ fontFamily: display, fontWeight: 800, color: "#1B1530" }}>{SITE_NAME}</span>
           <Link href="/widgets" style={{ color: "#4A4360" }}>All widgets</Link>
-          <Link href="/#how" style={{ color: "#4A4360" }}>How it works</Link>
+          <Link href="/#setup" style={{ color: "#4A4360" }}>How it works</Link>
         </span>
         <span>A Shopify app for tiered discounts that raise average order value</span>
       </div>

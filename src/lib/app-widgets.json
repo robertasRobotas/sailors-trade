@@ -1,0 +1,509 @@
+{
+  "defaultId": "thermomeeter-default",
+  "tags": [
+    {
+      "id": "clothing",
+      "label": "Clothing & accessories"
+    },
+    {
+      "id": "home-garden",
+      "label": "Home & garden"
+    },
+    {
+      "id": "beauty-fitness",
+      "label": "Beauty & fitness"
+    },
+    {
+      "id": "food-drink",
+      "label": "Food & drink"
+    },
+    {
+      "id": "health",
+      "label": "Health"
+    },
+    {
+      "id": "people-society",
+      "label": "People & society"
+    },
+    {
+      "id": "sports",
+      "label": "Sports"
+    },
+    {
+      "id": "arts-entertainment",
+      "label": "Arts & entertainment"
+    },
+    {
+      "id": "pets-animals",
+      "label": "Pets & animals"
+    },
+    {
+      "id": "toys-hobbies",
+      "label": "Toys & hobbies"
+    }
+  ],
+  "widgets": [
+    {
+      "id": "thermomeeter-default",
+      "name": "Basic",
+      "renderer": "thermometer",
+      "css": true,
+      "tags": [],
+      "free": true,
+      "keepBackground": false,
+      "themes": [
+        {
+          "id": "light",
+          "label": "White",
+          "swatch": "#ffffff",
+          "renderer": null
+        },
+        {
+          "id": "dark",
+          "label": "Black",
+          "swatch": "#1f1b24",
+          "renderer": null
+        }
+      ]
+    },
+    {
+      "id": "gn-crayon",
+      "name": "Crayon art",
+      "renderer": "gn-crayon",
+      "css": false,
+      "tags": [
+        "arts-entertainment",
+        "toys-hobbies"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "gn-pop-table",
+      "name": "Pop table",
+      "renderer": "gn-pop-table",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "gn-bloom",
+      "name": "Growing tree",
+      "renderer": "gn-bloom",
+      "css": false,
+      "tags": [
+        "home-garden"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "gn-honey",
+      "name": "Honey jar",
+      "renderer": "gn-honey",
+      "css": false,
+      "tags": [
+        "food-drink",
+        "pets-animals"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "gn-balloon",
+      "name": "Hot air balloon",
+      "renderer": "gn-balloon",
+      "css": false,
+      "tags": [
+        "toys-hobbies"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "gn-coaster",
+      "name": "Rollercoaster",
+      "renderer": "gn-coaster",
+      "css": false,
+      "tags": [
+        "arts-entertainment",
+        "toys-hobbies"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "gn-grow",
+      "name": "Botanical grow",
+      "renderer": "gn-grow",
+      "css": false,
+      "tags": [
+        "home-garden"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "bs-cof-pour",
+      "name": "Pour the coffee",
+      "renderer": "bs-cof-pour",
+      "css": false,
+      "tags": [
+        "food-drink"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "wh-flex",
+      "name": "Build the bicep",
+      "renderer": "wh-flex",
+      "css": false,
+      "tags": [
+        "sports",
+        "beauty-fitness",
+        "health"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "art-ink",
+      "name": "Ink stamp",
+      "renderer": "art-ink",
+      "css": false,
+      "tags": [
+        "arts-entertainment",
+        "toys-hobbies"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": [
+        {
+          "id": "original",
+          "label": "Original",
+          "swatch": "#EFC93D",
+          "renderer": null
+        },
+        {
+          "id": "purple",
+          "label": "Purple",
+          "swatch": "#913DEF",
+          "renderer": null
+        }
+      ]
+    },
+    {
+      "id": "cl-shades",
+      "name": "Sunglasses tint",
+      "renderer": "cl-shades",
+      "css": false,
+      "tags": [
+        "clothing"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "cl-thermo",
+      "name": "Zipper",
+      "renderer": "cl-thermo",
+      "css": false,
+      "tags": [
+        "clothing"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "hg-tomato",
+      "name": "Ripen the tomatoes",
+      "renderer": "hg-tomato",
+      "css": false,
+      "tags": [
+        "home-garden"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "hg-stake",
+      "name": "Flower meadow",
+      "renderer": "hg-stake",
+      "css": false,
+      "tags": [
+        "home-garden"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "bf-polish",
+      "name": "Paint the nail",
+      "renderer": "bf-polish",
+      "css": false,
+      "tags": [
+        "beauty-fitness"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "bf-lashes",
+      "name": "Lash lift",
+      "renderer": "bf-lashes",
+      "css": false,
+      "tags": [
+        "beauty-fitness"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "bf-thermo",
+      "name": "Lipstick",
+      "renderer": "bf-thermo",
+      "css": false,
+      "tags": [
+        "beauty-fitness"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "fd-thermo",
+      "name": "Hot sauce bottle",
+      "renderer": "fd-thermo",
+      "css": false,
+      "tags": [
+        "food-drink"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "ps-handshake",
+      "name": "Seal the deal",
+      "renderer": "ps-handshake",
+      "css": false,
+      "tags": [
+        "people-society"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "ps-balloons",
+      "name": "Balloon house",
+      "renderer": "ps-balloons",
+      "css": false,
+      "tags": [
+        "people-society",
+        "toys-hobbies"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "pa-hamster",
+      "name": "Hamster wheel",
+      "renderer": "pa-hamster",
+      "css": false,
+      "tags": [
+        "pets-animals"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "pa-thermo",
+      "name": "Dog bone",
+      "renderer": "pa-thermo",
+      "css": false,
+      "tags": [
+        "pets-animals"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "th-kite",
+      "name": "Fly a kite",
+      "renderer": "th-kite",
+      "css": false,
+      "tags": [
+        "toys-hobbies",
+        "sports"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "ft-streak",
+      "name": "Workout flame",
+      "renderer": "ft-streak",
+      "css": false,
+      "tags": [
+        "sports",
+        "beauty-fitness",
+        "health"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-sun",
+      "name": "Pastel sun",
+      "renderer": "iw-sun",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-thermo",
+      "name": "Pastel thermometer",
+      "renderer": "iw-thermo",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-flame",
+      "name": "Pastel flame",
+      "renderer": "iw-flame",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-sunrise",
+      "name": "Sunrise",
+      "renderer": "iw-sunrise",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-dial",
+      "name": "Heat dial",
+      "renderer": "iw-dial",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-rocket",
+      "name": "Rocket",
+      "renderer": "iw-rocket",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-campfire",
+      "name": "Campfire",
+      "renderer": "iw-campfire",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-spot",
+      "name": "Spotlight",
+      "renderer": "iw-spot",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-cow",
+      "name": "Cow abduction",
+      "renderer": "iw-cow",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-ufo-retro",
+      "name": "Cow abduction, retro print",
+      "renderer": "iw-ufo-retro",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-rope",
+      "name": "Tightrope walker",
+      "renderer": "iw-rope",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-climb",
+      "name": "Rope climber",
+      "renderer": "iw-climb",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "iw-vinyl",
+      "name": "Vinyl record",
+      "renderer": "iw-vinyl",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    }
+  ]
+}

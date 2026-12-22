@@ -1,0 +1,204 @@
+/*
+  Renderer: iw-dial ("Heat dial" icon widget).
+  A chalky half-circle gauge on a blue rounded panel: one arc segment per tier
+  fills from yellow to red and a cream needle sweeps from left to right as the
+  cart grows. A dashed tick pulses at the next tier, and the tier labels sit in
+  a row under the panel (the current one in an orange pill). Sparks pop at a
+  new tier and confetti falls at the top one.
+  The mini badge is the same gauge, scaled down with a dark outline.
+  Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
+*/
+(function () {
+  const NAME = "iw-dial";
+  const INK = "#23243A";
+  const ACC = "#EE7A2E";
+  const BG = "#FBF4E4";
+  const CREAM = "#F3E6C8";
+  const FR = "'Fraunces',Georgia,serif";
+  const ID = "dwa-" + NAME + "-";
+  const TXT = { sub: "Hotter per tier", next: "hotter at", max: "Max heat! Best price" };
+  const RAYS = [ACC, "#FFC93C", INK];
+  const MINI_COLS = [ACC, "#E8B04A", "#F0A8B8", "#7FB3C8"];
+  const CONF_COLS = [ACC, "#FFC93C", INK, "#7FC8F8", "#F0508A"];
+  const SEG_COLS = ["#FFD964", "#F6B92B", "#F3A23A", "#EE7A2E", "#E85E2E", "#DE4A2C", "#D8382A"];
+  const PCT = (c, w1, w2) => `<ellipse cx="-6.5" cy="-6" rx="3.9" ry="4.3" fill="none" stroke="${c}" stroke-width="${w1}"/><ellipse cx="6.5" cy="6.2" rx="3.9" ry="4.3" fill="none" stroke="${c}" stroke-width="${w1}"/><path d="M8 -10.5 Q1 0 -8 10.5" fill="none" stroke="${c}" stroke-width="${w2}" stroke-linecap="round"/>`;
+
+  const CSS = `
+.dwa-${NAME} .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:18px;background-color:${BG};background-image:radial-gradient(rgba(115,97,64,.09) .6px,transparent .9px),radial-gradient(rgba(115,97,64,.06) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px;box-shadow:0 2px 0 rgba(75,69,53,.06),0 22px 44px rgba(75,69,53,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif;font-size:14px;font-weight:500;line-height:normal;text-align:left}
+.dwa-${NAME} .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
+.dwa-${NAME} .dwa-confetti span{position:absolute}
+.dwa-${NAME} .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0}
+.dwa-${NAME} .dwa-now{font-family:${FR};font-weight:700;line-height:1.08;color:${INK};transform-origin:left center;white-space:nowrap}
+.dwa-${NAME} .dwa-sub{margin-top:3px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:.75}
+.dwa-${NAME} .dwa-x{width:26px;height:26px;margin:-2px -2px 0 0;display:flex;align-items:center;justify-content:center;flex:none}
+.dwa-${NAME} .dwa-x:hover{opacity:.7}
+.dwa-${NAME} .dwa-stage{position:relative;width:212px;height:206px}
+.dwa-${NAME} .dwa-stage>svg{position:absolute;left:0;top:0;overflow:visible}
+.dwa-${NAME} .dwa-lbl{position:absolute;top:180px;min-width:30px;box-sizing:border-box;padding:0 2px;border-radius:9px;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px;color:${INK}}
+.dwa-${NAME} .dwa-lbl.is-long{font-size:10.5px}
+.dwa-${NAME} .dwa-lbl.is-tight{font-size:11px;min-width:27px;padding:0 1px}
+.dwa-${NAME} .dwa-lbl.is-tight.is-long{font-size:9.5px}
+.dwa-${NAME} .dwa-lbl.is-cur{color:${BG};background:${ACC}}
+.dwa-${NAME} .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
+.dwa-${NAME} .dwa-big{font-family:${FR};font-weight:700;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
+.dwa-${NAME} .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1;color:${ACC}}
+.dwa-${NAME} .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
+.dwa-${NAME} .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
+.dwa-${NAME} .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.dwa-${NAME} .dwa-mconf span{position:absolute}
+.dwa-${NAME} .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${ACC};color:${BG};text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${BG}}
+`;
+
+  // Chalk, grain and wash filters for the card panel.
+  const DEFS = `<defs><clipPath id="${ID}ck"><rect x="6" y="2" width="200" height="166" rx="30"/></clipPath><filter id="${ID}cc" filterUnits="userSpaceOnUse" x="-10" y="-20" width="232" height="200"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.4" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="s"/><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="s" in2="w" scale="2.6"/></filter><filter id="${ID}cg" filterUnits="userSpaceOnUse" x="6" y="2" width="200" height="166"><feTurbulence type="fractalNoise" baseFrequency="1.0" numOctaves="3" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 -0.3"/></filter><filter id="${ID}cw" filterUnits="userSpaceOnUse" x="6" y="2" width="200" height="166"><feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 -0.18"/></filter></defs>`;
+  // Chalk and dark-outline filters for the mini badge.
+  const MDEFS = `<defs><filter id="${ID}mc" filterUnits="userSpaceOnUse" x="-10" y="-20" width="232" height="220"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.4" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter><filter id="${ID}mo" filterUnits="userSpaceOnUse" x="-20" y="-30" width="252" height="240"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="bl"/><feColorMatrix in="bl" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 16 -2.2" result="d"/><feFlood flood-color="${INK}"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+
+  // Progress: every tier is one equal step, eased inside the step.
+  function prog(s, k) {
+    const n = s.tiers.length, b = s.burst, age = b ? b.age : 1e9;
+    const sm = (v) => { const c = k.clamp(v); return c * c * (3 - 2 * c); };
+    const P = (j) => { const a = j ? s.tiers[j - 1].threshold : 0, th = s.tiers[j].threshold; return k.clamp((s.shown - a) / (th - a || 1)); };
+    let sum = 0, nxI = -1;
+    for (let j = 0; j < n; j++) { const q = P(j); sum += sm(q); if (nxI < 0 && q < 1) nxI = j; }
+    const done = nxI < 0;
+    const bursting = (i) => !!(b && b.index === i && age < 1300);
+    return {
+      n, P, sm, age, done, bursting,
+      p: sum / n,
+      nq: done ? 1 : (nxI + 1) / n,
+      no: done ? 0 : 0.45 + 0.45 * (0.5 + 0.5 * Math.sin(s.t * 0.004)),
+      // How many of the design's 7 steps are lit (for extras like stars).
+      lit: Math.floor(((n - (done ? 0 : n - nxI)) / n) * 7 + 1e-6),
+      pa: b ? k.clamp((age - 260) / 520) : 1,
+      popOf: (i) => { if (!bursting(i)) return 1; const q = k.clamp(age / 520); return 1 + 0.4 * Math.sin(Math.PI * q) * (1 - 0.35 * q); },
+      headScale: (b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1).toFixed(3),
+    };
+  }
+
+  // The drawing, in panel coordinates. Returns the panel background and the chalk layer.
+  function art(s, k, G, mini) {
+    const { f } = k;
+    const n = G.n, cx = 106, cy = 112, R = 72;
+    const pt = (a, r) => [cx + Math.cos((a * Math.PI) / 180) * r, cy + Math.sin((a * Math.PI) / 180) * r];
+    const arc = (a0, a1) => { const A = pt(a0, R), B = pt(a1, R); return `M${f(A[0])} ${f(A[1])} A${R} ${R} 0 0 1 ${f(B[0])} ${f(B[1])}`; };
+    const pad = n > 14 ? 1 : 2.5;
+    let fg = "", fill = "";
+    for (let j = 0; j < n; j++) {
+      const a0 = 180 + (j * 180) / n + pad, a1 = 180 + ((j + 1) * 180) / n - pad, q = G.P(j);
+      fg += `<path d="${arc(a0, a1)}" fill="none" stroke="${CREAM}" stroke-width="16" opacity="0.22"/>`;
+      if (q > 0.01) fill += `<path d="${arc(a0, a0 + (a1 - a0) * q)}" fill="none" stroke="${SEG_COLS[n > 1 ? Math.round((j * 6) / (n - 1)) : 6]}" stroke-width="16"/>`;
+    }
+    const wob = G.done ? Math.sin(s.t * 0.02) * 1.5 : 0;
+    const nd = pt(180 + 180 * G.p + wob, 56);
+    fg += fill;
+    if (!mini && !G.done) {
+      const ga = 180 + 180 * G.nq, g0 = pt(ga, 84), g1 = pt(ga, 94);
+      fg += `<path d="M${f(g0[0])} ${f(g0[1])} L${f(g1[0])} ${f(g1[1])}" stroke="${CREAM}" stroke-width="3" stroke-dasharray="4 3" stroke-linecap="round" opacity="${G.no.toFixed(2)}"/>`;
+    }
+    fg += `<path d="M106 112 L${f(nd[0])} ${f(nd[1])}" stroke="${CREAM}" stroke-width="7" stroke-linecap="round"/><circle cx="106" cy="112" r="10" fill="${CREAM}"/><g transform="translate(106 146) scale(1.15)">${PCT(CREAM, "3.0", "3.2")}</g>`;
+    return { bg: `<rect x="6" y="2" width="200" height="166" fill="#2346C8"/>`, fg };
+  }
+
+  // Falling confetti spans for a top-tier burst.
+  function confettiAt(s, k, x0a, x0w, y0, n, cols) {
+    const b = s.burst, age = b ? b.age : 1e9;
+    if (!(b && s.top && age < 2600)) return "";
+    const r2 = (i, j) => k.rnd(i, j);
+    let o = "";
+    for (let i = 0; i < n; i++) {
+      const tt = Math.max(0, age - r2(i, 9) * 90);
+      const x0 = x0a + r2(i, 1) * x0w;
+      const vx = (r2(i, 2) - 0.5) * 0.34, vy = -0.22 - r2(i, 3) * 0.3, g = 0.00055;
+      const drag = 1 - Math.min(0.55, tt / 3000);
+      const xx = x0 + vx * tt * drag + Math.sin(tt * 0.006 + i) * 6 * Math.min(1, tt / 400);
+      const yy = y0 + vy * tt + 0.5 * g * tt * tt;
+      const rot = r2(i, 4) * 360 + tt * (0.25 + r2(i, 5) * 0.4) * (i % 2 ? 1 : -1);
+      const flip = Math.cos(tt * (0.008 + r2(i, 6) * 0.01) + i).toFixed(3);
+      const op = tt < 1700 ? 1 : Math.max(0, 1 - (tt - 1700) / 700);
+      const cw = 5 + Math.round(r2(i, 7) * 4), ch = i % 3 === 0 ? cw : cw + 3;
+      const rad = [8, 10, 11, 12].map((j) => Math.round(1 + r2(i, j) * 4) + "px").join(" ");
+      o += `<span style="left:${xx.toFixed(1)}px;top:${yy.toFixed(1)}px;width:${cw}px;height:${ch}px;border-radius:${rad};background:${cols[i % cols.length]};box-shadow:inset 0 0 0 1px rgba(27,27,58,.35);opacity:${op.toFixed(3)};transform:rotate(${rot.toFixed(0)}deg) scaleX(${flip})"></span>`;
+    }
+    return o;
+  }
+
+  function render(s, k) {
+    const { f, clamp, out3, esc } = k;
+    const G = prog(s, k), n = G.n, age = G.age, b = s.burst;
+    const A = art(s, k, G, false);
+    const footA = b ? clamp((age - 120) / 480) : 1;
+
+    // Label row: up to 7 slots; with more tiers, a window around the current one.
+    const show = Math.min(n, 7), from = Math.max(0, Math.min(n - show, s.index - 2));
+    let labels = "", rays = "";
+    for (let j = from; j < from + show; j++) {
+      const x = s.tiers[j], lx = show > 1 ? 22 + (168 * (j - from)) / (show - 1) : 106;
+      let st = `left:${f(lx)}px;transform:translateX(-50%) scale(${G.popOf(j).toFixed(3)})`;
+      if (!x.reached) st += `;opacity:${x.next ? (0.75 + 0.25 * G.pa).toFixed(2) : 0.55}`;
+      labels += `<span class="dwa-lbl${x.current ? " is-cur" : ""}${String(x.label).length > 3 ? " is-long" : ""}${show > 5 ? " is-tight" : ""}" style="${st}">${esc(x.label)}</span>`;
+      if (G.bursting(j)) {
+        for (let i = 0; i < 8; i++) {
+          const pr = clamp((age - (i % 2) * 40) / 560), a = (i / 8) * Math.PI * 2 + 0.3, d0 = 14 + 12 * out3(pr), L = 6 * (1 - pr) + 1.5;
+          rays += `<path d="M${f(lx + Math.cos(a) * d0)} ${f(90 + Math.sin(a) * d0)} L${f(lx + Math.cos(a) * (d0 + L))} ${f(90 + Math.sin(a) * (d0 + L))}" stroke="${RAYS[i % 3]}" stroke-width="2" stroke-linecap="round" fill="none" stroke-opacity="${(pr <= 0 ? 0 : 1 - pr).toFixed(3)}"/>`;
+        }
+      }
+    }
+
+    const head = s.current ? `${esc(s.current.label)} off` : `Unlock ${esc(s.tiers[0].label)} off`;
+    const foot = s.next
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">${TXT.next} <b style="color:${ACC}">${esc(s.next.label)}</b></span>`
+      : `<span class="dwa-max">${TXT.max}</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
+
+    return `<div class="dwa-card">
+<div class="dwa-confetti">${confettiAt(s, k, 10, 224, 60, 55, CONF_COLS)}</div>
+<div class="dwa-head">
+  <div style="display:flex;flex-direction:column"><span class="dwa-now" style="font-size:${s.current ? 30 : 18.6}px;transform:scale(${G.headScale})">${head}</span><span class="dwa-sub">${TXT.sub}</span></div>
+  <span class="dwa-x" data-dwa-close><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
+</div>
+<div class="dwa-stage">
+  <svg width="212" height="206" viewBox="0 0 212 206" aria-hidden="true">${DEFS}<g clip-path="url(#${ID}ck)">${A.bg}<rect x="6" y="2" width="200" height="166" filter="url(#${ID}cw)"/><g filter="url(#${ID}cc)">${A.fg}</g><rect x="6" y="2" width="200" height="166" filter="url(#${ID}cg)" style="mix-blend-mode:multiply"/></g>${rays}</svg>
+  ${labels}
+</div>
+<div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>
+</div>`;
+  }
+
+  // Closed state: the drawing without its panel, outlined, with the current label under it.
+  function mini(s, k) {
+    const { f, clamp, out3, esc } = k;
+    const G = prog(s, k), age = G.age;
+    const A = art(s, k, G, true);
+    const on = !!s.current && G.bursting(s.index);
+    let rays = "";
+    if (on) {
+      for (let j = 0; j < 10; j++) {
+        const pr = clamp((age - (j % 2) * 50) / 600), a = (j / 10) * Math.PI * 2, d0 = 36 + 10 * out3(pr), L = 6 * (1 - pr) + 1;
+        rays += `<path d="M${f(38 + Math.cos(a) * d0)} ${f(38 + Math.sin(a) * d0)} L${f(38 + Math.cos(a) * (d0 + L))} ${f(38 + Math.sin(a) * (d0 + L))}" stroke="${[ACC, "#E8B04A", "#F0A8B8"][j % 3]}" stroke-width="2" stroke-linecap="round" stroke-opacity="${(pr <= 0 ? 0 : 1 - pr).toFixed(2)}"/>`;
+      }
+    }
+    const pop = on ? G.popOf(s.index) * 0.5 + 0.5 : 1;
+    return `<span class="dwa-mbadge" style="transform:scale(${pop.toFixed(3)})">
+<svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true"><g transform="translate(38 34) scale(0.37) translate(-106 -88)">${MDEFS}<g filter="url(#${ID}mo)"><g filter="url(#${ID}mc)">${A.fg}</g></g></g>${rays}</svg>
+<span class="dwa-mconf">${confettiAt(s, k, 14, 48, 20, 26, MINI_COLS)}</span>
+<span class="dwa-mlbl" style="transform:translateX(-50%) scale(${G.headScale})">${esc(s.current ? s.current.label : "0%")}</span>
+</span>`;
+  }
+
+  function mount(root, ctx) {
+    window.DiscountWidgets.art.mount(root, ctx, {
+      name: NAME,
+      css: CSS,
+      fonts: "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=DM+Sans:wght@500;700&display=swap",
+      base: 0,
+      span: 168,
+      minGap: 28,
+      idleMs: 120,
+      render,
+      mini,
+      pill: () => ({ fill: ACC, text: INK }),
+    });
+  }
+
+  window.DiscountWidgets.register(NAME, { mount });
+})();
