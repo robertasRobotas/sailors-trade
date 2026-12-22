@@ -89,7 +89,11 @@ export function CartControls({ demo }: { demo: CartDemoState }) {
           return (
             <div key={i} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 2, padding: "8px 4px", borderRadius: 12, border: "1.5px solid transparent", ...look }}>
               <span style={{ fontWeight: 700, fontSize: 15 }}>{i}%</span>
-              <span style={{ fontSize: 12, opacity: 0.85 }}>${i},000</span>
+              <span style={{ fontSize: 12, opacity: 0.85 }}>
+                ${i}
+                <span className="lp-k-long">,000</span>
+                <span className="lp-k-short">k</span>
+              </span>
             </div>
           );
         })}

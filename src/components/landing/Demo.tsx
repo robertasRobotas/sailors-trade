@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { CATEGORIES, categoryPath } from "@/lib/catalog";
-import { CartControls, WidgetRow, display, useCartDemo } from "./CartDemo";
+import { CartControls, WidgetRow, useCartDemo } from "./CartDemo";
 
 /** Home page demo: one tab per store category, a shared cart, and up to three live widgets. */
 export default function Demo() {
@@ -13,18 +13,18 @@ export default function Demo() {
   const shown = cat.widgets.slice(0, 3);
 
   return (
-    <section id="demo" aria-labelledby="demo-title" style={{ background: "#1B1530", color: "#FFF8EE", padding: "80px 32px" }}>
+    <section id="demo" aria-labelledby="demo-title" className="lp-band" style={{ background: "#1B1530", color: "#FFF8EE", paddingTop: 80, paddingBottom: 80 }}>
       <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", flexDirection: "column", gap: 34 }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, textAlign: "center" }}>
-          <h2 id="demo-title" style={{ margin: 0, fontFamily: display, fontSize: 48, lineHeight: 1.05, fontWeight: 800, letterSpacing: "-1px" }}>
-            One cart, a widget for every store. Pick your niche.
+          <h2 id="demo-title" className="lp-demo-h2">
+            One cart, a widget for every store.
           </h2>
           <p style={{ margin: 0, fontSize: 18, lineHeight: 1.5, color: "#CFC6E6", maxWidth: 640 }}>
-            Drag the cart total and watch each widget react to the same tiers. Every category has its own mechanic, never a recolor.
+            Pick your store type, then drag the cart total. Every widget reacts to the same tiers in its own way.
           </p>
         </div>
 
-        <div role="tablist" aria-label="Store category" style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10 }}>
+        <div role="tablist" aria-label="Store category" className="lp-tabs">
           {CATEGORIES.map((c, k) => (
             <button
               key={c.slug}

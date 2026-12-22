@@ -17,7 +17,7 @@ npm run build && npm start
 - `src/components/widgets/<Name>.tsx/.css` – the 24 widgets. Pass `cart` to drive one from outside; omit it and it auto-plays. `embed` hides the standalone stage and preview controls.
 - `design-source/` – the original design files the port was made from (reference only, not used at runtime).
 
-The stats, quote and `[YOUR PRICE]` blocks are placeholders carried over from the design.
+The design's placeholder stats, merchant quote and `[YOUR PRICE]` line are not rendered. Add them back to `src/app/page.tsx` once real figures, a real quote and a price exist; the header has no Pricing link until then.
 
 ## SEO setup
 

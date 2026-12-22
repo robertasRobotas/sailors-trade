@@ -37,7 +37,7 @@ function Tile({ info }: { info: PairWidgetInfo }) {
         </h3>
         {category && (
           <Link href={categoryPath(category)} style={{ fontSize: 14, fontWeight: 700, color: "#1B1530" }}>
-            {category.name} →
+            {category.name} widgets
           </Link>
         )}
       </div>
