@@ -21,7 +21,12 @@ export const INSTALL_HREF = SHOPIFY_APP_URL || "/#install";
 export const SITE_NAME = "Discount Widgets";
 export const SITE_TAGLINE = "Tiered discount widgets for Shopify that raise average order value";
 export const SITE_DESCRIPTION =
-  "Discount Widgets is a Shopify app that turns your tiered discounts into an animated cart widget. Shoppers watch their reward grow with every $1,000 tier, so they add one more item and your average order value (AOV) goes up. Custom widgets for 10 store categories plus generic designs for any store.";
+  "Discount Widgets is a Shopify app for tiered discounts. You set the spend tiers, and an animated widget shows shoppers how much more unlocks the next one.";
+
+export const SUPPORT_EMAIL = "support@sailorstrade.com";
+/** Who runs the app, for the privacy policy and terms: the registered name and address. Left out of the pages while empty. */
+export const LEGAL_NAME: string = "";
+export const LEGAL_ADDRESS: string = "";
 
 export const absoluteUrl = (path = "/") => SITE_URL + (path.startsWith("/") ? path : "/" + path);
 

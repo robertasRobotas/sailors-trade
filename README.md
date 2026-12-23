@@ -32,7 +32,7 @@ What is in place:
 
 - Per-page titles, descriptions, canonical URLs, Open Graph and Twitter cards (`src/app/layout.tsx`, each `page.tsx`).
 - Generated 1200×630 social images per page (`opengraph-image.tsx`, shared design in `src/lib/og.tsx`).
-- `sitemap.xml`, `robots.txt`, web manifest and SVG icon (`src/app/sitemap.ts`, `robots.ts`, `manifest.ts`, `icon.svg`).
+- `sitemap.xml`, `robots.txt`, web manifest and icons made from the app logo (`src/app/sitemap.ts`, `robots.ts`, `manifest.ts`, `icon.png`, `apple-icon.png`, `favicon.ico`).
 - JSON-LD: Organization, WebSite, SoftwareApplication and FAQPage on the home page; BreadcrumbList and CollectionPage on category pages.
 - Static landing pages for each store category at `/widgets/<slug>` plus an index at `/widgets`, all driven by `src/lib/catalog.ts` (copy, keywords, widgets per category, FAQ).
 - Widgets pause their animation while off screen to keep the pages light.

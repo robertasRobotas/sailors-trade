@@ -11,7 +11,8 @@ export function SiteHeader() {
   return (
     <header className="lp-wrap lp-header">
       <Link href="/" aria-label={`${SITE_NAME} home`} className="lp-brand">
-        <span aria-hidden="true" style={{ background: heatGradient }} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon.png" alt="" width={30} height={30} />
         <span>{SITE_NAME}</span>
       </Link>
       <nav aria-label="Main" className="lp-nav">
@@ -31,6 +32,12 @@ export function SiteFooter() {
       <div className="lp-footer-about">
         <Link href="/" className="lp-footer-name">{SITE_NAME}</Link>
         <p>Tiered discounts for Shopify stores.</p>
+        <p>
+          <Link href="/privacy">Privacy policy</Link>
+        </p>
+        <p>
+          <Link href="/terms">Terms and conditions</Link>
+        </p>
       </div>
       <nav aria-label="Widgets by store category">
         <h2>Widgets by store type</h2>

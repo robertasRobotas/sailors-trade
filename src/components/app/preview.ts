@@ -42,6 +42,13 @@ const harness = (cart: number, currency: string) => `
 (function () {
   var total = ${Number(cart) || 0};
   window.Shopify = { currency: { active: ${JSON.stringify(currency)}, rate: "1.0" } };
+  // Landing page only: whole amounts, rounded up so it never says "$0 more".
+  var NumberFormat = Intl.NumberFormat;
+  Intl.NumberFormat = function (locale, o) {
+    if (!o || o.style !== "currency" || o.notation === "compact") return new NumberFormat(locale, o);
+    var nf = new NumberFormat(locale, Object.assign({}, o, { minimumFractionDigits: 0, maximumFractionDigits: 0 }));
+    return { format: function (v) { return nf.format(Math.ceil(v - 1e-6)); } };
+  };
   try { window.localStorage.getItem("x"); } catch (e) {
     var m = {};
     try {
@@ -127,6 +134,12 @@ const harness = (cart: number, currency: string) => `
   });
 })();`;
 
+// Presses the widget's own close button as soon as it is drawn.
+const CLOSE_ON_START = `(function press(n) {
+  var b = document.querySelector("[data-dwa-close]");
+  if (b) b.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); else if (n) setTimeout(press, 30, n - 1);
+})(60);`;
+
 export async function buildPreviewDocument(opts: {
   widgetId: string;
   tiers: PreviewTier[];
@@ -138,6 +151,8 @@ export async function buildPreviewDocument(opts: {
   /** Page colour behind the widget; "transparent" lets the host page show through. */
   backdrop?: string;
   settings?: Record<string, unknown>;
+  /** Landing page only: start closed, as the small badge without its text chip. */
+  minimized?: boolean;
 }): Promise<string> {
   const widget = getAppWidget(opts.widgetId) ?? getAppWidget(DEFAULT_WIDGET_ID)!;
   // A theme may swap in its own renderer.
@@ -163,9 +178,9 @@ export async function buildPreviewDocument(opts: {
 <meta name="viewport" content="width=device-width,initial-scale=1">
 ${style(`html,body{margin:0;height:100%;background:${opts.backdrop || PREVIEW_BACKDROP};overflow:hidden}`)}
 ${script(harness(opts.cart, opts.currency || "USD"))}
-${style(pillCss)}${style(rendererCss)}
+${style(pillCss)}${style(rendererCss)}${opts.minimized ? style(".dwa-mini>span:first-child:not(:only-child){display:none!important}") : ""}
 </head><body>
 <div data-dw-root data-dw-preview data-widget="${esc(widget.id)}" data-theme="${esc(opts.theme ?? "")}"${opts.noBg && !widget.keepBackground ? " data-nobg" : ""} data-tiers="${esc(JSON.stringify(opts.tiers))}" data-settings="${esc(JSON.stringify(settings))}"></div>
-${script(pillJs)}${script(catalogJs)}${script(coreJs)}${script(rendererJs)}
+${script(pillJs)}${script(catalogJs)}${script(coreJs)}${script(rendererJs)}${opts.minimized ? script(CLOSE_ON_START) : ""}
 </body></html>`;
 }

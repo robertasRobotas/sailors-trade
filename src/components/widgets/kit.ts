@@ -153,7 +153,7 @@ export function useWidgetKit(props: WidgetProps) {
   const current = reached.length ? reached[reached.length - 1].pct : 0;
   const next = tiers.find((x) => shown < x.amount);
   const money = (v: number) =>
-    "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    "$" + Math.ceil(v - 1e-6).toLocaleString("en-US");
   const b = burst,
     age = b ? t - b.start : 1e9;
   const pa = b ? clamp((age - 260) / 520) : 1;

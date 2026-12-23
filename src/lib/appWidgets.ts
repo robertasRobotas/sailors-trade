@@ -23,4 +23,3 @@ export const SAMPLE_TIERS = [
   { minCartAmount: 100, discountPercentage: 10 },
   { minCartAmount: 150, discountPercentage: 15 },
 ];
-export const TOP_TIER = SAMPLE_TIERS[SAMPLE_TIERS.length - 1].minCartAmount;

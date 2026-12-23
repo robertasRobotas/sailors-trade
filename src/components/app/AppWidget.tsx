@@ -43,6 +43,8 @@ type WidgetPreviewProps = {
   cycle?: number[];
   /** Let the merchant click the widget (close it to its small version and open it again). */
   interactive?: boolean;
+  /** Landing page only: start closed, as the small badge. */
+  minimized?: boolean;
   /** Corner radius of the frame's box. */
   radius?: number;
 };
@@ -78,6 +80,7 @@ export default function WidgetPreview({
   maxZoom = 1,
   cycle,
   interactive = false,
+  minimized = false,
   radius = 12,
 }: WidgetPreviewProps) {
   if (fitHeight) {
@@ -193,6 +196,7 @@ export default function WidgetPreview({
       cart: cartRef.current,
       currency,
       theme,
+      minimized,
       noBg: noBgRef.current,
       backdrop: backdropRef.current,
       // Fit mode: keep the widget away from the frame edge so its shadow isn't cut.
@@ -210,7 +214,7 @@ export default function WidgetPreview({
     };
     // tiersKey/settingsKey stand in for tiers/settings; cart changes are sent by message below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [visible, widgetId, tiersKey, settingsKey, currency, theme, fitHeight]);
+  }, [visible, widgetId, tiersKey, settingsKey, currency, theme, fitHeight, minimized]);
 
   useEffect(() => {
     frameRef.current?.contentWindow?.postMessage(

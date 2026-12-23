@@ -7,7 +7,7 @@ import WidgetFrame from "./WidgetFrame";
 export const display = "'Bricolage Grotesque', 'DM Sans', system-ui, sans-serif";
 const HEAT = ["#4A8CFF", "#7A6CF0", "#A35FE0", "#D85AB0", "#F0508A", "#F0603C", "#E22E22"];
 const money = (v: number) =>
-  "$" + v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  "$" + Math.ceil(v - 1e-6).toLocaleString("en-US");
 
 /** The shared demo cart: climbs to $7,000, holds, then restarts; dragging the slider pauses it. */
 export function useCartDemo() {

@@ -107,7 +107,7 @@ summary:focus-visible {
   font-weight: 800;
   font-size: 21px;
 }
-.lp-brand > span:first-child {
+.lp-brand > img {
   flex: none;
   width: 30px;
   height: 30px;
@@ -535,7 +535,7 @@ summary:focus-visible {
     gap: 8px;
     font-size: 17px;
   }
-  .lp-brand > span:first-child {
+  .lp-brand > img {
     width: 26px;
     height: 26px;
     border-radius: 8px;

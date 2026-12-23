@@ -1,989 +1,598 @@
-/* Home page. Colours are taken from the widgets themselves: the cobalt and red of
-   the Pastel thermometer, and the cream of the widget cards. */
-@property --join {
-  syntax: "<percentage>";
-  inherits: true;
-  initial-value: 10%;
-}
-
-.dw {
-  --cold: #2443c4;
-  --hot: #df3a2c;
-  --ink: #12163a;
-  --soft: #4b5068;
-  --paper: #ffffff;
-  --stage: #eceef3;
-  --card: #f5eedc;
-  --line: #d5d8e2;
-  background: var(--paper);
+/* Home page, after the "Discount Widgets landing page" design canvas. */
+.dl {
+  --blue: #2340c4;
+  --ink: #12153a;
+  --soft: #565a78;
+  --line: #dddfe9;
+  --stage: #f2f3f8;
+  --side: clamp(20px, 5.5vw, 80px);
+  --gap: clamp(80px, 10vw, 144px);
+  background: #ffffff;
   color: var(--ink);
-  font-family: "Public Sans", system-ui, sans-serif;
-  font-size: 1.0625rem;
-  line-height: 1.5;
   overflow-x: clip;
 }
-.dw :is(h1, h2, h3, p, ol, ul, figure, dl, dd, fieldset) {
+.dl :is(h1, h2, h3, p, ol, ul, figure) {
   margin: 0;
   padding: 0;
 }
-.dw fieldset {
-  border: 0;
-  min-inline-size: 0;
+.dl :is(ol, ul) {
+  list-style: none;
 }
-.dw a {
+.dl a {
   color: inherit;
+  text-decoration: none;
 }
-.dw a:hover {
+.dl a:hover {
   opacity: 1;
 }
-.dw :is(a, button, summary, input):focus-visible {
-  outline: 2px solid currentColor;
+.dl :focus-visible {
+  outline: 3px solid #8fa2ff;
   outline-offset: 3px;
 }
-.dw .ts-title {
-  letter-spacing: -0.02em;
-}
-
-/* Button, from the skill's solid style. */
-.ts-button {
-  --ts-fill: var(--card);
-  --ts-label: var(--ink);
-  display: inline-block;
-  align-content: center;
-  position: relative;
-  isolation: isolate;
-  box-sizing: border-box;
-  max-inline-size: 100%;
-  min-block-size: 3.125em;
-  padding: 0.78em min(1.42em, 24px);
-  border: 0;
-  border-radius: 0.48em;
-  color: var(--ts-label);
-  background: transparent;
-  text-decoration: none;
-  font: inherit;
-  font-size: clamp(1rem, 1.2vw, 1.25rem);
-  font-weight: 590;
-  line-height: 1.28;
-  text-align: center;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-.dw a.ts-button {
-  color: var(--ts-label);
-}
-.ts-button::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--ts-fill);
-  border-radius: inherit;
-  pointer-events: none;
-}
-.dw .ts-button:focus-visible {
-  outline: 2px solid var(--ts-fill);
-  outline-offset: 3px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ts-button::before {
-    transition: transform 230ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-}
-@media (hover: hover) and (pointer: fine) {
-  .ts-button:hover::before {
-    transform: scale(1.025);
-  }
-}
-.ts-button:active::before {
-  transition-duration: 90ms;
-  transform: scale(0.967);
-}
-
-/* ---------- Opening: a field that turns from cold to hot as the cart fills ---------- */
-.ts-spectrum {
-  --space: clamp(1.25rem, 3.8vw, 5rem);
-  box-sizing: border-box;
-  display: grid;
-  isolation: isolate;
-  position: relative;
-  overflow: hidden;
-  min-block-size: clamp(36rem, 100svh, 58rem);
-  padding: clamp(1.25rem, 2.2vw, 2.25rem) var(--space) var(--space);
-  column-gap: var(--space);
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  grid-template-rows: auto 1fr auto auto auto 1fr;
-  grid-template-areas:
-    "menu menu"
-    ". ."
-    ". title"
-    ". context"
-    ". action"
-    ". .";
-  color: #ffffff;
-}
-.ts-spectrum > * {
-  min-inline-size: 0;
-}
-.ts-spectrum > .title {
-  grid-area: title;
-  text-wrap: balance;
-  font-size: clamp(2.5rem, 5vw, 5.5rem);
-  line-height: 1;
-}
-.ts-spectrum > .context {
-  grid-area: context;
-  margin-block-start: clamp(1rem, 1.6vw, 1.75rem);
-  font-size: clamp(1.0625rem, 1.4vw, 1.4rem);
-  line-height: 1.45;
-  max-inline-size: 27em;
-}
-.ts-spectrum > .action {
-  grid-area: action;
-  margin-block-start: clamp(1.25rem, 2vw, 2.25rem);
-}
-.ts-spectrum > .menu {
-  grid-area: menu;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  font-size: clamp(1rem, 0.8rem + 0.36vw, 1.2rem);
-}
-.ts-spectrum .menu nav {
-  display: flex;
-  gap: 1.75rem;
-}
-.ts-spectrum .menu a {
-  text-decoration: none;
-}
-.ts-spectrum .menu nav a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
-}
-.dw-brand {
-  font-size: 1.2em;
-}
-.ts-spectrum > .work {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  transition: --join 1500ms cubic-bezier(0.3, 0.7, 0.2, 1);
-}
-.ts-spectrum > .work[data-still] {
-  transition: none;
-}
-/* A clean moving edge: red fills in from the left as the cart grows. */
-.dw-field {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--hot) calc(var(--join) - 0.75%), var(--cold) calc(var(--join) + 0.75%));
-}
-.dw-subject {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: 46%;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
-  padding-block-start: 2rem;
-  filter: drop-shadow(0 24px 30px rgb(10 14 50 / 0.35));
-}
-
-@media (max-width: 760px) {
-  .ts-spectrum {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(22rem, 50svh) auto auto auto;
-    grid-template-areas: "menu" "work" "title" "context" "action";
-    min-block-size: 0;
-    padding: 0 0 2.5rem;
-    color: var(--ink);
-  }
-  .ts-spectrum > :is(.title, .context, .action) {
-    padding-inline: var(--space);
-  }
-  .ts-spectrum > .title {
-    font-size: clamp(2.25rem, 10.5vw, 3.5rem);
-    padding-block-start: 1.75rem;
-  }
-  .ts-spectrum > .context {
-    margin-block-start: 0.9rem;
-  }
-  .ts-spectrum > .action {
-    margin-block-start: 1.4rem;
-  }
-  .ts-spectrum > .menu {
-    padding: 0.9rem var(--space);
-    color: #ffffff;
-    gap: 0.25rem 1rem;
-    z-index: 1;
-  }
-  .ts-spectrum .menu nav {
-    gap: 1rem;
-  }
-  /* The field covers the menu row and the widget row. */
-  .ts-spectrum > .work {
-    position: relative;
-    inset: auto;
-    grid-row: 1 / 3;
-    grid-column: 1;
-    z-index: 0;
-  }
-  /* On phones the red rises from the bottom, like a thermometer. */
-  .dw-field {
-    background: linear-gradient(0deg, var(--hot) calc(var(--join) * 2.2 - 0.75%), var(--cold) calc(var(--join) * 2.2 + 0.75%));
-  }
-  .dw-subject {
-    inline-size: 100%;
-    padding-block-start: 3rem;
-  }
-  .ts-button {
-    --ts-fill: var(--ink);
-    --ts-label: #ffffff;
-  }
-}
-
-/* ---------- Sections ---------- */
-.ts-flow {
-  --side: clamp(1.25rem, 4vw, 6rem);
-  --gap: clamp(1rem, 1.8vw, 2.25rem);
-}
-.ts-flow > * {
-  box-sizing: border-box;
-  display: grid;
-  padding-inline: var(--side);
-  gap: var(--gap);
-  align-items: center;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  scroll-margin-block-start: 1.5rem;
-}
-.ts-flow > * > * {
-  min-inline-size: 0;
-}
-.ts-flow .heading {
-  font-size: clamp(1.75rem, 3.2vw, 3.5rem);
-  line-height: 1.05;
-  text-wrap: balance;
-}
-.ts-flow .context {
-  max-inline-size: 45ch;
-  color: var(--soft);
-}
-.ts-flow > * > .heading {
-  grid-area: heading;
-}
-.ts-flow > * > .context {
-  grid-area: context;
-}
-.ts-flow > * > .work {
-  grid-area: work;
-}
-.ts-flow > * > .other {
-  grid-area: other;
-}
-.ts-flow > * > .records {
-  grid-area: records;
-}
-.ts-flow > * > .action {
-  grid-area: action;
-}
-
-.ts-flow > .piece-2 {
-  margin-block-start: clamp(4rem, 9vw, 10rem);
-  grid-template-areas:
-    "heading heading heading heading heading ."
-    "work work work work work work";
-  row-gap: clamp(2rem, 4vw, 4rem);
-}
-.ts-flow > .piece-2 .heading {
-  font-size: clamp(2rem, 4.4vw, 4.75rem);
-  text-wrap: wrap;
-}
-.ts-flow > .piece-2 .heading span {
-  display: block;
-}
-
-/* Tier bar, edge to edge. Colours are the ones on the design canvas. */
-.dw-bar {
-  --bar-track: #ede6dc;
-  --bar-fill: #b58e62;
-  --bar-ink: #1a1a1a;
-  --bar-reached: #7a5a26;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-  color: var(--bar-ink);
-}
-.dw-bar-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-}
-.dw-bar-head strong {
-  font-size: clamp(1.75rem, 3vw, 2.75rem);
-  font-weight: 630;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-}
-.dw-bar-head span {
-  font-size: clamp(1rem, 1.3vw, 1.25rem);
-  font-variant-numeric: tabular-nums;
-}
-.dw-bar-rail {
-  position: relative;
-  padding-block: 2.4rem 0.9rem;
-  margin-inline-end: 1.1rem;
-}
-.dw-bar-labels span {
-  position: absolute;
-  inset-block-start: 0;
-  translate: -50% 0;
-  min-inline-size: 2.6rem;
-  padding: 0.1rem 0.5rem;
-  border-radius: 1rem;
-  box-sizing: border-box;
-  text-align: center;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: #6b6357;
-  transition: background-color 200ms, color 200ms;
-}
-.dw-bar-labels span[data-state="reached"] {
-  color: var(--bar-reached);
-}
-.dw-bar-labels span[data-state="next"] {
-  color: var(--bar-ink);
-}
-.dw-bar-labels span[data-state="current"] {
-  color: #ffffff;
-  background: var(--bar-ink);
-}
-.dw-bar-track {
-  position: relative;
-  block-size: 8px;
-  border-radius: 4px;
-  background: var(--bar-track);
-}
-.dw-bar-track i {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  border-radius: 4px;
-  background: var(--bar-fill);
-  overflow: hidden;
-}
-.dw-bar-track b {
-  position: absolute;
-  inset-block-start: 50%;
-  inline-size: 16px;
-  block-size: 16px;
-  translate: -50% -50%;
-  box-sizing: border-box;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 2px solid #cfc5b6;
-}
-.dw-bar-track b[data-state="next"] {
-  border-color: var(--bar-ink);
-}
-.dw-bar-track b[data-state="reached"] {
-  background: var(--bar-fill);
-  border-color: var(--bar-ink);
-}
-.dw-bar-track em {
-  position: absolute;
-  inset-block-start: 50%;
-  inline-size: 28px;
-  block-size: 28px;
-  translate: -50% -50%;
-  box-sizing: border-box;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 2px solid var(--bar-ink);
-  box-shadow: 0 2px 6px rgb(30 22 10 / 0.25);
-}
-.dw-bar-rail input {
-  position: absolute;
-  inset: auto -14px 0;
-  inline-size: calc(100% + 28px);
-  block-size: 2.75rem;
-  translate: 0 0.5rem;
-  margin: 0;
-  opacity: 0;
-  cursor: ew-resize;
-}
-.dw-bar-rail:has(input:focus-visible) .dw-bar-track em {
-  outline: 2px solid var(--bar-ink);
-  outline-offset: 3px;
-}
-.dw-bar-foot {
-  color: #6b6357;
-  font-variant-numeric: tabular-nums;
-}
-.dw-bar-foot b {
-  color: var(--bar-ink);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .dw-bar-track i {
-    transition: width 160ms ease-out;
-  }
-  .dw-bar-track em {
-    transition: left 160ms ease-out;
-  }
-  /* A light sweeps along the filled part. */
-  .dw-bar-track i::after {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    inline-size: 7rem;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
-    animation: dw-bar-sheen 3.2s ease-in-out infinite;
-  }
-  /* A tier pops when the cart reaches it. */
-  .dw-bar-track b {
-    transition: background-color 200ms, border-color 200ms;
-  }
-  .dw-bar-track b[data-state="reached"] {
-    animation: dw-bar-dot 700ms ease-out;
-  }
-  .dw-bar-labels span[data-state="current"] {
-    animation: dw-bar-label 520ms ease-out;
-  }
-  .dw-bar-head strong {
-    display: inline-block;
-    transform-origin: left center;
-  }
-  /* The handle breathes until someone drags it. */
-  .dw-bar:not([data-touched]) .dw-bar-track em {
-    animation: dw-bar-handle 1.8s ease-in-out infinite;
-  }
-}
-@keyframes dw-bar-sheen {
-  0%,
-  35% {
-    inset-inline-start: -7rem;
-  }
-  100% {
-    inset-inline-start: 100%;
-  }
-}
-@keyframes dw-bar-dot {
-  0% {
-    scale: 1;
-    box-shadow: 0 0 0 0 rgb(181 142 98 / 0.6);
-  }
-  35% {
-    scale: 1.7;
-  }
-  100% {
-    scale: 1;
-    box-shadow: 0 0 0 14px rgb(181 142 98 / 0);
-  }
-}
-@keyframes dw-bar-label {
-  0% {
-    scale: 1;
-  }
-  40% {
-    scale: 1.35;
-  }
-  100% {
-    scale: 1;
-  }
-}
-@keyframes dw-bar-handle {
-  0%,
-  100% {
-    box-shadow: 0 2px 6px rgb(30 22 10 / 0.25), 0 0 0 0 rgb(181 142 98 / 0.55);
-  }
-  50% {
-    box-shadow: 0 2px 6px rgb(30 22 10 / 0.25), 0 0 0 10px rgb(181 142 98 / 0);
-  }
-}
-
-.ts-flow > .piece-3 {
-  margin-block-start: clamp(4rem, 9vw, 10rem);
-  grid-template-areas:
-    ". . heading heading heading heading"
-    ". . . context context context"
-    "work work work work work work";
-  align-items: start;
-}
-.ts-flow > .piece-3 > :is(.heading, .context) {
-  justify-self: end;
-  text-align: end;
-}
-.ts-flow > .piece-3 > .work {
-  margin-block-start: clamp(1rem, 2vw, 2rem);
-}
-
-.ts-flow > .piece-4 {
-  margin-block-start: clamp(4rem, 8vw, 9rem);
-  grid-template-areas: ". records records records records .";
-}
-.ts-flow > .piece-4 .records {
-  display: grid;
-  gap: 1rem;
-}
-
-.ts-flow > .piece-6 {
-  margin-block-start: clamp(4rem, 8vw, 9rem);
-  grid-template-areas: ". heading heading heading heading ." "work work work other other other";
-  gap: clamp(1.5rem, 3vw, 3rem) 0;
-  padding-inline: 0;
-}
-.ts-flow > .piece-6 .heading {
+.dl .dl-wrap {
+  box-sizing: content-box;
+  max-width: 1280px;
+  margin-inline: auto;
   padding-inline: var(--side);
 }
-.ts-flow > .piece-6 figure {
-  position: relative;
+.dl-section {
+  padding-block-start: var(--gap);
 }
-.ts-flow > .piece-6 figcaption {
-  position: absolute;
-  inset: auto auto 1rem 1.25rem;
-  font-size: 0.95rem;
-}
-.ts-flow > .piece-6 .other figcaption {
-  color: #ffffff;
-}
-
-
-.ts-flow > .piece-steps {
-  margin-block-start: clamp(4rem, 9vw, 10rem);
-  grid-template-areas: "heading heading . records records records";
-  align-items: start;
-}
-.piece-steps ol {
-  list-style: none;
-  counter-reset: step;
-  display: grid;
-  gap: clamp(1.5rem, 2.5vw, 2.5rem);
-}
-.piece-steps li {
-  counter-increment: step;
-  display: grid;
-  grid-template-columns: 2.2rem minmax(0, 1fr);
-  gap: 0.25rem 0;
-}
-.piece-steps li::before {
-  content: counter(step) ".";
-  font-weight: 630;
-  font-size: clamp(1.25rem, 1.7vw, 1.6rem);
-  line-height: 1.2;
-}
-.piece-steps h3 {
-  font-size: clamp(1.25rem, 1.7vw, 1.6rem);
-  line-height: 1.2;
-}
-.piece-steps li p {
-  grid-column: 2;
-  color: var(--soft);
-  max-inline-size: 46ch;
-}
-
-.ts-flow > .piece-faq {
-  margin-block-start: clamp(4rem, 9vw, 10rem);
-  grid-template-areas: ". records records records records .";
-}
-.piece-faq .heading {
-  margin-block-end: 1.25rem;
-}
-.piece-faq details {
-  border-block-start: 1px solid var(--line);
-  padding-block: 1rem;
-}
-.piece-faq details:last-child {
-  border-block-end: 1px solid var(--line);
-}
-.piece-faq summary {
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 1.15rem;
-}
-.piece-faq details p {
-  margin-block-start: 0.6rem;
-  color: var(--soft);
-  max-inline-size: 60ch;
-}
-
-.ts-flow > .piece-8 {
-  margin-block-start: clamp(4rem, 9vw, 10rem);
-  padding-block: clamp(2.5rem, 5vw, 5rem);
-  grid-template-areas: "context context context . work work" "action action action . work work";
-  background: var(--cold);
-  color: #ffffff;
-}
-.ts-flow > .piece-8 .context {
-  display: grid;
-  gap: 0.75rem;
-  color: #ffffff;
-  max-inline-size: none;
-  align-self: end;
-}
-.ts-flow > .piece-8 .context h2 {
-  font-size: clamp(2.25rem, 5vw, 5.5rem);
-  line-height: 1;
+.dl h2 {
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 500;
   text-wrap: balance;
 }
-.ts-flow > .piece-8 .context p {
-  max-inline-size: 40ch;
-  font-size: clamp(1.0625rem, 1.3vw, 1.3rem);
-}
-.ts-flow > .piece-8 .action {
-  align-self: start;
-}
-.ts-flow > .piece-8 .ts-button {
-  --ts-fill: var(--card);
-  --ts-label: var(--ink);
-}
-.ts-flow > .piece-8 .work {
-  filter: drop-shadow(0 20px 26px rgb(10 14 50 / 0.35));
-}
-
-/* ---------- Widget picker ---------- */
-.dw-tool {
-  display: grid;
-  grid-template-columns: minmax(17rem, 24rem) minmax(0, 1fr);
-  gap: clamp(1.5rem, 3vw, 3.5rem);
-  align-items: start;
-}
-/* Previews hold a 1024px frame, so every grid track around them must be allowed to shrink. */
-:where(.dw-stage, .dw-stage-info, .dw-browse, .dw-cart, .dw-math, .dw-grid li, .piece-4 .records) {
-  grid-template-columns: minmax(0, 1fr);
-}
-.dw-stage {
-  position: sticky;
-  inset-block-start: 1rem;
-  display: grid;
-  gap: 1rem;
-}
-.dw-stage-info {
-  display: grid;
-  gap: 0.35rem;
-}
-.dw-stage-info h3 {
-  font-size: 1.6rem;
-  line-height: 1.15;
-}
-.dw-stage-info > p {
+.dl .dl-lead {
+  max-width: 360px;
+  font-size: 19px;
+  line-height: 1.5;
   color: var(--soft);
+  text-wrap: balance;
 }
-.dw-themes {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  margin-block-start: 0.4rem;
+.dl-blue {
+  background: var(--blue);
+  color: #ffffff;
 }
-.dw-themes legend {
-  float: inline-start;
-  margin-inline-end: 1rem;
-  padding: 0;
-  color: var(--soft);
+.dl .dl-brand {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
-.dw-themes label {
+.dl .dw-button {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  cursor: pointer;
-}
-.dw-themes input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.dw-themes label span {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--line);
-}
-.dw-themes label[data-on="true"] span {
-  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
-}
-.dw-themes label:has(:focus-visible) {
-  outline: 2px solid var(--ink);
-  outline-offset: 4px;
-}
-
-.dw-cart {
-  display: grid;
-  gap: 0.3rem;
-  margin-block-start: 0.6rem;
-}
-.dw-cart label {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  font-weight: 600;
-}
-.dw-cart output {
-  font-size: 1.5rem;
-  font-weight: 630;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-}
-.dw-cart input {
-  inline-size: 100%;
-  margin: 0;
-  block-size: 1.75rem;
-  accent-color: var(--hot);
-  cursor: pointer;
-}
-.dw-cart-marks {
-  position: relative;
-  block-size: 1.3rem;
-  font-size: 0.875rem;
-  font-variant-numeric: tabular-nums;
-  color: var(--soft);
-}
-.dw-cart-marks span {
-  position: absolute;
-  transform: translateX(-50%);
-}
-.dw-cart-marks span[data-on="true"] {
-  color: var(--hot);
-  font-weight: 700;
-}
-.dw-cart-result {
-  color: var(--soft);
-  min-block-size: 3em;
-}
-
-.dw-browse {
-  display: grid;
-  gap: 0.9rem;
-  min-inline-size: 0;
-}
-.dw-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-.dw-filters button {
-  flex: none;
-  font: inherit;
-  font-size: 0.95rem;
+  justify-content: center;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 0 26px;
+  border-radius: 26px;
+  background: #ffffff;
   color: var(--ink);
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 0.48em;
-  padding: 0.5em 0.8em;
-  min-block-size: 2.75rem;
-  cursor: pointer;
+  font-size: 17px;
+  font-weight: 600;
   white-space: nowrap;
 }
-.dw-filters button:hover {
-  border-color: var(--ink);
+.dw-button svg {
+  transition: transform 160ms ease-out;
 }
-.dw-filters button[aria-pressed="true"] {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #ffffff;
+.dw-button:hover svg {
+  transform: translateX(3px);
 }
-.dw-grid {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
-  gap: 1.5rem 1rem;
+.dw-live {
+  min-width: 0;
+  width: 100%;
 }
-.dw-grid li {
-  position: relative;
-  display: grid;
-  gap: 0.4rem;
-  border-radius: 14px;
+
+/* ---------- Opening ---------- */
+.dl-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 88px;
 }
-.dw-grid li > div {
-  outline: 2px solid transparent;
-  outline-offset: 3px;
+.dl-nav > div {
+  display: flex;
+  gap: 36px;
 }
-.dw-grid li[data-on="true"] > div {
-  outline-color: var(--ink);
+.dl-nav > div a {
+  padding: 12px 0;
+  font-size: 16px;
 }
-.dw-grid button {
-  font: inherit;
-  font-weight: 600;
-  color: var(--ink);
-  text-align: start;
-  background: none;
-  border: 0;
-  padding: 0;
+.dl-nav > div a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.dl-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px 64px;
+  padding-block-start: clamp(32px, 4vw, 56px);
+}
+.dl-hero h1 {
+  flex: 1 1 560px;
+  max-width: 760px;
+  font-size: clamp(46px, 6vw, 84px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.dl-hero > div {
+  flex: 0 1 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 24px;
+}
+.dl-hero p {
+  font-size: 19px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.dl-shelf {
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  margin-block-start: clamp(16px, 2.4vw, 32px);
+  scrollbar-width: none;
+}
+.dl-shelf::-webkit-scrollbar,
+.dl-gallery::-webkit-scrollbar {
+  display: none;
+}
+.dl-shelf > div {
+  box-sizing: content-box;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  width: calc(100% - 2 * var(--side));
+  max-width: 1280px;
+  min-width: min-content;
+  margin-inline: auto;
+  padding: 0 var(--side) 4px;
+}
+/* The frame is wider than the widget, so its shadow shows; the margins hide that from the layout. */
+.dl-shelf-item {
+  flex: none;
+  width: 284px;
+  margin-inline: -24px;
+  scroll-snap-align: center;
+}
+.dl-hero-cart {
+  padding-block-end: 56px;
+}
+.dw-cart {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 48px;
+}
+.dw-cart label {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 200px;
+  font-size: 16px;
+  line-height: 24px;
+}
+.dw-cart output {
+  font-size: 36px;
+  line-height: 40px;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.dw-cart-rail {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.dw-cart input {
+  --rail: linear-gradient(90deg, #ffffff var(--p), rgb(255 255 255 / 0.32) var(--p));
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
   cursor: pointer;
 }
-.dw-grid button::before {
-  content: "";
+.dw-cart input::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rail);
+}
+.dw-cart input::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--rail);
+}
+.dw-cart input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -12px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 10px rgb(8 14 60 / 0.4);
+}
+.dw-cart input::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.dw-cart-ticks {
+  position: relative;
+  height: 24px;
+  margin: 0 14px;
+}
+.dw-cart-ticks span {
   position: absolute;
-  inset: 0;
-  border-radius: 14px;
+  top: 0;
+  transform: translateX(calc(-100% + 14px));
+  white-space: nowrap;
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 600;
+  opacity: 0.8;
 }
-.dw-grid button:focus-visible {
-  outline: none;
+.dw-cart-ticks span[data-on="true"] {
+  opacity: 1;
 }
-.dw-grid button:focus-visible::before {
-  outline: 2px solid var(--cold);
-  outline-offset: 5px;
+.dw-cart-ticks small {
+  font-size: inherit;
+  font-weight: 400;
 }
-.dw-grid li:hover button {
+
+/* ---------- Tiers ---------- */
+.dl-set {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 56px 64px;
+  align-items: center;
+}
+.dl-set-text {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.dw-tier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 60px;
+  border-block-end: 1px solid var(--line);
+  font-size: 17px;
+  color: var(--soft);
+}
+.dw-tier label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-weight: 600;
+}
+.dw-tier-get {
+  margin-inline-start: auto;
+}
+.dw-tier input {
+  box-sizing: border-box;
+  width: 80px;
+  height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--stage);
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.dw-tier-get + label input {
+  width: 60px;
+  text-align: right;
+}
+.dw-tier input[aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px #c22a1d;
+}
+.dl .dw-tier p {
+  flex: 1 0 100%;
+  padding-block-end: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.dw-tier p[data-error] {
+  color: #c22a1d;
+}
+
+/* ---------- Gallery ---------- */
+.dl-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 64px;
+  padding-block-end: 48px;
+}
+.dl-heading h2 {
+  max-width: 640px;
+}
+.dl-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(272px, 100%), 1fr));
+  gap: 40px 32px;
+}
+.dl-gallery figure {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.dl-gallery figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 16px;
+  line-height: 24px;
+}
+.dl-gallery figcaption b {
+  font-weight: 600;
+}
+.dl-gallery figcaption span {
+  color: var(--soft);
+  text-align: right;
+}
+
+/* ---------- Setup ---------- */
+.dl-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 40px 32px;
+}
+.dl .dl-steps {
+  padding-block-start: 48px;
+}
+.dl-steps li {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-block-start: 20px;
+  border-block-start: 1px solid var(--ink);
+}
+.dl-steps span {
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--soft);
+}
+.dl .dl-steps h3 {
+  margin-block-start: 28px;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+.dl-steps p {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--soft);
+}
+
+/* ---------- Questions ---------- */
+.dl-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 64px;
+  padding-block-end: var(--gap);
+}
+.dl-questions h2 {
+  flex: 1 1 300px;
+}
+.dl-questions > div {
+  flex: 2 1 min(560px, 100%);
+  min-width: 0;
+  border-block-end: 1px solid var(--line);
+}
+.dl-questions details {
+  border-block-start: 1px solid var(--line);
+}
+.dl-questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 72px;
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.dl-questions summary::-webkit-details-marker {
+  display: none;
+}
+.dl-questions svg {
+  flex: none;
+}
+.dl-questions details[open] .v {
+  display: none;
+}
+.dl .dl-questions details p {
+  padding: 0 48px 28px 0;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--soft);
+}
+
+/* ---------- Closing ---------- */
+.dl-closing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 56px 64px;
+  padding-block: clamp(72px, 8vw, 112px);
+}
+.dl-closing-text {
+  flex: 1 1 420px;
+  max-width: 600px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+}
+.dl .dl-closing h2 {
+  font-size: clamp(40px, 5vw, 68px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.dl-badges {
+  flex: 0 1 480px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 24px);
+}
+.dl-badges > div {
+  display: flex;
+  align-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+/* ---------- Footer ---------- */
+.dl-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 64px;
+  padding-block: 64px;
+}
+.dl-footer > div {
+  flex: 1 1 300px;
+}
+.dl-footer p {
+  margin-block-start: 8px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--soft);
+}
+.dl .dl-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.dl-footer-legal a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.dl-footer-legal a:hover {
+  color: var(--ink);
+}
+.dl-footer nav {
+  flex: 2 1 min(560px, 100%);
+}
+.dl .dl-footer h2 {
+  margin-block-end: 8px;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.dl-footer ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 0 32px;
+}
+.dl-footer li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 16px;
+  color: var(--soft);
+}
+.dl-footer li a:hover {
+  color: var(--ink);
+}
+
+/* ---------- Privacy policy and terms ---------- */
+.dl .dl-legal {
+  max-width: 680px;
+  padding-block: clamp(48px, 6vw, 88px);
+  font-size: 17px;
+  line-height: 1.6;
+}
+.dl-legal h1 {
+  font-size: clamp(34px, 4vw, 52px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+.dl-legal h1 + p {
+  color: var(--soft);
+}
+.dl .dl-legal h2 {
+  margin-block: 40px 0;
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+.dl .dl-legal :is(p, ul) {
+  margin-block-start: 12px;
+}
+.dl .dl-legal ul {
+  padding-inline-start: 1.2em;
+  list-style: disc;
+}
+.dl-legal li + li {
+  margin-block-start: 8px;
+}
+.dl-legal b {
+  font-weight: 600;
+}
+.dl .dl-legal a {
+  color: var(--blue);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
-/* ---------- Cart sums ---------- */
-.dw-math {
-  display: grid;
-  gap: 1.25rem;
-  margin-block-start: 0.5rem;
-}
-.dw-math table {
-  inline-size: 100%;
-  border-collapse: collapse;
-  font-variant-numeric: tabular-nums;
-}
-.dw-math caption {
-  text-align: start;
-  color: var(--soft);
-  padding-block-end: 0.5rem;
-}
-.dw-math :is(th, td) {
-  text-align: start;
-  padding: 0.7rem 0.75rem 0.7rem 0;
-  border-block-end: 1px solid var(--line);
-  font-weight: 400;
-}
-.dw-math th {
-  color: var(--soft);
-  font-size: 0.95rem;
-}
-.dw-math tr[data-on="false"] td {
-  color: var(--soft);
-}
-.dw-math tr[data-current="true"] td {
-  font-weight: 700;
-}
-.dw-math tr[data-current="true"] td:last-child {
-  color: var(--hot);
-}
-.dw-math dl {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
-}
-.dw-math dl div {
-  display: grid;
-  gap: 0.1rem;
-}
-.dw-math dt {
-  color: var(--soft);
-}
-.dw-math dd {
-  font-size: clamp(1.6rem, 3.4vw, 3rem);
-  font-weight: 630;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-
-/* Footer lines up with the sections above. */
-.dw .lp-footer {
-  max-width: none;
-  padding-inline: clamp(1.25rem, 4vw, 6rem);
-}
-
-/* ---------- Phones ---------- */
-@media (max-width: 760px) {
-  .ts-flow > :is(.piece-2, .piece-3, .piece-4, .piece-steps, .piece-faq) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .ts-flow > .piece-2 {
-    grid-template-areas: "heading" "work";
-  }
-  .ts-flow > .piece-3 {
-    grid-template-areas: "heading" "context" "work";
-  }
-  .ts-flow > :is(.piece-4, .piece-faq) {
-    grid-template-areas: "records";
-  }
-  .ts-flow > .piece-steps {
-    grid-template-areas: "heading" "records";
-  }
-  .ts-flow > .piece-6 {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "heading" "work" "other";
-    gap: 1.25rem 0;
-  }
-  .ts-flow > .piece-6 .other {
-    margin-block-start: -1.25rem;
-  }
-  .ts-flow > .piece-8 {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "work" "context" "action";
-  }
-
-  .dw-tool {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-  }
-  /* The picked widget and the cart stay in view while the list scrolls. */
-  .dw-stage {
-    inset-block-start: 0;
-    z-index: 2;
-    grid-template-columns: 42% minmax(0, 1fr);
-    gap: 0.9rem;
-    align-items: center;
-    background: var(--paper);
-    margin-inline: calc(-1 * var(--side));
-    padding: 0.6rem var(--side);
-    box-shadow: 0 1px 0 var(--line);
-  }
-  .dw-stage-info h3 {
-    font-size: 1.15rem;
-  }
-  .dw-stage-info > p,
-  .dw-stage .dw-themes legend {
+@media (max-width: 1180px) {
+  .dw-cart-ticks small {
     display: none;
   }
-  .dw-stage .dw-cart {
-    margin-block-start: 0.2rem;
+}
+@media (max-width: 700px) {
+  .dl-nav > div {
+    display: none;
   }
-  .dw-stage .dw-cart label {
-    font-size: 0.95rem;
-  }
-  .dw-stage .dw-cart output {
-    font-size: 1.15rem;
-  }
-  .dw-stage .dw-cart-result {
-    font-size: 0.9rem;
-    line-height: 1.35;
-    min-block-size: 3.7em;
-  }
-  .dw-filters {
-    flex-wrap: nowrap;
-    overflow-x: auto;
+  .dl-gallery {
+    display: flex;
+    gap: 16px;
     margin-inline: calc(-1 * var(--side));
-    padding: 2px var(--side) 6px;
+    padding-inline: var(--side);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
-  .dw-filters::-webkit-scrollbar {
-    display: none;
-  }
-  .dw-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .dw-math dl {
-    gap: 0.5rem;
-  }
-  .dw-math dt {
-    font-size: 0.9rem;
+  .dl-gallery figure {
+    flex: 0 0 288px;
+    scroll-snap-align: center;
   }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .ts-spectrum > .work {
+  .dw-button svg {
     transition: none;
   }
 }
