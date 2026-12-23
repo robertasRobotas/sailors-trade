@@ -1,17 +1,15 @@
 import Link from "next/link";
 import { SiteFooter } from "@/components/landing/SiteChrome";
-import { CartMath, ChoiceProvider, ChosenName, ChosenWidget, HeroWork, InstallButton, StorePage, ThemePair, WidgetTool } from "@/components/home/HomeSections";
-import { APP_TAGS, APP_WIDGETS } from "@/lib/appWidgets";
+import { CartMath, ChoiceProvider, ChosenName, ChosenWidget, HeroWork, InstallButton, ThemePair, TierBar, WidgetTool } from "@/components/home/HomeSections";
+import { APP_TAGS } from "@/lib/appWidgets";
 import { SHOPIFY_APP_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL, absoluteUrl, jsonLd } from "@/lib/site";
 import "./public-sans.css";
 import "./home.css";
 
-const COUNT = APP_WIDGETS.length;
-
 // Setup route and answers are taken from the app's own onboarding and FAQ.
 const STEPS = [
   { title: "Add your tiers", text: "On the Discount Tiers page, enter a spend goal and the discount for it. You can add, edit or remove tiers at any time." },
-  { title: "Pick a widget", text: `Choose one of the ${COUNT} designs on the Widgets page and check it in the live preview.` },
+  { title: "Pick a widget", text: "Choose a design on the Widgets page and check it in the live preview." },
   { title: "Turn on the app embed", text: "Enable Discount Widgets in your theme editor. No theme files are edited, and nothing needs coding." },
 ];
 
@@ -53,7 +51,7 @@ const structuredData = {
       featureList: [
         "Tiered spend discounts shown as an animated cart widget",
         "Shows the amount left to the next discount tier",
-        `${APP_WIDGETS.length} animated widget designs`,
+        "Animated widget designs",
         ...APP_TAGS.map((t) => `Widgets for ${t.label.toLowerCase()} stores`),
       ],
       publisher: { "@id": `${SITE_URL}/#organization` },
@@ -92,18 +90,20 @@ export default function Home() {
         </header>
 
         <main className="ts-flow">
-          <section className="piece-2">
-            <h2 className="heading ts-title">You set the tiers. The widget does the reminding.</h2>
-            <p className="context">
-              Shopify applies the discount at checkout once a cart reaches a spend goal. Until then, the widget sits in the corner of the store and counts down to the next one.
-            </p>
+          <section className="piece-2" aria-labelledby="tiers-title">
+            <h2 id="tiers-title" className="heading ts-title">
+              <span>You set the tiers.</span> <span>The widget pushes shoppers there.</span>
+            </h2>
+            <div className="work">
+              <TierBar />
+            </div>
           </section>
 
           <section className="piece-3" id="widgets" aria-labelledby="widgets-title">
             <h2 id="widgets-title" className="heading ts-title">
               Some widgets, running live.
             </h2>
-            <p className="context">These are the app’s own widgets, not pictures of them. Pick one, then drag the sample cart.</p>
+            <p className="context">Pick one. They all follow the bar above.</p>
             <div className="work">
               <WidgetTool />
             </div>
@@ -122,18 +122,6 @@ export default function Home() {
           <section className="piece-6" aria-labelledby="themes-title">
             <h2 id="themes-title" className="heading ts-title">Basic, the free widget, comes in white and black.</h2>
             <ThemePair />
-          </section>
-
-          <section className="piece-7" aria-labelledby="store-title">
-            <div className="work">
-              <StorePage />
-            </div>
-            <div className="context">
-              <h2 id="store-title" className="ts-title">It sits in the corner of the store.</h2>
-              <p>
-                Shoppers can drag it out of the way, or press × to shrink it to a small badge. One tap opens it again. Try it on the widget above.
-              </p>
-            </div>
           </section>
 
           <section className="piece-steps" id="setup" aria-labelledby="setup-title">
@@ -168,7 +156,7 @@ export default function Home() {
               <h2 id="install-title" className="ts-title">
                 Start with <ChosenName />.
               </h2>
-              <p>You picked it above. You can switch to any of the other {COUNT - 1} on the Widgets page.</p>
+              <p>You picked it above. The Shopify app has more widgets to choose from.</p>
             </div>
             <div className="action">
               <InstallButton />

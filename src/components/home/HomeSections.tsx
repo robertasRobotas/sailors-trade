@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import AppWidget from "@/components/app/AppWidget";
 import { APP_TAGS, APP_WIDGETS, DEFAULT_WIDGET_ID, SAMPLE_TIERS, TOP_TIER, getAppWidget } from "@/lib/appWidgets";
 import { INSTALL_HREF } from "@/lib/site";
@@ -122,6 +122,104 @@ function CartSlider({ id }: { id: string }) {
   );
 }
 
+/* ---------- Full-width tier bar (after the "Progress bar" widget design) ---------- */
+
+export function TierBar() {
+  const { cart, setCart } = useChoice();
+  const p = progress(cart);
+  const value = Math.min(cart, TOP_TIER);
+  const fill = (value / TOP_TIER) * 100;
+  const ref = useRef<HTMLDivElement>(null);
+  const [touched, setTouched] = useState(false);
+  const touchedRef = useRef(false);
+
+  // The first time the bar scrolls into view, fill it from empty up to the sample cart.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const target = cart; // the cart as it was when the page loaded
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        const start = performance.now();
+        const tick = (now: number) => {
+          if (touchedRef.current) return;
+          const k = Math.min(1, (now - start) / 1800);
+          const eased = 1 - Math.pow(1 - k, 3);
+          setCart(Math.round((target * eased) / 5) * 5);
+          if (k < 1) raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      },
+      { threshold: 0.6 },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancelAnimationFrame(raf);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const touch = () => {
+    touchedRef.current = true;
+    setTouched(true);
+  };
+  return (
+    <div className="dw-bar" ref={ref} data-touched={touched || undefined}>
+      <div className="dw-bar-head">
+        <strong className="ts-title">{p.percent}% off</strong>
+        <span aria-live="polite">
+          {p.next ? (
+            <>
+              <b>{money(p.remaining)}</b> more for <b>{p.next.discountPercentage}% off</b>
+            </>
+          ) : (
+            <b>Best price unlocked</b>
+          )}
+        </span>
+      </div>
+      <div className="dw-bar-rail">
+        <div className="dw-bar-labels" aria-hidden="true">
+          {SAMPLE_TIERS.map((t) => (
+            <span
+              key={t.minCartAmount}
+              style={{ left: `${(t.minCartAmount / TOP_TIER) * 100}%` }}
+              data-state={p.current === t ? "current" : cart >= t.minCartAmount ? "reached" : p.next === t ? "next" : "ahead"}
+            >
+              {t.discountPercentage}%
+            </span>
+          ))}
+        </div>
+        <div className="dw-bar-track" aria-hidden="true">
+          <i style={{ width: `${fill}%` }} />
+          {SAMPLE_TIERS.map((t) => (
+            <b key={t.minCartAmount} style={{ left: `${(t.minCartAmount / TOP_TIER) * 100}%` }} data-state={cart >= t.minCartAmount ? "reached" : p.next === t ? "next" : "ahead"} />
+          ))}
+          <em style={{ left: `${fill}%` }} />
+        </div>
+        <input
+          type="range"
+          aria-label="Sample cart total"
+          aria-valuetext={`${money(value)} in the cart, ${p.percent}% off`}
+          min={0}
+          max={TOP_TIER}
+          step={5}
+          value={value}
+          onPointerDown={touch}
+          onKeyDown={touch}
+          onChange={(e) => setCart(Number(e.target.value))}
+        />
+      </div>
+      <p className="dw-bar-foot">
+        Sample cart <b>{money(value)}</b>. Drag the bar to change it.
+      </p>
+    </div>
+  );
+}
+
 /* ---------- Opening ---------- */
 
 const HERO_STEPS = [
@@ -180,7 +278,6 @@ export function WidgetTool() {
   const widget = getAppWidget(chosen) ?? APP_WIDGETS[0];
   const shown = APP_WIDGETS.filter((w) => filter === "all" || (filter === GENERAL ? w.tags.length === 0 : w.tags.includes(filter)));
   const tagNames = widget.tags.map((t) => APP_TAGS.find((x) => x.id === t)?.label).filter(Boolean);
-  const active = FILTERS.find((f) => f.id === filter)!;
 
   return (
     <div className="dw-tool">
@@ -224,13 +321,10 @@ export function WidgetTool() {
         <div className="dw-filters" role="group" aria-label="Filter widgets by store category">
           {FILTERS.map((f) => (
             <button key={f.id} type="button" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>
-              {f.label} <span>{f.count}</span>
+              {f.label}
             </button>
           ))}
         </div>
-        <p className="dw-count" aria-live="polite">
-          {filter === "all" ? `Showing all ${shown.length} widgets.` : `Showing ${shown.length} of ${APP_WIDGETS.length} widgets: ${active.label.toLowerCase()}.`}
-        </p>
         <ul className="dw-grid">
           {shown.map((w) => (
             <li key={w.id} data-on={w.id === widget.id}>
@@ -311,50 +405,6 @@ export function ThemePair() {
         <figcaption>Black, on a dark store</figcaption>
       </figure>
     </>
-  );
-}
-
-/* ---------- Consequence: where it sits in a store ---------- */
-
-export function StorePage() {
-  const { chosen, theme, cart } = useChoice();
-  const widget = getAppWidget(chosen) ?? APP_WIDGETS[0];
-  return (
-    <div className="dw-store">
-      <div className="dw-store-page" aria-hidden="true">
-        <div className="dw-store-bar">
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-        <div className="dw-store-products">
-          {Array.from({ length: 8 }, (_, i) => (
-            <div key={i}>
-              <i />
-              <b />
-              <b />
-            </div>
-          ))}
-        </div>
-      </div>
-      <p className="dw-store-label">Sample store page</p>
-      <div className="dw-store-widget">
-        <AppWidget
-          widgetId={widget.id}
-          theme={theme}
-          tiers={SAMPLE_TIERS}
-          cart={cart}
-          width={390}
-          height={560}
-          backdrop="transparent"
-          radius={0}
-          interactive
-          lazy
-          title={`The ${widget.name} widget in the corner of a sample store page. Press its close button to shrink it.`}
-        />
-      </div>
-    </div>
   );
 }
 

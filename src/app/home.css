@@ -292,14 +292,218 @@
 
 .ts-flow > .piece-2 {
   margin-block-start: clamp(4rem, 9vw, 10rem);
-  grid-template-areas: "heading heading heading . context context";
+  grid-template-areas:
+    "heading heading heading heading heading ."
+    "work work work work work work";
+  row-gap: clamp(2rem, 4vw, 4rem);
 }
 .ts-flow > .piece-2 .heading {
   font-size: clamp(2rem, 4.4vw, 4.75rem);
+  text-wrap: wrap;
 }
-.ts-flow > .piece-2 .context {
-  font-size: clamp(1.0625rem, 1.3vw, 1.3rem);
-  color: var(--ink);
+.ts-flow > .piece-2 .heading span {
+  display: block;
+}
+
+/* Tier bar, edge to edge. Colours are the ones on the design canvas. */
+.dw-bar {
+  --bar-track: #ede6dc;
+  --bar-fill: #b58e62;
+  --bar-ink: #1a1a1a;
+  --bar-reached: #7a5a26;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  color: var(--bar-ink);
+}
+.dw-bar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+}
+.dw-bar-head strong {
+  font-size: clamp(1.75rem, 3vw, 2.75rem);
+  font-weight: 630;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.dw-bar-head span {
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+  font-variant-numeric: tabular-nums;
+}
+.dw-bar-rail {
+  position: relative;
+  padding-block: 2.4rem 0.9rem;
+  margin-inline-end: 1.1rem;
+}
+.dw-bar-labels span {
+  position: absolute;
+  inset-block-start: 0;
+  translate: -50% 0;
+  min-inline-size: 2.6rem;
+  padding: 0.1rem 0.5rem;
+  border-radius: 1rem;
+  box-sizing: border-box;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #6b6357;
+  transition: background-color 200ms, color 200ms;
+}
+.dw-bar-labels span[data-state="reached"] {
+  color: var(--bar-reached);
+}
+.dw-bar-labels span[data-state="next"] {
+  color: var(--bar-ink);
+}
+.dw-bar-labels span[data-state="current"] {
+  color: #ffffff;
+  background: var(--bar-ink);
+}
+.dw-bar-track {
+  position: relative;
+  block-size: 8px;
+  border-radius: 4px;
+  background: var(--bar-track);
+}
+.dw-bar-track i {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: 4px;
+  background: var(--bar-fill);
+  overflow: hidden;
+}
+.dw-bar-track b {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 16px;
+  block-size: 16px;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #cfc5b6;
+}
+.dw-bar-track b[data-state="next"] {
+  border-color: var(--bar-ink);
+}
+.dw-bar-track b[data-state="reached"] {
+  background: var(--bar-fill);
+  border-color: var(--bar-ink);
+}
+.dw-bar-track em {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 28px;
+  block-size: 28px;
+  translate: -50% -50%;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--bar-ink);
+  box-shadow: 0 2px 6px rgb(30 22 10 / 0.25);
+}
+.dw-bar-rail input {
+  position: absolute;
+  inset: auto -14px 0;
+  inline-size: calc(100% + 28px);
+  block-size: 2.75rem;
+  translate: 0 0.5rem;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.dw-bar-rail:has(input:focus-visible) .dw-bar-track em {
+  outline: 2px solid var(--bar-ink);
+  outline-offset: 3px;
+}
+.dw-bar-foot {
+  color: #6b6357;
+  font-variant-numeric: tabular-nums;
+}
+.dw-bar-foot b {
+  color: var(--bar-ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dw-bar-track i {
+    transition: width 160ms ease-out;
+  }
+  .dw-bar-track em {
+    transition: left 160ms ease-out;
+  }
+  /* A light sweeps along the filled part. */
+  .dw-bar-track i::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inline-size: 7rem;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+    animation: dw-bar-sheen 3.2s ease-in-out infinite;
+  }
+  /* A tier pops when the cart reaches it. */
+  .dw-bar-track b {
+    transition: background-color 200ms, border-color 200ms;
+  }
+  .dw-bar-track b[data-state="reached"] {
+    animation: dw-bar-dot 700ms ease-out;
+  }
+  .dw-bar-labels span[data-state="current"] {
+    animation: dw-bar-label 520ms ease-out;
+  }
+  .dw-bar-head strong {
+    display: inline-block;
+    transform-origin: left center;
+  }
+  /* The handle breathes until someone drags it. */
+  .dw-bar:not([data-touched]) .dw-bar-track em {
+    animation: dw-bar-handle 1.8s ease-in-out infinite;
+  }
+}
+@keyframes dw-bar-sheen {
+  0%,
+  35% {
+    inset-inline-start: -7rem;
+  }
+  100% {
+    inset-inline-start: 100%;
+  }
+}
+@keyframes dw-bar-dot {
+  0% {
+    scale: 1;
+    box-shadow: 0 0 0 0 rgb(181 142 98 / 0.6);
+  }
+  35% {
+    scale: 1.7;
+  }
+  100% {
+    scale: 1;
+    box-shadow: 0 0 0 14px rgb(181 142 98 / 0);
+  }
+}
+@keyframes dw-bar-label {
+  0% {
+    scale: 1;
+  }
+  40% {
+    scale: 1.35;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes dw-bar-handle {
+  0%,
+  100% {
+    box-shadow: 0 2px 6px rgb(30 22 10 / 0.25), 0 0 0 0 rgb(181 142 98 / 0.55);
+  }
+  50% {
+    box-shadow: 0 2px 6px rgb(30 22 10 / 0.25), 0 0 0 10px rgb(181 142 98 / 0);
+  }
 }
 
 .ts-flow > .piece-3 {
@@ -348,21 +552,6 @@
   color: #ffffff;
 }
 
-.ts-flow > .piece-7 {
-  margin-block-start: clamp(4rem, 8vw, 9rem);
-  grid-template-areas: "work work work work work work" ". context context context . .";
-  padding-inline: 0;
-}
-.ts-flow > .piece-7 .context {
-  display: grid;
-  gap: 0.6rem;
-  padding-inline: var(--side);
-}
-.ts-flow > .piece-7 .context h2 {
-  color: var(--ink);
-  font-size: clamp(1.5rem, 2.4vw, 2.5rem);
-  line-height: 1.08;
-}
 
 .ts-flow > .piece-steps {
   margin-block-start: clamp(4rem, 9vw, 10rem);
@@ -464,7 +653,7 @@
   align-items: start;
 }
 /* Previews hold a 1024px frame, so every grid track around them must be allowed to shrink. */
-:is(.dw-stage, .dw-stage-info, .dw-browse, .dw-cart, .dw-math, .dw-grid li, .piece-4 .records) {
+:where(.dw-stage, .dw-stage-info, .dw-browse, .dw-cart, .dw-math, .dw-grid li, .piece-4 .records) {
   grid-template-columns: minmax(0, 1fr);
 }
 .dw-stage {
@@ -589,11 +778,6 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.dw-filters button span {
-  color: var(--soft);
-  font-variant-numeric: tabular-nums;
-  margin-inline-start: 0.2em;
-}
 .dw-filters button:hover {
   border-color: var(--ink);
 }
@@ -601,12 +785,6 @@
   background: var(--ink);
   border-color: var(--ink);
   color: #ffffff;
-}
-.dw-filters button[aria-pressed="true"] span {
-  color: #c9cde0;
-}
-.dw-count {
-  color: var(--soft);
 }
 .dw-grid {
   list-style: none;
@@ -710,68 +888,10 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Sample store page ---------- */
-.dw-store {
-  position: relative;
-  block-size: clamp(34rem, 52vw, 42rem);
-  background: var(--stage);
-  overflow: hidden;
-}
-.dw-store-page {
-  position: absolute;
-  inset: 0;
-  padding: clamp(3rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 6rem) 0;
-  display: grid;
-  align-content: start;
-  gap: clamp(1.5rem, 3vw, 2.5rem);
-}
-.dw-store-bar {
-  display: flex;
-  gap: 1.5rem;
-}
-.dw-store-bar i {
-  block-size: 0.8rem;
-  inline-size: 4.5rem;
-  border-radius: 0.4rem;
-  background: #d6d9e3;
-}
-.dw-store-bar i:first-child {
-  inline-size: 8rem;
-  margin-inline-end: auto;
-  background: #bfc4d2;
-}
-.dw-store-products {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(1rem, 2vw, 2rem);
-}
-.dw-store-products div {
-  display: grid;
-  gap: 0.6rem;
-}
-.dw-store-products i {
-  aspect-ratio: 4 / 5;
-  border-radius: 0.5rem;
-  background: #dde0e9;
-}
-.dw-store-products b {
-  block-size: 0.7rem;
-  inline-size: 70%;
-  border-radius: 0.35rem;
-  background: #d6d9e3;
-}
-.dw-store-products b:last-child {
-  inline-size: 35%;
-}
-.dw-store-label {
-  position: absolute;
-  inset: 1rem auto auto clamp(1.25rem, 4vw, 6rem);
-  font-size: 0.95rem;
-  color: var(--soft);
-}
-.dw-store-widget {
-  position: absolute;
-  inset: auto clamp(0rem, 3vw, 4rem) 0 auto;
+/* Footer lines up with the sections above. */
+.dw .lp-footer {
+  max-width: none;
+  padding-inline: clamp(1.25rem, 4vw, 6rem);
 }
 
 /* ---------- Phones ---------- */
@@ -780,7 +900,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .ts-flow > .piece-2 {
-    grid-template-areas: "heading" "context";
+    grid-template-areas: "heading" "work";
   }
   .ts-flow > .piece-3 {
     grid-template-areas: "heading" "context" "work";
@@ -798,10 +918,6 @@
   }
   .ts-flow > .piece-6 .other {
     margin-block-start: -1.25rem;
-  }
-  .ts-flow > .piece-7 {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "work" "context";
   }
   .ts-flow > .piece-8 {
     grid-template-columns: minmax(0, 1fr);
@@ -863,18 +979,6 @@
   }
   .dw-math dt {
     font-size: 0.9rem;
-  }
-  .dw-store {
-    block-size: 36rem;
-  }
-  .dw-store-products {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .dw-store-bar i:nth-child(n + 3) {
-    display: none;
-  }
-  .dw-store-widget {
-    inset-inline-end: 0;
   }
 }
 
