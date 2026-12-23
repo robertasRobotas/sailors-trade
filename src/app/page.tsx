@@ -11,9 +11,7 @@ const HERO = ["bf-thermo", "ps-balloons", "hg-stake", "fd-thermo", "pa-thermo"];
 const GALLERY = [
   { id: "cl-fit", name: "The perfect fit", store: "Clothing" },
   { id: "bs-cof-pour", name: "Coffee pour", store: "Food & drink" },
-  { id: "bf-polish", name: "Nail polish", store: "Beauty" },
   { id: "pa-hamster", name: "Hamster wheel", store: "Pets" },
-  { id: "th-kite", name: "Kite", store: "Toys & hobbies" },
   { id: "wh-flex", name: "Bicep", store: "Fitness" },
   { id: "ps-handshake", name: "Seal the deal", store: "People & society" },
   { id: "gn-coaster", name: "Rollercoaster", store: "Any store" },
@@ -158,7 +156,6 @@ export default function Home() {
           <section className="dl-wrap dl-section" id="widgets" aria-labelledby="widgets-title">
             <div className="dl-heading">
               <h2 id="widgets-title">A widget that looks like it belongs in your store.</h2>
-              <p className="dl-lead">All of them run live here, at the size shoppers see. Close one to fold it into a badge.</p>
             </div>
             <ClimbingGallery>
               {GALLERY.map((w) => (

@@ -3,7 +3,7 @@
 // Ported from the Shopify app (app/components/WidgetPreview/WidgetPreview.tsx).
 // Kept close to the original so it can be re-ported; these two rules are not used there.
 /* eslint-disable react-hooks/refs, react-hooks/set-state-in-effect */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   buildPreviewDocument,
   PREVIEW_BACKDROP,
@@ -45,6 +45,8 @@ type WidgetPreviewProps = {
   interactive?: boolean;
   /** Landing page only: start closed, as the small badge. */
   minimized?: boolean;
+  /** Landing page only: shown until the widget is ready. */
+  placeholder?: ReactNode;
   /** Corner radius of the frame's box. */
   radius?: number;
 };
@@ -81,6 +83,7 @@ export default function WidgetPreview({
   cycle,
   interactive = false,
   minimized = false,
+  placeholder,
   radius = 12,
 }: WidgetPreviewProps) {
   if (fitHeight) {
@@ -258,6 +261,21 @@ export default function WidgetPreview({
         flexShrink: 0,
       }}
     >
+      {placeholder && (
+        <div
+          aria-hidden="true"
+          style={{
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+            opacity: box ? 0 : 1,
+            visibility: box ? "hidden" : "visible",
+            transition: box ? "opacity 200ms, visibility 200ms" : "none",
+          }}
+        >
+          {placeholder}
+        </div>
+      )}
       {doc && (
         <iframe
           ref={frameRef}
@@ -290,6 +308,7 @@ export default function WidgetPreview({
                 ? "opacity 200ms, transform 350ms ease"
                 : "opacity 200ms",
             display: "block",
+            position: "relative",
           }}
         />
       )}

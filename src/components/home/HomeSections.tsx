@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import AppWidget from "@/components/app/AppWidget";
 import { getAppWidget } from "@/lib/appWidgets";
 import { INSTALL_HREF } from "@/lib/site";
@@ -90,6 +90,9 @@ export function TierProvider({ children }: { children: ReactNode }) {
 
 /* ---------- Widgets ---------- */
 
+// These widgets are tall and narrow, and so is their loading card.
+const TALL = ["thermomeeter-default", "gn-crayon"];
+
 /** A storefront widget at the size shoppers see. New tiers rebuild it, so off screen it waits until it is scrolled to. */
 export function LiveWidget({ id, height, backdrop = STAGE, theme, badge = false }: { id: string; height: number; backdrop?: string; theme?: "light" | "dark"; badge?: boolean }) {
   const { cart, tiers } = useTiers();
@@ -116,6 +119,7 @@ export function LiveWidget({ id, height, backdrop = STAGE, theme, badge = false 
         radius={backdrop === "transparent" ? 0 : 20}
         interactive={!badge}
         minimized={badge}
+        placeholder={<LoadingCard shape={badge ? "badge" : TALL.includes(id) ? "tall" : "card"} />}
         lazy
         title={badge ? `${name} widget, closed to a badge` : `${name} widget`}
       />
@@ -123,27 +127,42 @@ export function LiveWidget({ id, height, backdrop = STAGE, theme, badge = false 
   );
 }
 
-/** The gallery has a cart of its own, which slowly climbs to the top tier, waits, and starts again. */
+function LoadingCard({ shape }: { shape: "card" | "tall" | "badge" }) {
+  return (
+    <div className="dw-loading" data-shape={shape}>
+      <div>
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+    </div>
+  );
+}
+
+/** The gallery has a cart of its own, which slowly climbs to the top tier, waits, and starts again. Its slider follows, and can be dragged. */
 const CLIMB_MS = 28000;
 const HOLD_MS = 4000;
-const CLIMB_TICK = 150;
+const CLIMB_TICK = 50;
+// After a drag, the cart stays put this long before it climbs on.
+const REST_MS = 2500;
 
 export function ClimbingGallery({ children }: { children: ReactNode }) {
   const shared = useTiers();
   const ref = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState<number | null>(null);
+  const time = useRef(0);
+  const restUntil = useRef(0);
 
   useEffect(() => {
     const el = ref.current;
     // Reduced motion: the widgets keep following the sample cart.
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let id = 0;
-    let time = 0;
     const tick = () => {
-      // Hold still while someone points at a widget or tabs into one.
-      if (document.hidden || el.matches(":hover, :focus-within")) return;
-      time = (time + CLIMB_TICK) % (CLIMB_MS + HOLD_MS);
-      setProgress(Math.min(1, time / CLIMB_MS));
+      if (document.hidden || Date.now() < restUntil.current) return;
+      time.current = (time.current + CLIMB_TICK) % (CLIMB_MS + HOLD_MS);
+      setProgress(Math.min(1, time.current / CLIMB_MS));
     };
     const io = new IntersectionObserver(([entry]) => {
       window.clearInterval(id);
@@ -158,34 +177,46 @@ export function ClimbingGallery({ children }: { children: ReactNode }) {
 
   const value = useMemo<State>(() => {
     if (progress === null) return shared;
-    const position = progress * shared.tiers.length;
-    return { ...shared, position, cart: cartAt(shared.tiers, position) };
+    const n = shared.tiers.length;
+    const position = progress * n;
+    return {
+      ...shared,
+      position,
+      cart: cartAt(shared.tiers, position),
+      setPosition: (v) => {
+        restUntil.current = Date.now() + REST_MS;
+        time.current = (v / n) * CLIMB_MS;
+        setProgress(v / n);
+      },
+    };
   }, [shared, progress]);
   return (
     <TierContext.Provider value={value}>
-      <div className="dl-gallery" ref={ref}>
-        {children}
+      <div ref={ref}>
+        <div className="dl-gallery">{children}</div>
+        <CartSlider light />
       </div>
     </TierContext.Provider>
   );
 }
 
-/* ---------- Opening: the sample cart ---------- */
+/* ---------- The sample cart ---------- */
 
-export function CartSlider() {
+export function CartSlider({ light = false }: { light?: boolean }) {
+  const id = useId();
   const { cart, position, setPosition, tiers } = useTiers();
   const n = tiers.length;
   const reached = tiers.filter((t) => cart >= t.minCartAmount);
   const percent = reached[reached.length - 1]?.discountPercentage ?? 0;
   return (
-    <div className="dw-cart">
-      <label htmlFor="cart">
+    <div className="dw-cart" data-light={light || undefined}>
+      <label htmlFor={id}>
         <span>Drag the sample cart</span>
-        <output htmlFor="cart">{money(cart)}</output>
+        <output htmlFor={id}>{money(cart)}</output>
       </label>
       <div className="dw-cart-rail">
         <input
-          id="cart"
+          id={id}
           type="range"
           min={0}
           max={n}
