@@ -228,6 +228,18 @@
       "themes": []
     },
     {
+      "id": "cl-fit",
+      "name": "The perfect fit",
+      "renderer": "cl-fit",
+      "css": false,
+      "tags": [
+        "clothing"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
       "id": "hg-tomato",
       "name": "Ripen the tomatoes",
       "renderer": "hg-tomato",

@@ -17,7 +17,7 @@ npm run build && npm start
 - `src/app/widgets/` – category pages. These still show the older design-canvas widgets in `src/components/widgets/`, which are not the ones the app ships.
 - `design-source/` – the original design files (reference only, not used at runtime).
 
-The home page has no stats, merchant quote or price, because no real figures exist yet.
+The home page has no stats or merchant quote, because no real figures exist yet. Prices are in `PLANS` (and `offers` in the structured data) in `src/app/page.tsx`; keep them equal to the plans in Shopify.
 
 ## SEO setup
 

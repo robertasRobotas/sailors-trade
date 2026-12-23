@@ -9,7 +9,7 @@ import "./home.css";
 const HERO = ["bf-thermo", "ps-balloons", "hg-stake", "fd-thermo", "pa-thermo"];
 
 const GALLERY = [
-  { id: "hg-tomato", name: "Tomato plant", store: "Home & garden" },
+  { id: "cl-fit", name: "The perfect fit", store: "Clothing" },
   { id: "bs-cof-pour", name: "Coffee pour", store: "Food & drink" },
   { id: "bf-polish", name: "Nail polish", store: "Beauty" },
   { id: "pa-hamster", name: "Hamster wheel", store: "Pets" },
@@ -27,13 +27,34 @@ const STEPS = [
   { title: "Turn on the app embed", text: "One switch in your theme editor. No code." },
 ];
 
+const PLANS: { name: string; price: string; per?: string; note: string; features: string[]; widgets: { id: string; theme?: "light" | "dark" }[] }[] = [
+  {
+    name: "Free",
+    price: "$0",
+    note: "Everything you need to start.",
+    features: ["The Basic widget, in white or black", "All 7 discount tiers"],
+    widgets: [
+      { id: "thermomeeter-default", theme: "light" },
+      { id: "thermomeeter-default", theme: "dark" },
+    ],
+  },
+  {
+    name: "Pro",
+    price: "$9.99",
+    per: "a month",
+    note: "Or $99 a year, which saves you 17%.",
+    features: ["Every animated, illustrated widget", "Every category design", "Custom colors"],
+    widgets: [{ id: "gn-crayon" }, { id: "hg-tomato" }],
+  },
+];
+
 const FAQ = [
   { q: "How does the discount work?", a: "You choose the spend goals and the discount for each one. When a cart reaches a goal, Shopify applies that discount at checkout automatically." },
   { q: "Where does the widget appear?", a: "In the corner of your store, on top of the page. Shoppers can close it, and it folds into a small badge." },
   { q: "Is it compatible with my theme?", a: "It works with Online Store 2.0 themes and most legacy themes. The widget is enabled per theme, so if you publish a new theme, enable it there too." },
   { q: "Does it support multiple currencies?", a: "Yes. It uses the store’s active currency automatically." },
   { q: "Does the app modify my theme or checkout?", a: "No. The app uses Shopify Theme App Extensions and Discount Functions, so no theme files are edited, and everything is removed when you uninstall." },
-  { q: "Is there a free widget?", a: "Yes. Basic is free and comes in white and black." },
+  { q: "Is there a free widget?", a: "Yes. The Basic widget is free, in white or black, with all 7 discount tiers." },
   { q: "Do you offer support?", a: "Yes. Write to support@sailorstrade.com. We usually reply within 24 hours." },
 ];
 
@@ -69,6 +90,11 @@ const structuredData = {
         "Animated widget designs",
         ...APP_TAGS.map((t) => `Widgets for ${t.label.toLowerCase()} stores`),
       ],
+      offers: [
+        { "@type": "Offer", name: "Free", price: "0", priceCurrency: "USD" },
+        { "@type": "Offer", name: "Pro, monthly", price: "9.99", priceCurrency: "USD" },
+        { "@type": "Offer", name: "Pro, yearly", price: "99", priceCurrency: "USD" },
+      ],
       publisher: { "@id": `${SITE_URL}/#organization` },
       ...(SHOPIFY_APP_URL ? { installUrl: SHOPIFY_APP_URL, sameAs: [SHOPIFY_APP_URL] } : {}),
     },
@@ -93,6 +119,7 @@ export default function Home() {
               <div>
                 <a href="#widgets">Widgets</a>
                 <a href="#setup">Setup</a>
+                <a href="#pricing">Pricing</a>
                 <a href="#questions">Questions</a>
               </div>
             </nav>
@@ -157,6 +184,42 @@ export default function Home() {
                 </li>
               ))}
             </ol>
+          </section>
+
+          <section className="dl-wrap dl-section" id="pricing" aria-labelledby="pricing-title">
+            <h2 id="pricing-title">
+              <span>Start free.</span> <span>Go Pro for the art.</span>
+            </h2>
+            <div className="dl-plans">
+              {PLANS.map((p) => (
+                <article key={p.name}>
+                  <h3>{p.name}</h3>
+                  <div>
+                    <p className="dl-price">
+                      {p.price}
+                      {p.per && <span> {p.per}</span>}
+                    </p>
+                    <p className="dl-plan-note">{p.note}</p>
+                  </div>
+                  <ul>
+                    {p.features.map((f) => (
+                      <li key={f}>
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <path d="M3 9.5l4 4 8-9" />
+                        </svg>
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <InstallButton dark={p.name === "Free"} />
+                  <div className="dl-plan-widgets">
+                    {p.widgets.map((w) => (
+                      <LiveWidget key={w.id + w.theme} id={w.id} theme={w.theme} height={452} backdrop="transparent" />
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
           </section>
 
           <section className="dl-wrap dl-section dl-questions" id="questions" aria-labelledby="faq-title">

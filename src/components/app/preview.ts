@@ -42,11 +42,11 @@ const harness = (cart: number, currency: string) => `
 (function () {
   var total = ${Number(cart) || 0};
   window.Shopify = { currency: { active: ${JSON.stringify(currency)}, rate: "1.0" } };
-  // Landing page only: whole amounts, rounded up so it never says "$0 more".
+  // Landing page only: "$" in every browser language, and whole amounts, rounded up so it never says "$0 more".
   var NumberFormat = Intl.NumberFormat;
   Intl.NumberFormat = function (locale, o) {
     if (!o || o.style !== "currency" || o.notation === "compact") return new NumberFormat(locale, o);
-    var nf = new NumberFormat(locale, Object.assign({}, o, { minimumFractionDigits: 0, maximumFractionDigits: 0 }));
+    var nf = new NumberFormat("en-US", Object.assign({}, o, { minimumFractionDigits: 0, maximumFractionDigits: 0 }));
     return { format: function (v) { return nf.format(Math.ceil(v - 1e-6)); } };
   };
   try { window.localStorage.getItem("x"); } catch (e) {

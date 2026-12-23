@@ -76,11 +76,18 @@
   font-weight: 600;
   white-space: nowrap;
 }
-.dw-button svg {
-  transition: transform 160ms ease-out;
+.dl .dw-button[data-dark] {
+  background: var(--ink);
+  color: #ffffff;
 }
-.dw-button:hover svg {
-  transform: translateX(3px);
+.dw-button svg {
+  flex: none;
+}
+.dl .dw-button:hover {
+  background: #e6e9fa;
+}
+.dl .dw-button[data-dark]:hover {
+  background: #2b2f5c;
 }
 .dw-live {
   min-width: 0;
@@ -388,6 +395,81 @@
   color: var(--soft);
 }
 
+/* ---------- Pricing ---------- */
+#pricing h2 span {
+  display: inline-block;
+}
+.dl-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(480px, 100%), 1fr));
+  gap: 32px;
+  padding-block-start: 48px;
+}
+.dl-plans article {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-width: 0;
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 24px;
+  background: var(--stage);
+  font-size: 17px;
+  line-height: 26px;
+}
+.dl-plans article:last-child {
+  background: var(--ink);
+  color: #ffffff;
+}
+.dl-plans h3 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+.dl-price {
+  font-size: clamp(52px, 5vw, 72px);
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+}
+.dl-price span {
+  font-size: 19px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.dl .dl-plan-note {
+  margin-block-start: 8px;
+  color: var(--soft);
+}
+.dl .dl-plans article:last-child .dl-plan-note {
+  color: #c3c6dc;
+}
+/* Tall enough for three lines, so the buttons of both plans line up. */
+.dl-plans ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 96px;
+}
+.dl-plans li {
+  display: flex;
+  gap: 12px;
+}
+.dl-plans li svg {
+  flex: none;
+  margin-block-start: 4px;
+}
+.dl-plan-widgets {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* Shadows fade out before the edge of the frame instead of being cut off. */
+.dl-plan-widgets .dw-live {
+  --fade: transparent, #000 16px calc(100% - 16px), transparent;
+  mask: linear-gradient(90deg, var(--fade)) intersect, linear-gradient(var(--fade));
+}
+
 /* ---------- Questions ---------- */
 .dl-questions {
   display: flex;
@@ -577,6 +659,9 @@
   .dl-nav > div {
     display: none;
   }
+  .dl-plans article:last-child .dw-live + .dw-live {
+    display: none;
+  }
   .dl-gallery {
     display: flex;
     gap: 16px;
@@ -589,10 +674,5 @@
   .dl-gallery figure {
     flex: 0 0 288px;
     scroll-snap-align: center;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .dw-button svg {
-    transition: none;
   }
 }
