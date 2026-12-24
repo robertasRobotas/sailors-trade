@@ -36,3 +36,20 @@ What is in place:
 - JSON-LD: Organization, WebSite, SoftwareApplication and FAQPage on the home page; BreadcrumbList and CollectionPage on category pages.
 - Static landing pages for each store category at `/widgets/<slug>` plus an index at `/widgets`, all driven by `src/lib/catalog.ts` (copy, keywords, widgets per category, FAQ).
 - Widgets pause their animation while off screen to keep the pages light.
+
+## Admin panel
+
+`/admin` is a small CRM for finding and writing to stores. Sign in with the value of `API_KEY`.
+
+- **Customers**: paste store links; the name, picture, email, phone and social links are read from each site. Open a store to correct its details, write its message and track its status.
+- **Generic message**: the text every store starts from, with details like `{{store}}` filled in.
+
+Nothing is sent from here. "Open in email" opens your own mail program with the message ready.
+
+| Variable | Purpose |
+| --- | --- |
+| `API_KEY` | The key for signing in. Without it nobody can. Changing it signs everyone out. |
+| `MONGODB_URI` | Where customers are kept. Required in production. Without it, local development uses `data/crm.json`. |
+| `MONGODB_DB_NAME` | Optional database name, `sailors_trade` by default. |
+
+Code: `src/app/admin/`, `src/components/admin/`, `src/lib/crm/`.

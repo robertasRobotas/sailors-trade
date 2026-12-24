@@ -42,3 +42,6 @@ next-env.d.ts
 
 # design skill scratch output
 .taste-skill/
+
+# local CRM data
+/data/

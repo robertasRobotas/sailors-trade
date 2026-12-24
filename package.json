@@ -10,6 +10,7 @@
     "widgets:sync": "node scripts/sync-app-widgets.mjs"
   },
   "dependencies": {
+    "mongodb": "^7.10.1",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
