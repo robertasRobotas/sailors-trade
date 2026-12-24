@@ -2,7 +2,7 @@
 
 export const STATUSES = [
   { id: "new", label: "Not contacted" },
-  { id: "sent", label: "Message sent" },
+  { id: "sent", label: "Contacted" },
   { id: "replied", label: "Replied" },
   { id: "customer", label: "Customer" },
   { id: "declined", label: "Not interested" },
@@ -11,7 +11,6 @@ export const STATUSES = [
 export type Status = (typeof STATUSES)[number]["id"];
 
 export const isStatus = (v: unknown): v is Status => STATUSES.some((s) => s.id === v);
-export const statusLabel = (id: Status) => STATUSES.find((s) => s.id === id)!.label;
 
 export type Message = { subject: string; body: string };
 

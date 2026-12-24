@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { CustomerActions } from "@/components/admin/CustomerActions";
 import { DetailsForm } from "@/components/admin/DetailsForm";
 import { MessageComposer } from "@/components/admin/MessageComposer";
+import { Notes } from "@/components/admin/Notes";
 import { StoreImage } from "@/components/admin/StoreImage";
 import { requireAdmin } from "@/lib/crm/auth";
 import { getCustomer, getGenericMessage, storageReady } from "@/lib/crm/store";
@@ -50,7 +51,10 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
           generic={filled}
           sentAt={customer.sentAt}
         />
-        <DetailsForm customer={customer} />
+        <div className="ad-stack">
+          <Notes key={customer.id} id={customer.id} saved={customer.notes} />
+          <DetailsForm customer={customer} />
+        </div>
       </div>
     </>
   );

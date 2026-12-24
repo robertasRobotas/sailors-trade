@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { addStores } from "@/app/admin/actions";
 
@@ -17,7 +18,16 @@ export function AddStores() {
       </button>
       {result && !pending && (
         <div role="status" className="ad-result">
-          {result.added.length > 0 && <p>Added {result.added.join(", ")}.</p>}
+          {result.added.length > 0 && (
+            <p className="ad-row">
+              Added:
+              {result.added.map((s) => (
+                <Link key={s.id} href={`/admin/customers/${s.id}`}>
+                  {s.name}
+                </Link>
+              ))}
+            </p>
+          )}
           {result.notes.map((n, i) => (
             <p key={i} className="ad-warn">
               {n}

@@ -1,7 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { refresh } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, signIn, signOut } from "@/lib/crm/auth";
 import { lookUpStore, normalizeUrl } from "@/lib/crm/lookup";
@@ -11,6 +11,9 @@ import { hostOf, isStatus, type Message, type StoreDetails } from "@/lib/crm/typ
 // Every action below can be called by anyone who can reach the site, so each one checks the key itself.
 
 const MAX_LINKS = 20;
+
+/** Drops every admin page the browser has kept, so none of them shows old data. */
+const showChanges = () => revalidatePath("/admin", "layout");
 
 const text = (v: unknown, max = 500) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 const webLink = (v: unknown) => {
@@ -33,10 +36,11 @@ export async function login(_: string | null, form: FormData): Promise<string | 
 
 export async function logout() {
   await signOut();
+  showChanges();
   redirect("/admin/login");
 }
 
-export type AddResult = { added: string[]; notes: string[]; at: number };
+export type AddResult = { added: { id: string; name: string }[]; notes: string[]; at: number };
 
 export async function addStores(_: AddResult | null, form: FormData): Promise<AddResult> {
   await requireAdmin();
@@ -68,9 +72,10 @@ export async function addStores(_: AddResult | null, form: FormData): Promise<Ad
       } catch {
         result.notes.push(`${host}: the site could not be read. Added with the link only.`);
       }
+      const id = randomUUID();
       const added = await addCustomer({
         ...details,
-        id: randomUUID(),
+        id,
         url,
         contactName: "",
         notes: "",
@@ -79,11 +84,11 @@ export async function addStores(_: AddResult | null, form: FormData): Promise<Ad
         sentAt: null,
         createdAt: new Date().toISOString(),
       });
-      if (added) result.added.push(details.name);
+      if (added) result.added.push({ id, name: details.name });
       else result.notes.push(`${host}: already in your list.`);
     }),
   );
-  refresh();
+  showChanges();
   return result;
 }
 
@@ -100,9 +105,8 @@ export async function saveDetails(id: string, form: FormData): Promise<void> {
     links: text(form.get("links"), 5000).split(/\s+/).map(webLink).filter(Boolean),
     description: text(form.get("description"), 1000),
     image: webLink(form.get("image")),
-    notes: text(form.get("notes"), 5000),
   });
-  refresh();
+  showChanges();
 }
 
 /** Reads the store's site again. Anything it finds replaces the old value; contact name and notes stay. */
@@ -117,39 +121,46 @@ export async function rereadStore(id: string): Promise<string | null> {
   } catch {
     return "The site could not be read right now.";
   }
-  refresh();
+  showChanges();
   return null;
+}
+
+export async function saveNotes(id: string, notes: string): Promise<void> {
+  await requireAdmin();
+  await updateCustomer(id, { notes: text(notes, 5000) });
+  showChanges();
 }
 
 export async function setStatus(id: string, status: string): Promise<void> {
   await requireAdmin();
   if (!isStatus(status)) return;
   await updateCustomer(id, { status });
-  refresh();
+  showChanges();
 }
 
 /** null goes back to the generic message. */
 export async function saveCustomerMessage(id: string, message: Message | null): Promise<void> {
   await requireAdmin();
   await updateCustomer(id, { message: message && cleanMessage(message) });
-  refresh();
+  showChanges();
 }
 
 /** Keeps the exact text that was sent, so later edits to the generic message do not change it. */
 export async function markSent(id: string, message: Message): Promise<void> {
   await requireAdmin();
   await updateCustomer(id, { message: cleanMessage(message), status: "sent", sentAt: new Date().toISOString() });
-  refresh();
+  showChanges();
 }
 
 export async function removeCustomer(id: string): Promise<void> {
   await requireAdmin();
   await deleteCustomer(id);
+  showChanges();
   redirect("/admin");
 }
 
 export async function saveGeneric(message: Message): Promise<void> {
   await requireAdmin();
   await saveGenericMessage(cleanMessage(message));
-  refresh();
+  showChanges();
 }

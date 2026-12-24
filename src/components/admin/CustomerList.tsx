@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { STATUSES, hostOf, statusLabel, type Customer, type Status } from "@/lib/crm/types";
+import { STATUSES, hostOf, type Customer, type Status } from "@/lib/crm/types";
+import { StatusSelect } from "./StatusSelect";
 import { StoreImage } from "./StoreImage";
 
 export function CustomerList({ customers }: { customers: Customer[] }) {
@@ -42,12 +43,13 @@ export function CustomerList({ customers }: { customers: Customer[] }) {
                 <h2>
                   <Link href={`/admin/customers/${c.id}`}>{c.name}</Link>
                 </h2>
-                <span className={`ad-status ad-status-${c.status}`}>{statusLabel(c.status)}</span>
+                <StatusSelect id={c.id} status={c.status} label={`Status of ${c.name}`} />
               </div>
               <a href={c.url} target="_blank" rel="noreferrer">
                 {hostOf(c.url)}
               </a>
               {c.description && <p className="ad-desc">{c.description}</p>}
+              {c.notes && <p className="ad-note">{c.notes}</p>}
               <Contacts customer={c} />
             </div>
             <Link href={`/admin/customers/${c.id}`} className="ad-btn">

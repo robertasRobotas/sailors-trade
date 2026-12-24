@@ -1,34 +1,18 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
-import { removeCustomer, rereadStore, setStatus } from "@/app/admin/actions";
-import { STATUSES, isStatus, type Status } from "@/lib/crm/types";
+import { useState, useTransition } from "react";
+import { removeCustomer, rereadStore } from "@/app/admin/actions";
+import type { Status } from "@/lib/crm/types";
+import { StatusSelect } from "./StatusSelect";
 
 export function CustomerActions({ id, status }: { id: string; status: Status }) {
   const [pending, start] = useTransition();
-  const [shown, setShown] = useOptimistic(status);
   const [note, setNote] = useState("");
   return (
     <div className="ad-actions">
       <label className="ad-field">
         <span>Status</span>
-        <select
-          value={shown}
-          onChange={(e) => {
-            const next = e.target.value;
-            if (!isStatus(next)) return;
-            start(async () => {
-              setShown(next);
-              await setStatus(id, next);
-            });
-          }}
-        >
-          {STATUSES.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.label}
-            </option>
-          ))}
-        </select>
+        <StatusSelect id={id} status={status} />
       </label>
       <button
         className="ad-btn"

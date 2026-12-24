@@ -53,3 +53,5 @@ Nothing is sent from here. "Open in email" opens your own mail program with the 
 | `MONGODB_DB_NAME` | Optional database name, `sailors_trade` by default. |
 
 Code: `src/app/admin/`, `src/components/admin/`, `src/lib/crm/`.
+
+`vercel.json` runs the server in Frankfurt (`fra1`), next to the database. If the database moves, change the region too.

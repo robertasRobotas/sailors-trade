@@ -50,10 +50,6 @@ export function DetailsForm({ customer: c }: { customer: Customer }) {
         <small>Instagram, Facebook and so on. One per line.</small>
       </label>
       <label className="ad-field">
-        <span>Notes</span>
-        <textarea name="notes" rows={4} defaultValue={c.notes} />
-      </label>
-      <label className="ad-field">
         <span>About the store</span>
         <textarea name="description" rows={3} defaultValue={c.description} />
       </label>

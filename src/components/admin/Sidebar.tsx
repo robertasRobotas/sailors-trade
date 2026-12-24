@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
 import { logout } from "@/app/admin/actions";
 import { SITE_NAME } from "@/lib/site";
@@ -20,6 +20,9 @@ const MailIcon = () => (
   </svg>
 );
 
+/** Lets the menu highlight a page as soon as it is clicked, before it has loaded. */
+const Pending = () => (useLinkStatus().pending ? <i data-pending hidden /> : null);
+
 export function Sidebar({ waiting }: { waiting: number }) {
   const path = usePathname();
   const onMessage = path.startsWith("/admin/message");
@@ -31,6 +34,7 @@ export function Sidebar({ waiting }: { waiting: number }) {
       <nav aria-label="Admin">
         <h2>CRM</h2>
         <Link href="/admin" aria-current={onMessage ? undefined : "page"}>
+          <Pending />
           <PeopleIcon />
           Customers
           {waiting > 0 && (
@@ -40,6 +44,7 @@ export function Sidebar({ waiting }: { waiting: number }) {
           )}
         </Link>
         <Link href="/admin/message" aria-current={onMessage ? "page" : undefined}>
+          <Pending />
           <MailIcon />
           Generic message
         </Link>
