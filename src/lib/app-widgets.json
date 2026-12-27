@@ -240,6 +240,30 @@
       "themes": []
     },
     {
+      "id": "cl-bow",
+      "name": "The velvet bow",
+      "renderer": "cl-bow",
+      "css": false,
+      "tags": [
+        "clothing"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
+      "id": "cl-sketch",
+      "name": "The fashion sketch",
+      "renderer": "cl-sketch",
+      "css": false,
+      "tags": [
+        "clothing"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
       "id": "hg-tomato",
       "name": "Ripen the tomatoes",
       "renderer": "hg-tomato",
