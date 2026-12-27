@@ -9,6 +9,7 @@ window.DiscountThermometerPill = (function (existing) {
       pill = document.createElement("button");
       pill.type = "button";
       pill.className = "discount-thermometer-minipill";
+      pill.setAttribute("aria-label", "Open discount widget");
       pill.style.display = "";
 
       // SVG Ring Structure
@@ -53,6 +54,8 @@ window.DiscountThermometerPill = (function (existing) {
       pill.addEventListener("click", function (event) {
         event.stopPropagation();
         widget.classList.remove("is-minimized");
+        // Back to the merchant's own distances.
+        widget.style.top = widget.style.right = widget.style.bottom = widget.style.left = "";
         try {
           window.localStorage.setItem("discount_thermometer_minimized", "0");
         } catch (e) {

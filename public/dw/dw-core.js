@@ -243,6 +243,37 @@
     el.addEventListener("touchstart", down, { passive: true });
   }
 
+  // ---------- dismissing ----------
+  // The closed badge has its own small x. It hides the widget until the visit
+  // (browser tab) ends; discounts keep working. The theme editor ignores it.
+  const DISMISS_KEY = "discount_widgets_dismissed";
+  const isDismissed = () => {
+    if (window.Shopify && window.Shopify.designMode) return false;
+    try {
+      return window.sessionStorage.getItem(DISMISS_KEY) === "1";
+    } catch (_e) {
+      return false;
+    }
+  };
+  function addDismiss(root, el) {
+    const x = document.createElement("button");
+    x.type = "button";
+    x.className = "dw-dismiss";
+    x.setAttribute("aria-label", "Hide discount widget");
+    x.innerHTML =
+      '<svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
+    x.addEventListener("click", (e) => {
+      e.stopPropagation();
+      try {
+        window.sessionStorage.setItem(DISMISS_KEY, "1");
+      } catch (_e) {
+        // ignore: it is still hidden on this page
+      }
+      root.remove();
+    });
+    el.appendChild(x);
+  }
+
   // ---------- mounting ----------
   function buildCtx(root) {
     const catalog = window.DiscountWidgetsCatalog || { widgets: {} };
@@ -255,6 +286,7 @@
     // "Remove background" doesn't apply where the background is part of the drawing.
     if (preset.keepBackground) root.removeAttribute("data-nobg");
     const themeDef = (preset.themes && preset.themes[theme]) || {};
+    const settings = parseJson(root.getAttribute("data-settings"), {});
     const tiersRaw = parseJson(root.getAttribute("data-tiers"), []);
     const tiers = normalizeTiers(tiersRaw);
     const reduceMotion = !!(
@@ -264,9 +296,11 @@
     return {
       root,
       widgetId,
+      // The app embed sends "left" by default; previews leave it out and stay right.
+      side: settings.position_side === "left" ? "left" : "right",
       renderer: themeDef.renderer || preset.renderer,
       options: Object.assign({}, preset.options || {}, themeDef.options || {}),
-      settings: parseJson(root.getAttribute("data-settings"), {}),
+      settings,
       tiersRaw,
       tiers,
       reduceMotion,
@@ -276,6 +310,10 @@
       storage,
       loadScript,
       makeDraggable,
+      // Previews (admin, landing page) keep the badge: nothing would bring it back.
+      addDismiss: (el) => {
+        if (!root.hasAttribute("data-dw-preview")) addDismiss(root, el);
+      },
       progressFor: (total) => progressFor(tiers, total),
       onCart(cb) {
         cartListeners.add(cb);
@@ -302,6 +340,7 @@
     const root = document.querySelector("[data-dw-root]");
     if (!root || root.__dwStarted) return;
     root.__dwStarted = true;
+    if (!root.hasAttribute("data-dw-preview") && isDismissed()) return;
 
     const ctx = buildCtx(root);
     const name = ctx.renderer;
@@ -364,7 +403,9 @@
   // keyboard close button and a polite live region itself.
   const art = (function () {
     const KIT_CSS =
-      ".dwa{position:fixed;bottom:var(--dwa-bottom,40px);right:var(--dwa-right,40px);z-index:9999;opacity:0;transition:opacity .2s}" +
+      // z-index 9: over the page, but under the store's cart drawer and its dark overlay.
+      ".dwa{position:fixed;bottom:var(--dwa-bottom,10px);right:var(--dwa-right,10px);z-index:9;opacity:0;transition:opacity .2s}" +
+      ".dwa.dw-left{right:auto;left:var(--dwa-right,10px)}" +
       ".dwa.is-loaded{opacity:1}.dwa.draggable{cursor:move}" +
       ".dwa-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
       ".dwa-kbclose{position:absolute;top:0;right:0;opacity:0;width:1px;height:1px;padding:0;border:0}" +
@@ -373,7 +414,7 @@
       // Merchant option "Remove background": only the drawing and text stay.
       "[data-dw-root][data-nobg] .dwa-card{background:transparent!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}" +
       "[data-dw-root][data-nobg] .dwa-card::before,[data-dw-root][data-nobg] .dwa-card::after{display:none!important}" +
-      ".dwa.is-minimized>:not(.discount-thermometer-minipill):not(.dwa-mini):not(.dwa-sr){display:none!important}" +
+      ".dwa.is-minimized>:not(.discount-thermometer-minipill):not(.dwa-mini):not(.dwa-sr):not(.dw-dismiss){display:none!important}" +
       ".dwa:not(.is-minimized) .dwa-mini{display:none!important}" +
       ".dwa-mini{position:relative;display:flex;align-items:center;gap:8px;border:0;padding:0;margin:0;background:transparent;cursor:pointer;font:inherit;color:inherit;text-align:left}" +
       ".dwa-mini:focus-visible{outline:2px solid #005bd3;outline-offset:4px;border-radius:44px}" +
@@ -382,6 +423,9 @@
       ".dwa-anim.is-opening .dwa-body{animation:dwa-in .34s cubic-bezier(.34,1.4,.64,1) both}" +
       ".dwa-body{transform-origin:calc(100% - 42px) calc(100% - 42px)}" +
       ".dwa-mini{transform-origin:calc(100% - 42px) 50%}" +
+      // On the left everything mirrors: badge at the edge, its text beside it.
+      ".dw-left .dwa-body{transform-origin:42px calc(100% - 42px)}" +
+      ".dw-left .dwa-mini{transform-origin:42px 50%;flex-direction:row-reverse}" +
       "@keyframes dwa-out{to{transform:scale(.14);opacity:0}}" +
       "@keyframes dwa-in{from{transform:scale(.14);opacity:0}}" +
       "@keyframes dwa-pop{from{transform:scale(0);opacity:0}}" +
@@ -524,9 +568,9 @@
       };
 
       const el = document.createElement("div");
-      el.className = `discount-thermometer-widget dwa dwa-${d.name}`;
-      el.style.setProperty("--dwa-bottom", `${ctx.settings.position_bottom ?? 40}px`);
-      el.style.setProperty("--dwa-right", `${ctx.settings.position_right ?? 40}px`);
+      el.className = `discount-thermometer-widget dwa dwa-${d.name}${ctx.side === "left" ? " dw-left" : ""}`;
+      el.style.setProperty("--dwa-bottom", `${ctx.settings.position_bottom ?? 10}px`);
+      el.style.setProperty("--dwa-right", `${ctx.settings.position_right ?? 10}px`);
       const body = document.createElement("div");
       body.className = "dwa-body";
       body.setAttribute("aria-hidden", "true");
@@ -617,7 +661,7 @@
 
       function frame(now) {
         raf = 0;
-        if (document.hidden || (!miniEl && el.classList.contains("is-minimized"))) return;
+        if (!el.isConnected || document.hidden || (!miniEl && el.classList.contains("is-minimized"))) return;
         const dt = lastFrame ? Math.min(64, now - lastFrame) : 16;
         lastFrame = now;
         if (reduce) shown = target;
@@ -649,10 +693,12 @@
       function minimize() {
         el.classList.remove("is-closing", "is-opening");
         el.classList.add("is-minimized");
-        el.style.top = el.style.left = "auto";
+        el.style.top = "auto";
+        el.style.left = "";
         // The admin preview keeps the badge where the card was, so it doesn't jump.
-        el.style.bottom = ctx.preview ? "" : "20px";
-        el.style.right = ctx.preview ? "" : "16px";
+        el.style.bottom = ctx.preview ? "" : "10px";
+        el.style.right = "";
+        el.style[ctx.side] = ctx.preview ? "" : "10px";
         ctx.storage.set(MIN_KEY, "1");
         if (miniEl) draw(performance.now());
       }
@@ -664,6 +710,8 @@
       }
       function open() {
         el.classList.remove("is-minimized");
+        // Back to the merchant's own distances.
+        el.style.top = el.style.right = el.style.bottom = el.style.left = "";
         ctx.storage.set(MIN_KEY, "0");
         html = "";
         draw(performance.now());
@@ -688,6 +736,7 @@
       }
       new MutationObserver(wake).observe(el, { attributes: true, attributeFilter: ["class"] });
       if (ctx.storage.get(MIN_KEY) === "1" && !ctx.preview) minimize();
+      ctx.addDismiss(el);
       ctx.makeDraggable(el, {
         canStart: (e) =>
           !el.classList.contains("is-minimized") &&

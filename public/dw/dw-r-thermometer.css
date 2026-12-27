@@ -5,8 +5,10 @@
 */
 
 /* ---------- Minimized (pill) state ---------- */
-.discount-thermometer-widget.is-minimized {
+/* .dtg.is-minimized outranks the card rules below, so only the round badge is left. */
+.discount-thermometer-widget.dtg.is-minimized {
   padding: 0;
+  gap: 0;
   border-radius: 999px;
   width: auto;
   height: auto;
@@ -17,7 +19,7 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-.discount-thermometer-widget.is-minimized > :not(.discount-thermometer-minipill) {
+.discount-thermometer-widget.is-minimized > :not(.discount-thermometer-minipill):not(.dw-dismiss) {
   display: none !important;
 }
 .discount-thermometer-widget:not(.is-minimized) .discount-thermometer-minipill {
@@ -67,7 +69,7 @@
   position: fixed;
   bottom: var(--dt-position-bottom);
   right: var(--dt-position-right);
-  z-index: 9999;
+  z-index: 9; /* over the page, under the store's cart drawer and its dark overlay */
   width: 144px;
   box-sizing: border-box;
   padding: 14px 12px;
@@ -91,6 +93,10 @@
   transform: translateY(10px);
   transition: opacity 0.5s ease, transform 0.5s ease;
 }
+.discount-thermometer-widget.dtg.dw-left {
+  right: auto;
+  left: var(--dt-position-right);
+}
 .dtg *,
 .dtg *::before,
 .dtg *::after {
@@ -109,6 +115,23 @@
   display: none;
 }
 
+/* The card is drawn at 144px and shown at 75%. The parts are scaled, not the
+   card itself, so its position and dragging keep working in real pixels. */
+@supports (zoom: 0.75) {
+  .discount-thermometer-widget.dtg:not(.is-minimized) {
+    width: 108px;
+    padding: 10px 9px;
+    border-radius: 27px;
+    gap: 6px;
+  }
+  .dtg > .dtg-head,
+  .dtg > .dtg-scale,
+  .dtg > .dtg-foot,
+  .dtg > .watermark {
+    zoom: 0.75;
+  }
+}
+
 .dtg-num {
   font-family: "Space Grotesk", Inter, sans-serif;
   font-weight: 700;
@@ -120,27 +143,21 @@
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding-left: 6px;
+  justify-content: flex-end;
+  /* No title: the tube starts beside the close button. */
+  margin-bottom: -20px;
 }
-.dtg-title {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--dtg-muted);
-  /* Long custom titles wrap to two lines. */
-  min-width: 0;
-  line-height: 1.3;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow-wrap: anywhere;
-}
+/* Store themes style every button; the size is locked so the box can't stretch. */
 .dtg .close-btn {
+  position: static;
+  flex: none;
+  align-self: center;
   width: 30px;
+  min-width: 30px;
+  max-width: 30px;
   height: 30px;
+  min-height: 30px;
+  max-height: 30px;
   padding: 0;
   margin: 0;
   border-radius: 15px;
@@ -152,6 +169,11 @@
   justify-content: center;
   cursor: pointer;
   transition: background 0.2s ease;
+}
+.dtg .close-btn svg {
+  flex: none;
+  width: 10px;
+  height: 10px;
 }
 .dtg .close-btn:hover {
   background: var(--dtg-chip);
@@ -190,11 +212,11 @@
 .dtg-wave {
   position: absolute;
   left: 0;
-  top: -7px;
+  top: -4px;
   width: 160px;
-  height: 10px;
+  height: 5px;
   color: var(--dtg-accent-light);
-  animation: dtg-wave 1.4s linear infinite;
+  animation: dtg-wave 3s linear infinite;
 }
 .dtg-shine {
   position: absolute;
@@ -332,9 +354,9 @@
   letter-spacing: -0.02em;
 }
 .dtg-bulb-sub {
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.1em;
   margin-top: 2px;
   opacity: 0.95;
 }
@@ -350,7 +372,7 @@
   width: 100%;
   min-height: 58px;
   margin-top: 4px;
-  padding: 6px;
+  padding: 6px 2px;
   border-radius: 20px;
   background: var(--dtg-inset);
   border: 1px solid var(--dtg-edge);
@@ -397,13 +419,9 @@
   line-height: 1.05;
   color: var(--dtg-accent-deep);
 }
-.dtg-max-sub {
-  font-size: 10px;
-  color: var(--dtg-muted);
-}
 
 .dtg .watermark {
-  font-size: 7px;
+  font-size: 8px;
   color: var(--dtg-muted);
   opacity: 0.7;
   text-align: center;

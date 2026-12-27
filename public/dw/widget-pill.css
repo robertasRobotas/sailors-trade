@@ -2,9 +2,17 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
+  box-sizing: border-box;
+  flex: none;
+  margin: 0;
   padding: 0;
   width: 40px;
+  min-width: 40px;
+  max-width: 40px;
   height: 40px;
+  min-height: 40px;
+  max-height: 40px;
+  background: #fff;
   border: none;
   cursor: pointer;
   font-size: 13px;
@@ -124,4 +132,72 @@
 }
 .dw-dark .dt-pill-ring-bg {
   stroke: rgba(255, 255, 255, 0.15);
+}
+
+/* Small x on the closed badge: hides the widget for the rest of the visit. */
+.discount-thermometer-widget .dw-dismiss {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  z-index: 5;
+  box-sizing: border-box;
+  width: 20px;
+  min-width: 20px;
+  max-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  max-height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #333;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+}
+.discount-thermometer-widget .dw-dismiss:hover,
+.discount-thermometer-widget .dw-dismiss:focus-visible {
+  opacity: 1;
+}
+/* On the left, drawn badges have their text on the right: keep the x on the badge. */
+.dwa .dw-dismiss {
+  right: -4px;
+}
+.dwa.dw-left .dw-dismiss {
+  right: auto;
+  left: -4px;
+}
+/* Larger touch area, growing away from the badge. */
+.discount-thermometer-widget .dw-dismiss::after {
+  content: "";
+  position: absolute;
+  inset: -8px -8px 0 0;
+}
+.dwa.dw-left .dw-dismiss::after {
+  inset: -8px 0 0 -8px;
+}
+.discount-thermometer-widget .dw-dismiss svg {
+  flex: none;
+  width: 8px;
+  height: 8px;
+}
+.discount-thermometer-widget .dw-dismiss:focus-visible {
+  outline: 2px solid #005bd3;
+  outline-offset: 2px;
+}
+.discount-thermometer-widget:not(.is-minimized) .dw-dismiss {
+  display: none;
+}
+
+/* Dragging or double-clicking a widget must not select its text. */
+.discount-thermometer-widget,
+.discount-thermometer-widget * {
+  -webkit-user-select: none;
+  user-select: none;
 }

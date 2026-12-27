@@ -31,7 +31,6 @@
     <div class="discount-thermometer-widget dtg dtg--${theme}">
       <div class="dtg-confetti" aria-hidden="true"></div>
       <div class="dtg-head">
-        <span class="dtg-title">Rewards</span>
         <button type="button" class="close-btn" aria-label="Close discount widget">
           <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>
         </button>
@@ -67,12 +66,10 @@
     }
 
     root.innerHTML = markup(theme, !!ctx.options.watermark);
-    // The theme editor's "Widget Title" replaces the design's own title.
-    const customTitle = String(ctx.settings.widget_title || "").trim();
-    if (customTitle) root.querySelector(".dtg-title").textContent = customTitle;
     const widget = root.querySelector(".dtg");
-    widget.style.setProperty("--dt-position-bottom", `${ctx.settings.position_bottom ?? 40}px`);
-    widget.style.setProperty("--dt-position-right", `${ctx.settings.position_right ?? 40}px`);
+    if (ctx.side === "left") widget.classList.add("dw-left");
+    widget.style.setProperty("--dt-position-bottom", `${ctx.settings.position_bottom ?? 10}px`);
+    widget.style.setProperty("--dt-position-right", `${ctx.settings.position_right ?? 10}px`);
 
     const scaleEl = widget.querySelector(".dtg-scale");
     const tubeEl = widget.querySelector(".dtg-tube");
@@ -141,10 +138,11 @@
     function minimize() {
       widget.classList.add("is-minimized");
       widget.style.top = "auto";
-      widget.style.left = "auto";
+      widget.style.left = "";
       // The admin preview keeps the pill where the card was, so it doesn't jump.
-      widget.style.bottom = ctx.preview ? "" : "20px";
-      widget.style.right = ctx.preview ? "" : "16px";
+      widget.style.bottom = ctx.preview ? "" : "10px";
+      widget.style.right = "";
+      widget.style[ctx.side] = ctx.preview ? "" : "10px";
       ctx.storage.set(MIN_KEY, "1");
     }
     widget.querySelector(".close-btn").addEventListener("click", minimize);
@@ -152,6 +150,7 @@
       minimize();
       if (pill) pill.updateMiniPill({ widget, progress: 0, label: "0%", colors: pillColors() });
     }
+    ctx.addDismiss(widget);
     ctx.makeDraggable(widget, {
       canStart: (e) =>
         !widget.classList.contains("is-minimized") &&
@@ -273,7 +272,7 @@
         leftEl.textContent = left;
         leftEl.classList.toggle("is-long", left.length > 10);
       } else if (key !== footKey) {
-        textEl.innerHTML = '<span class="dtg-max dtg-num">Maxed out</span><span class="dtg-max-sub">Best price unlocked</span>';
+        textEl.innerHTML = '<span class="dtg-max dtg-num">Maxed out</span>';
       }
       if (key !== footKey) {
         if (animate && !reduceMotion) restart(textEl, "is-swapping");
