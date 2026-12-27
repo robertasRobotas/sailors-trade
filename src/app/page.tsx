@@ -11,12 +11,9 @@ const HERO = ["bf-thermo", "ps-balloons", "hg-stake", "fd-thermo", "pa-thermo"];
 const GALLERY = [
   { id: "cl-fit", name: "The perfect fit", store: "Clothing" },
   { id: "bs-cof-pour", name: "Coffee pour", store: "Food & drink" },
-  { id: "pa-hamster", name: "Hamster wheel", store: "Pets" },
   { id: "cl-bow", name: "The velvet bow", store: "Fashion & gifts" },
   { id: "wh-flex", name: "Bicep", store: "Fitness" },
   { id: "ps-handshake", name: "Seal the deal", store: "People & society" },
-  { id: "cl-sketch", name: "The fashion sketch", store: "Shoes" },
-  { id: "iw-vinyl", name: "Vinyl record", store: "Music" },
   { id: "gn-coaster", name: "Rollercoaster", store: "Any store" },
 ];
 
