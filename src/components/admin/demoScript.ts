@@ -1,0 +1,196 @@
+import { asset, type PreviewTier } from "@/components/app/preview";
+import type { AppWidget } from "@/lib/appWidgets";
+
+export type DemoOptions = {
+  tiers: PreviewTier[];
+  theme: string;
+  side: "left" | "right";
+  noBg: boolean;
+  /** Show an "Added to cart" message with every step. */
+  toast: boolean;
+  /** Record the tab and download the video. */
+  record: boolean;
+};
+
+/** Cart totals the demo goes through: part of the way to each tier, then just past it. */
+export function demoSteps(tiers: PreviewTier[]): number[] {
+  let from = 0;
+  return tiers.flatMap(({ minCartAmount: to }) => {
+    const gap = to - from;
+    const steps = [from + gap * 0.6, to + gap * 0.05].map((v) => Math.round(v * 100) / 100);
+    from = to;
+    return steps;
+  });
+}
+
+// Runs on the store's page. The widget code gets its own pretend cart, so the store's real cart is never touched.
+const DRIVER = `
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var currency = (window.Shopify && window.Shopify.currency) || {};
+  var rate = Number(currency.rate) > 0 ? Number(currency.rate) : 1;
+  var total = 0, run = 0, nodes = [], recorder = null;
+  var fakeFetch = function () {
+    var cents = Math.round(total * 100);
+    return Promise.resolve({ json: function () { return Promise.resolve({ items: [{ original_line_price: cents }] }); } });
+  };
+  function add(tag, text) {
+    var n = document.createElement(tag);
+    if (text) n.textContent = text;
+    document.body.appendChild(n);
+    nodes.push(n);
+    return n;
+  }
+  function clear() {
+    nodes.forEach(function (n) { n.remove(); });
+    nodes = [];
+    document.querySelectorAll("[data-dw-root]").forEach(function (n) { n.remove(); });
+    try {
+      localStorage.removeItem("discount_thermometer_minimized");
+      sessionStorage.removeItem("discount_widgets_dismissed");
+    } catch (e) {}
+  }
+  function mount() {
+    clear();
+    total = 0;
+    add("style", CSS);
+    var root = document.createElement("div");
+    root.setAttribute("data-dw-root", "");
+    root.setAttribute("data-widget", C.widget);
+    root.setAttribute("data-theme", C.theme);
+    if (C.noBg) root.setAttribute("data-nobg", "");
+    // Amounts are meant in the currency the page shows; the widget multiplies them by the store's rate.
+    root.setAttribute("data-tiers", JSON.stringify(C.tiers.map(function (t) {
+      return { minCartAmount: t.minCartAmount / rate, discountPercentage: t.discountPercentage };
+    })));
+    root.setAttribute("data-settings", JSON.stringify({ position_side: C.side, position_bottom: 10, position_right: 10 }));
+    document.body.appendChild(root);
+    nodes.push(root);
+    window.DiscountWidgets = undefined;
+    widgetCode(fakeFetch);
+  }
+  function toast(amount) {
+    var host = add("div");
+    host.style.cssText = "all:initial;position:fixed;top:24px;right:24px;z-index:2147483000";
+    var money = amount.toFixed(2);
+    try { money = new Intl.NumberFormat(undefined, { style: "currency", currency: currency.active || "USD" }).format(amount); } catch (e) {}
+    var box = document.createElement("div");
+    box.textContent = "\\u2713  Added to cart \\u00b7 " + money;
+    box.style.cssText = "padding:14px 20px;border-radius:12px;background:#111;color:#fff;font:600 15px/1.3 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.25)";
+    host.attachShadow({ mode: "open" }).appendChild(box);
+    box.animate([{ opacity: 0, transform: "translateY(-10px)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" });
+    setTimeout(function () { host.remove(); }, 1600);
+  }
+  function cart(value) {
+    var before = total;
+    total = Number(value) || 0;
+    if (C.toast && total > before) toast(total - before);
+    document.dispatchEvent(new CustomEvent("cart:updated"));
+  }
+  function closeCard() {
+    var b = document.querySelector("[data-dw-root] .close-btn"), x = document.querySelector("[data-dw-root] [data-dwa-close]");
+    if (b) b.click();
+    else if (x) x.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+  }
+  function openCard() {
+    var b = document.querySelector("[data-dw-root] .dwa-mini, [data-dw-root] .discount-thermometer-minipill");
+    if (b) b.click();
+  }
+  function startRecording(stream) {
+    var type = ["video/mp4;codecs=avc1.640033", "video/webm;codecs=vp9", "video/webm"].filter(function (t) { return MediaRecorder.isTypeSupported(t); })[0];
+    var parts = [], rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 10000000 });
+    rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
+    rec.onerror = function (e) { console.warn("Discount Widgets demo: recording failed.", e.error || e); };
+    rec.onstop = function () {
+      stream.getTracks().forEach(function (t) { t.stop(); });
+      if (!parts.length) return console.warn("Discount Widgets demo: nothing was recorded.");
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(parts, { type: type }));
+      a.download = C.widget + "-" + location.hostname + (type.indexOf("mp4") > 0 ? ".mp4" : ".webm");
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+      console.log("Discount Widgets demo: saved " + a.download);
+    };
+    rec.start(500);
+    return rec;
+  }
+  function stopRecording() {
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    recorder = null;
+  }
+  async function play() {
+    var me = ++run, live = function () { return me === run; };
+    stopRecording();
+    clear();
+    if (C.record) {
+      try {
+        var stream = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: "browser", frameRate: 60 }, audio: false, preferCurrentTab: true });
+        if (!live()) return stream.getTracks().forEach(function (t) { t.stop(); });
+        await wait(1000); // the browser's "sharing" bar moves the page
+        recorder = startRecording(stream);
+        await wait(700);
+      } catch (e) {
+        console.warn("Discount Widgets demo: playing without recording.", e.message || e);
+      }
+    }
+    if (!live()) return;
+    mount();
+    await wait(2500);
+    for (var i = 0; i < C.steps.length && live(); i++) {
+      cart(C.steps[i]);
+      await wait(i % 2 ? 3000 : 2000);
+    }
+    if (!live()) return;
+    await wait(1200);
+    closeCard();
+    await wait(2600);
+    if (!live()) return;
+    openCard();
+    await wait(2400);
+    if (!live()) return;
+    stopRecording();
+    console.log("Discount Widgets demo: done. dwDemo.play() runs it again, dwDemo.cart(80) sets the cart, dwDemo.remove() removes the widget.");
+  }
+  if (window.dwDemo) window.dwDemo.remove();
+  window.dwDemo = {
+    play: function () { play(); },
+    cart: cart,
+    remove: function () { run++; stopRecording(); clear(); }
+  };
+  play();
+`;
+
+// In stores the widget sits under drawers and their overlays. In a demo it stays clear of sticky bars and banners.
+const ON_TOP = "[data-dw-root] > .discount-thermometer-widget { z-index: 2147482000 !important; }";
+
+/** A script to paste into a store's browser console. It carries all its code, as some stores block scripts from other sites. */
+export async function buildDemoScript(widget: AppWidget, o: DemoOptions): Promise<string> {
+  const renderer = widget.themes.find((t) => t.id === o.theme)?.renderer ?? widget.renderer;
+  const [pillCss, css, ...code] = await Promise.all([
+    asset("widget-pill.css"),
+    renderer === widget.renderer && widget.css ? asset(`dw-r-${renderer}.css`) : null,
+    asset("widget-pill.js"),
+    asset("dw-catalog.js"),
+    asset("dw-core.js"),
+    asset(`dw-r-${renderer}.js`),
+  ]);
+  if (!pillCss || css === "" || code.some((c) => !c)) throw new Error("The widget's files did not load.");
+  const config = {
+    widget: widget.id,
+    theme: o.theme,
+    side: o.side,
+    noBg: o.noBg && !widget.keepBackground,
+    toast: o.toast,
+    record: o.record,
+    tiers: o.tiers,
+    steps: demoSteps(o.tiers),
+  };
+  return `// Discount Widgets demo: ${widget.name}. Shows the widget on this page with a pretend cart. Reload the page to remove it.
+(function () {
+  var C = ${JSON.stringify(config)};
+  var CSS = ${JSON.stringify(`${pillCss}\n${css ?? ""}\n${ON_TOP}`)};
+  var widgetCode = function (fetch) {
+${code.join("\n;\n")}
+  };
+${DRIVER}})();
+`;
+}

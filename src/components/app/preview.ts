@@ -7,7 +7,7 @@ import { DEFAULT_WIDGET_ID, getAppWidget } from "@/lib/appWidgets";
 
 // Served from public/dw, copied from the app by scripts/sync-app-widgets.mjs.
 const cache = new Map<string, Promise<string>>();
-function asset(file: string): Promise<string> {
+export function asset(file: string): Promise<string> {
   if (!cache.has(file)) {
     cache.set(
       file,

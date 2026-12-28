@@ -498,6 +498,55 @@
   font-size: 15px;
 }
 
+/* One widget */
+.ad-tiers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ad-tiers legend {
+  padding: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.ad-tier {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.ad .ad-tier input {
+  width: 88px;
+}
+.ad-checks {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.ad-checks label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.ad .ad-checks input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--blue);
+}
+.ad-steps {
+  margin: 0;
+  padding-left: 20px;
+}
+.ad-steps li + li {
+  margin-top: 6px;
+}
+
 @media (max-width: 1080px) {
   .ad-columns,
   .ad-even {

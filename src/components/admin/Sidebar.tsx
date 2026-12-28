@@ -20,12 +20,20 @@ const MailIcon = () => (
   </svg>
 );
 
+const WidgetIcon = () => (
+  <svg {...icon}>
+    <rect x="3" y="4" width="18" height="16" rx="2" />
+    <path d="M3 9h18M7 13v3M11 13v3" />
+  </svg>
+);
+
 /** Lets the menu highlight a page as soon as it is clicked, before it has loaded. */
 const Pending = () => (useLinkStatus().pending ? <i data-pending hidden /> : null);
 
 export function Sidebar({ waiting }: { waiting: number }) {
   const path = usePathname();
   const onMessage = path.startsWith("/admin/message");
+  const onWidgets = path.startsWith("/admin/widgets");
   return (
     <aside className="ad-side">
       <div className="ad-brand">
@@ -33,7 +41,7 @@ export function Sidebar({ waiting }: { waiting: number }) {
       </div>
       <nav aria-label="Admin">
         <h2>CRM</h2>
-        <Link href="/admin" aria-current={onMessage ? undefined : "page"}>
+        <Link href="/admin" aria-current={onMessage || onWidgets ? undefined : "page"}>
           <Pending />
           <PeopleIcon />
           Customers
@@ -47,6 +55,11 @@ export function Sidebar({ waiting }: { waiting: number }) {
           <Pending />
           <MailIcon />
           Generic message
+        </Link>
+        <Link href="/admin/widgets" aria-current={onWidgets ? "page" : undefined}>
+          <Pending />
+          <WidgetIcon />
+          Widgets
         </Link>
       </nav>
       <div className="ad-side-foot">
