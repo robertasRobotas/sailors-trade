@@ -70,16 +70,16 @@ ${PICTURES}`;
   // A scene with a box or a van for each tier, evenly spaced.
   function sceneFor(tiers, small) {
     const n = tiers.length;
+    const front = small ? 2 : 4; // everything stands a little nearer than the ribbon
     const g = small
-      ? { ...MINI, w: Math.min(260, 190 + Math.max(0, n - 3) * 22), h: 50, r1: 1.8, lid: 2.5 }
-      : { ...BIG, w: 436, h: 98, r1: 2.4, lid: 2.5, ribbon: [41, 45, 434, 45], rail: 74 };
+      ? { ...MINI, w: Math.min(260, 190 + Math.max(0, n - 3) * 22), h: 50, r1: 1.8, front, lid: 1.2 }
+      : { ...BIG, w: 436, h: 106, floor: 88, r1: 2.4, front, lid: 1.2, ribbon: [49, 45, 434, 45], rail: 82 };
     const lastAt = g.w - (small ? 25.5 : 41), firstAt = (small ? [0, 0, 108.5, 86] : [0, 0, 240, 150])[n] || (small ? 79 : 132);
     g.space = n > 1 ? (lastAt - firstAt) / (n - 1) : 150;
     const boxW = Math.min(small ? 41 : 62, g.space * 0.72);
-    const front = small ? 2 : 4; // boxes stand a little nearer than the ribbon
     g.stops = tiers.map((t, i) => {
       const center = lastAt - (n - 1 - i) * g.space, w = t.adds ? boxW * (small ? 1.146 : 1.194) : boxW;
-      const top = t.adds ? g.floor - w * (small ? 0.809 : 0.838) : g.floor + front - w * 0.9;
+      const top = g.floor + front - w * (t.adds ? (small ? 0.809 : 0.838) : 0.9);
       return { van: t.adds, center, w, top, left: center - w / 2 };
     });
     g.end = g.stops[n - 1].left + (g.stops[n - 1].van ? 0 : 2);
@@ -201,18 +201,20 @@ ${wind("#CDBEB0", 1)}${wind(RED, up)}
         const up = open[i], w = o.w;
         if (o.van) {
           const lift = (up * g.lift * w) / (small ? 47 : 74);
-          vans.push(`<span style="${px(o.left + w * 0.18, g.floor - w * (small ? 0.155 : 0.17), w * 0.83, w * 0.13)};${shadow("74,42,26")};transform:translateX(${f(lift)}px) scale(${f(1 - up * 0.2)});opacity:${f(1 - up * 0.45)}"></span>
+          vans.push(`<span style="${px(o.left + w * 0.18, g.floor + g.front - w * (small ? 0.155 : 0.17), w * 0.83, w * 0.13)};${shadow("74,42,26")};transform:translateX(${f(lift)}px) scale(${f(1 - up * 0.2)});opacity:${f(1 - up * 0.45)}"></span>
 <svg class="dwa-van" viewBox="0 -24 200 148" aria-hidden="true" style="${px(o.left, o.top, w, w * 0.74)};transform:translate(${f(lift)}px,${f(-lift * 1.85)}px) rotate(${f(up * 4)}deg)">${van(g.id + "v", f, up)}</svg>`);
           return;
         }
-        const lift = many ? (up * g.lift * w) / (small ? 41 : 62) : up * g.lift, at = px(o.left, o.top, w, w * 0.9);
-        boxes.push(`${many ? `<span style="${px(o.left - w * 0.03, o.top + w * 0.78, w * 1.06, w * 0.18)};${shadow("40,4,10")}"></span>` : ""}<span class="dwa-box" style="${at}"></span>
-<span class="dwa-lid" style="${at};transform:translate(${f(lift * 0.55)}px,${f(-lift * g.lid)}px) rotate(${f(up * 15)}deg)"></span>`);
+        // Reached, a box rises like the van and its lid comes off. The one big
+        // box stays where it is and only opens.
+        const lift = many ? (up * g.lift * w) / (small ? 41 : 62) : up * g.lift, rise = many ? lift * 1.85 : 0;
+        const at = px(o.left, o.top, w, w * 0.9);
+        boxes.push(`${many ? `<span style="${px(o.left - w * 0.03, o.top + w * 0.78, w * 1.06, w * 0.18)};${shadow("40,4,10")};transform:scale(${f(1 - up * 0.2)});opacity:${f(1 - up * 0.45)}"></span>` : ""}<span class="dwa-box" style="${at};transform:translateY(${f(-rise)}px)"></span>
+<span class="dwa-lid" style="${at};transform:translate(${f(lift * 0.55)}px,${f(-rise - lift * g.lid)}px) rotate(${f(up * 15)}deg)"></span>`);
       });
-      return `<span class="dwa-scene${many && !small ? " is-long" : ""}" style="width:${g.w}px;height:${g.h}px">${vans.join("")}
-${g.rail ? `<span class="dwa-rail" style="left:${f(width)}px;top:${g.rail}px;right:${f(g.w - g.end - 12)}px;opacity:${f(rollOpacity)}"></span>` : ""}
+      return `<span class="dwa-scene${many && !small ? " is-long" : ""}" style="width:${g.w}px;height:${g.h}px">${g.rail ? `<span class="dwa-rail" style="left:${f(width)}px;top:${g.rail}px;right:${f(g.w - g.end - 12)}px;opacity:${f(rollOpacity)}"></span>` : ""}
 <span class="dwa-ribbon" style="top:${top}px;height:${height}px;width:${f(width)}px;clip-path:polygon(0 0,100% 0,calc(100% - ${small ? 3 : 4}px) 100%,0 100%)"><i style="width:${imgW}px;height:${imgH}px"></i></span>
-${rollOpacity ? roll(g, f, x, r, rollOpacity) : ""}${boxes.join("")}</span>`;
+${vans.join("")}${rollOpacity ? roll(g, f, x, r, rollOpacity) : ""}${boxes.join("")}</span>`;
     }
 
     const isNumber = (label) => /\d/.test(label);
