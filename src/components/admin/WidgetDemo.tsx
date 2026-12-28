@@ -14,6 +14,7 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
   const [theme, setTheme] = useState("");
   const [side, setSide] = useState<"left" | "right">("left");
   const [noBg, setNoBg] = useState(false);
+  const [auto, setAuto] = useState(false);
   const [toast, setToast] = useState(true);
   const [record, setRecord] = useState(true);
   const [note, setNote] = useState("");
@@ -38,7 +39,7 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
   const copy = async () => {
     let text: string;
     try {
-      text = await buildDemoScript(widget, { tiers, theme, side, noBg, toast, record });
+      text = await buildDemoScript(widget, { tiers, theme, side, noBg, auto, toast, record });
     } catch {
       setNote("The script could not be made. Reload this page and try again.");
       return;
@@ -97,6 +98,13 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
             )}
           </fieldset>
           <div className="ad-row">
+            <label className="ad-field">
+              <span>The cart fills up</span>
+              <select value={auto ? "auto" : "click"} onChange={(e) => change(() => setAuto(e.target.value === "auto"))}>
+                <option value="click">When I click “Add to cart”</option>
+                <option value="auto">By itself</option>
+              </select>
+            </label>
             {widget.themes.length > 0 && (
               <label className="ad-field">
                 <span>Look</span>
@@ -123,10 +131,12 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
               <input type="checkbox" checked={record} onChange={(e) => change(() => setRecord(e.target.checked))} />
               Record a video and download it
             </label>
-            <label>
-              <input type="checkbox" checked={toast} onChange={(e) => change(() => setToast(e.target.checked))} />
-              Show an “Added to cart” message at each step
-            </label>
+            {auto && (
+              <label>
+                <input type="checkbox" checked={toast} onChange={(e) => change(() => setToast(e.target.checked))} />
+                Show an “Added to cart” message at each step
+              </label>
+            )}
             {!widget.keepBackground && (
               <label>
                 <input type="checkbox" checked={noBg} onChange={(e) => change(() => setNoBg(e.target.checked))} />
@@ -148,13 +158,18 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
         <section className="ad-card ad-stack">
           <h2>How to use it</h2>
           <ol className="ad-steps">
-            <li>Open the store in Chrome, on the page you want to show, and close any cookie banner or pop-up.</li>
+            <li>Open the store in Chrome, on a product page, and close any cookie banner or pop-up.</li>
             <li>Open the console: Cmd + Option + J on a Mac, Ctrl + Shift + J on Windows.</li>
             <li>Paste the script and press Enter. The first time, Chrome asks you to type “allow pasting”.</li>
-            {record && <li>Choose to share this tab. The video downloads when the demo ends.</li>}
+            {record && <li>Choose to share this tab.</li>}
+            {!auto && <li>Click the store&apos;s “Add to cart”. The widget goes up by the price of what you add.</li>}
+            {record && <li>{auto ? "The video downloads when the demo ends." : "Click “Stop sharing” in Chrome when you are done. The video downloads."}</li>}
           </ol>
           <p className="ad-muted">
-            The demo plays by itself: the cart fills up tier by tier, then the widget closes and opens again. Clicking the store&apos;s own “Add to cart” does not change it. You can also edit the tiers in the first lines of the script. The cart is pretend: nothing is added to the store&apos;s real one, and only you see the widget. Reload the page to remove it.
+            {auto
+              ? "The cart fills up tier by tier, then the widget closes and opens again. Nothing is added to the store's real cart."
+              : "The widget starts at 0, even if the cart already has something in it. Products you add do go into your own cart on that store. Stay on the page: opening another one ends the demo."}{" "}
+            Only you see the widget. You can also edit the tiers in the first lines of the script. Reload the page to remove it.
           </p>
         </section>
       </div>

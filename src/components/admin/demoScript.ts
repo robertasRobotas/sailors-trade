@@ -6,7 +6,9 @@ export type DemoOptions = {
   theme: string;
   side: "left" | "right";
   noBg: boolean;
-  /** Show an "Added to cart" message with every step. */
+  /** Play through the tiers by itself. Otherwise the widget waits for the store's "Add to cart". */
+  auto: boolean;
+  /** Playing by itself: show an "Added to cart" message with every step. */
   toast: boolean;
   /** Record the tab and download the video. */
   record: boolean;
@@ -23,7 +25,8 @@ export function demoSteps(tiers: PreviewTier[]): number[] {
   });
 }
 
-// Runs on the store's page. The widget code gets its own pretend cart, so the store's real cart is never touched.
+// Runs on the store's page. The widget code only ever sees the demo's own total. It starts at 0 and either plays
+// through the tiers, or follows what is added to the store's cart from then on.
 const DRIVER = `
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var currency = (window.Shopify && window.Shopify.currency) || {};
@@ -43,6 +46,82 @@ const DRIVER = `
     var cents = Math.round(total * 100);
     return Promise.resolve({ json: function () { return Promise.resolve({ items: [{ original_line_price: cents }] }); } });
   };
+  // ---------- following the store's cart ----------
+  var base = null, real = null, extra = 0, storeFetch = window.fetch, myFetch = null, stopWatching = null;
+  // What is in the store's cart, or null when the store has no /cart.js.
+  async function readReal() {
+    try {
+      var root = (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || "/";
+      var res = await storeFetch.call(window, root + "cart.js", { headers: { Accept: "application/json" }, cache: "no-store" });
+      return (await res.json()).items.reduce(function (sum, i) { return sum + (i.original_line_price || 0); }, 0) / 100;
+    } catch (e) { return null; }
+  }
+  function priceOnPage() {
+    var m = document.querySelector('meta[property="og:price:amount"], meta[property="product:price:amount"]');
+    var price = m ? parseFloat(m.content.replace(/,(?=\\d{3})/g, "").replace(",", ".")) : 0;
+    if (price > 0) return price;
+    var next = steps.filter(function (v) { return v > total; })[0];
+    return next ? next - total : 0;
+  }
+  // The store needs a moment to add the product, so look a few times.
+  async function follow(clicked) {
+    var me = run, before = real, waits = [300, 700, 1000, 1500, 1500];
+    for (var i = 0; i < waits.length; i++) {
+      await wait(waits[i]);
+      var now = base === null ? null : await readReal();
+      if (me !== run) return;
+      if (now !== null && now !== real) {
+        real = now;
+        cart(Math.max(0, real - base + extra));
+        return;
+      }
+      if (now === null) break;
+    }
+    // Stores that keep their cart elsewhere: count the price shown on the page.
+    if (clicked && real === before) {
+      extra += priceOnPage();
+      cart(Math.max(0, (real || 0) - (base || 0) + extra));
+    }
+  }
+  function isAddButton(e) {
+    var el = e.composedPath().filter(function (n) { return n.matches && n.matches("button, a, [role=button], input[type=submit]"); })[0];
+    if (!el || el.closest(".shopify-payment-button, [data-dw-root]")) return false;
+    if (el.name === "add" || (el.type === "submit" && el.form && /\\/cart\\/add/.test(el.form.getAttribute("action") || ""))) return true;
+    return /add to (my )?(cart|bag|basket|trolley)|quick add/i.test((el.getAttribute("aria-label") || "") + " " + (el.value || "") + " " + el.textContent);
+  }
+  var CART_URL = /\\/cart\\/(add|change|update|clear)/;
+  function watchStore() {
+    var onClick = function (e) { if (isAddButton(e)) follow(true); };
+    // A store without a cart drawer would leave the page here, and the demo with it. Add the product without leaving.
+    var onSubmit = function (e) {
+      if (e.defaultPrevented || !/\\/cart\\/add/.test(e.target.action || "")) return;
+      e.preventDefault();
+      storeFetch.call(window, "/cart/add.js", { method: "POST", body: new FormData(e.target) }).catch(function () {});
+    };
+    window.addEventListener("click", onClick, true);
+    window.addEventListener("submit", onSubmit);
+    storeFetch = window.fetch;
+    myFetch = async function (input) {
+      var res = await storeFetch.apply(this, arguments);
+      if (CART_URL.test(String((input && input.url) || input))) follow(false);
+      return res;
+    };
+    window.fetch = myFetch;
+    var open = XMLHttpRequest.prototype.open;
+    var myOpen = function (method, url) {
+      if (CART_URL.test(String(url))) this.addEventListener("loadend", function () { follow(false); });
+      return open.apply(this, arguments);
+    };
+    XMLHttpRequest.prototype.open = myOpen;
+    stopWatching = function () {
+      window.removeEventListener("click", onClick, true);
+      window.removeEventListener("submit", onSubmit);
+      if (window.fetch === myFetch) window.fetch = storeFetch;
+      if (XMLHttpRequest.prototype.open === myOpen) XMLHttpRequest.prototype.open = open;
+      stopWatching = null;
+    };
+  }
+
   function add(tag, text) {
     var n = document.createElement(tag);
     if (text) n.textContent = text;
@@ -51,6 +130,7 @@ const DRIVER = `
     return n;
   }
   function clear() {
+    if (stopWatching) stopWatching();
     nodes.forEach(function (n) { n.remove(); });
     nodes = [];
     document.querySelectorAll("[data-dw-root]").forEach(function (n) { n.remove(); });
@@ -76,10 +156,10 @@ const DRIVER = `
     document.body.appendChild(root);
     nodes.push(root);
     window.DiscountWidgets = undefined;
-    // The widget normally watches the store's cart requests. The demo plays by itself, so that is undone.
-    var storeFetch = window.fetch;
+    // The widget normally watches the store's cart requests itself. Here the demo decides, so that is undone.
+    var pageFetch = window.fetch;
     widgetCode(fakeFetch);
-    window.fetch = storeFetch;
+    window.fetch = pageFetch;
   }
   function toast(amount) {
     var host = add("div");
@@ -96,7 +176,7 @@ const DRIVER = `
   function cart(value) {
     var before = total;
     total = Number(value) || 0;
-    if (C.toast && total > before) toast(total - before);
+    if (C.auto && C.toast && total > before) toast(total - before);
     document.dispatchEvent(new CustomEvent("cart:updated"));
   }
   function closeCard() {
@@ -146,6 +226,15 @@ const DRIVER = `
       }
     }
     if (!live()) return;
+    if (!C.auto) {
+      extra = 0;
+      base = real = await readReal();
+      if (!live()) return;
+      mount();
+      watchStore();
+      console.log("Discount Widgets demo: ready. Click the store's Add to cart." + (recorder ? " To finish, click Stop sharing or run dwDemo.stop(), and the video downloads." : " dwDemo.play() starts again from 0, dwDemo.remove() removes the widget."));
+      return;
+    }
     mount();
     await wait(2500);
     for (var i = 0; i < steps.length && live(); i++) {
@@ -166,13 +255,15 @@ const DRIVER = `
   if (window.dwDemo) window.dwDemo.remove();
   window.dwDemo = {
     play: function () { play(); },
+    stop: stopRecording,
     cart: cart,
     remove: function () { run++; stopRecording(); clear(); }
   };
   play();
 `;
 
-// In stores the widget sits under drawers and their overlays. In a demo it stays clear of sticky bars and banners.
+// In stores the widget sits under drawers and their overlays. Playing by itself no drawer opens,
+// so there it can stay clear of sticky bars and banners.
 const ON_TOP = "[data-dw-root] > .discount-thermometer-widget { z-index: 2147482000 !important; }";
 
 /** A script to paste into a store's browser console. It carries all its code, as some stores block scripts from other sites. */
@@ -192,10 +283,11 @@ export async function buildDemoScript(widget: AppWidget, o: DemoOptions): Promis
     theme: o.theme,
     side: o.side,
     noBg: o.noBg && !widget.keepBackground,
+    auto: o.auto,
     toast: o.toast,
     record: o.record,
   };
-  return `// Discount Widgets demo: ${widget.name}. Shows the widget on this page with a pretend cart. Reload the page to remove it.
+  return `// Discount Widgets demo: ${widget.name}. Shows the widget on this page, only for you. Reload the page to remove it.
 (function () {
   // Tiers: [cart amount, % off]. Change them, or add and remove lines, before you press Enter.
   var TIERS = [
@@ -203,7 +295,7 @@ ${o.tiers.map((t) => `    [${t.minCartAmount}, ${t.discountPercentage}],`).join(
   ];
 
   var C = ${JSON.stringify(config)};
-  var CSS = ${JSON.stringify(`${pillCss}\n${css ?? ""}\n${ON_TOP}`)};
+  var CSS = ${JSON.stringify(`${pillCss}\n${css ?? ""}\n${o.auto ? ON_TOP : ""}`)};
   var widgetCode = function (fetch) {
 ${code.join("\n;\n")}
   };

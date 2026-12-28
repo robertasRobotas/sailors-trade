@@ -17,7 +17,7 @@ export default async function WidgetsPage() {
     <>
       <header className="ad-head">
         <h1>Widgets</h1>
-        <p>Open a widget to copy a script that shows it on any store, with a pretend cart, and records a video of it.</p>
+        <p>Open a widget to copy a script that shows it on any store. It reacts when you add to cart, and can record a video.</p>
       </header>
       <ul className="ad-grid">
         {APP_WIDGETS.map((w) => (
