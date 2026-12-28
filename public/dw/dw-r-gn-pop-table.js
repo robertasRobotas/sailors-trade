@@ -157,14 +157,16 @@
       if (isC) ps = pb + `color:${T.ink};transform:scale(${pop.toFixed(3)})`;
       if (isN) ps = pb + `color:${T.acc};opacity:${(0.5 + 0.5 * pa).toFixed(3)}`;
       // The design's labels are "1%".."7%"; longer ones get a wider blob and scribble.
-      const wide = 1 + 0.12 * Math.max(0, x.label.length - 2);
+      // Free shipping is a truck here, "10% off + free shipping" just "10% off".
+      const percent = x.discount ? `${x.discount}%` : "";
+      const wide = 1 + 0.12 * Math.max(0, (percent || "10%").length - 2);
       const blob = isC ? `<path d="${k.smooth(circlePts(0, 0, 27 * pop * wide, 13 * pop, 14, 0.06, 90 + id), true)}" fill="${T.acc}"/>` : "";
       const scrib = isN ? `<path d="${scribbleAround(30 * wide, 15, 100 + id)}" fill="none" stroke="${T.acc}" stroke-width="2.2" stroke-linecap="round"/>` : "";
       rows += `<div class="dwa-row" style="z-index:${bursting(i) ? 6 : 1}">
 <svg width="20" height="20" viewBox="0 0 20 20" style="flex:none;overflow:visible"><path d="${ring}" fill="none" stroke="${isN ? T.acc : `rgba(${P},0.6)`}" stroke-width="1.8"/><path d="${check}" fill="none" stroke="${T.acc}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <span style="${ts}">${esc(s.moneyShort(x.threshold))}</span>
 <svg class="dwa-strike" width="110" height="32" viewBox="0 0 110 32"><path d="${strike}" fill="none" stroke="${T.acc}" stroke-width="0.6" stroke-linecap="round"/></svg>
-<span class="dwa-pw"><svg width="80" height="80" viewBox="-40 -40 80 80">${sunBurst(i, 1)}${blob}${scrib}</svg><span style="${ps}">${esc(x.label)} off</span></span>
+<span class="dwa-pw"><svg width="80" height="80" viewBox="-40 -40 80 80">${sunBurst(i, 1)}${blob}${scrib}</svg><span style="${ps}">${esc(percent ? `${percent} off` : x.label)}</span></span>
 </div>`;
     });
 

@@ -165,6 +165,8 @@
     const b = s.burst, age = b ? b.age : 1e9;
     const pa = b ? clamp((age - 260) / 520) : 1;
     const footA = b ? clamp((age - 120) / 480) : 1;
+    // This design never writes "off", so spell out "10% + (truck)" for the host.
+    const reward = (label) => esc(label).replace("\uE010", '<span style="font-size:.7em"> + \uE011</span>');
     let labels = "";
     marks(s, k).forEach((m, i) => {
       const x = s.tiers[i];
@@ -178,12 +180,12 @@
     const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
     const confetti = confettiAt(s, k, 10, 220, 60, 60, ["#E8B04A", "#9BBF6A", "#C8643B", "#F2A0B5", RUST, PAPER]);
     const foot = s.next
-      ? `<span class="dwa-row"><span class="dwa-big">${esc(s.money(s.remaining))}</span><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:.7"><path d="M1 6 L20 6 M15 1.5 L20 6 L15 10.5"/></svg><span class="dwa-big" style="color:${RUST}">${esc(s.next.label)}</span></span>`
-      : `<span class="dwa-row"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="${RUST}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.5 L7 12 L16 2"/></svg><span class="dwa-big" style="color:${RUST}">${esc(s.current ? s.current.label : s.tiers[n - 1].label)}</span></span>`;
+      ? `<span class="dwa-row"><span class="dwa-big">${esc(s.money(s.remaining))}</span><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:.7"><path d="M1 6 L20 6 M15 1.5 L20 6 L15 10.5"/></svg><span class="dwa-big" style="color:${RUST}">${reward(s.next.label)}</span></span>`
+      : `<span class="dwa-row"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="${RUST}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.5 L7 12 L16 2"/></svg><span class="dwa-big" style="color:${RUST}">${reward(s.current ? s.current.label : s.tiers[n - 1].label)}</span></span>`;
     return `<div class="dwa-card">
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
-  <div style="display:flex;flex-direction:column"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")}</span></div>
+  <div style="display:flex;flex-direction:column"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${reward(s.current ? s.current.label : "0%")}</span></div>
   <span class="dwa-x" data-dwa-close><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
 <div class="dwa-stage">

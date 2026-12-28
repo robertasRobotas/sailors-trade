@@ -195,14 +195,19 @@
 
     const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
     const foot = s.next
-      ? `<span style="font-size:23px;font-weight:700;line-height:1">${esc(s.money(s.remaining))}</span><span style="font-size:15px;font-weight:700;line-height:1.1;white-space:nowrap">more for <span style="color:#C7281A">${esc(s.next.label)} off!</span></span>`
+      ? `<span style="font-size:23px;font-weight:700;line-height:1">${esc(s.money(s.remaining))}</span><span style="font-size:${/^\d+(\.\d+)?%$/.test(s.next.label) ? 15 : 12}px;font-weight:700;line-height:1.1;white-space:nowrap">more for <span style="color:#C7281A">${esc(s.next.label)} off!</span></span>`
       : `<span style="font-size:21px;font-weight:700;line-height:1;color:#C7281A">maxed out!</span><span style="font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap">best price unlocked</span>`;
     const svgH = bulbY + 36;
 
+    // Too narrow for "Unlock free shipping": the host draws a truck for a bare "0%".
+    const onlyShipping = !s.current && !s.tiers.some((x) => x.discount);
+    const now = onlyShipping
+      ? `<span style="font-size:22px;font-weight:700;line-height:1;color:${SUN}">Unlock <b>0%</b></span>`
+      : `<span style="font-size:30px;font-weight:700;line-height:1;color:${SUN}">${esc(s.current ? s.current.label : "0%")}</span><span style="font-size:17px;font-weight:700;line-height:1">off</span>`;
     return `<div class="dwa-card">
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
-  <div class="dwa-now" style="transform:scale(${head.toFixed(3)})"><span style="font-size:30px;font-weight:700;line-height:1;color:${SUN}">${esc(s.current ? s.current.label : "0%")}</span><span style="font-size:17px;font-weight:700;line-height:1">off</span></div>
+  <div class="dwa-now" style="transform:scale(${head.toFixed(3)})">${now}</div>
   <span class="dwa-x" data-dwa-close><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="${PAPER}" stroke-width="2.4" stroke-linecap="round"><path d="M2.5 2.2 C5 5.2 8 8.4 11.6 11.8 M11.4 2.6 C8.6 5.4 5.6 8.6 2.4 11.4"/></svg></span>
 </div>
 <div class="dwa-tube" style="height:${svgH}px">

@@ -107,21 +107,76 @@
   // ---------- tiers ----------
   function normalizeTiers(raw) {
     const rate = currency().rate;
+    let percent = 0;
+    let shipping = false;
     return (Array.isArray(raw) ? raw : [])
       .map((t) => ({
         threshold: (Number(t.minCartAmount) || 0) * rate,
         discount: Number(t.discountPercentage) || 0,
-        label: `${Number(t.discountPercentage) || 0}%`,
+        shipping: t.freeShipping === true,
       }))
-      .filter((t) => t.threshold > 0 && t.discount > 0)
-      .sort((a, b) => a.threshold - b.threshold);
+      .filter((t) => t.threshold > 0 && (t.discount > 0 || t.shipping))
+      .sort((a, b) => a.threshold - b.threshold)
+      .map((t) => {
+        // Rewards add up: free shipping stays on in every higher tier, and so
+        // does the last discount when a tier only adds free shipping.
+        const adds = t.shipping && !shipping;
+        shipping = shipping || t.shipping;
+        percent = t.discount || percent;
+        return Object.assign(t, {
+          adds,
+          // What the tier adds, for its mark and "x more for ...".
+          label: t.discount ? `${t.discount}%${adds ? PLUS_SHIPPING : ""}` : SHIPPING,
+          // Everything the shopper has once it is reached.
+          nowLabel: percent ? `${percent}%${shipping ? PLUS_SHIPPING : ""}` : SHIPPING_NOW,
+        });
+      })
+      // Free shipping again, with no discount, adds nothing.
+      .filter((t) => t.discount || t.adds);
   }
+
+  // ---------- free shipping in texts ----------
+  // Designs write "<label> off" wherever they name a reward. Free shipping is a
+  // placeholder character in the label; rewardHtml() turns the finished markup
+  // into "free shipping", "10% off + (truck)", or just a truck in small marks.
+  const SHIPPING = "\uE011";
+  const SHIPPING_NOW = "\uE012";
+  const PLUS_SHIPPING = "\uE010";
+  const TRUCK =
+    '<svg class="dw-truck" viewBox="0 0 24 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" style="position:static;display:inline-block;width:1.45em;height:.97em;min-width:0;margin:0;vertical-align:-.14em;overflow:visible"><path d="M4.2 12.5H1.5V2h13v10.5H8.8M14.5 5.5h4l4 3.8v3.2h-1M14.5 12.5h1.9"/><circle cx="6.5" cy="12.8" r="2.2"/><circle cx="19" cy="12.8" r="2.2"/></svg>';
+  const onlyTags = (s) => s.replace(/(^|>)[^<]*/g, "$1");
+  function rewardHtml(html, shippingOnly) {
+    if (shippingOnly) {
+      // No discounts at all, so "0% off" would be wrong.
+      html = html
+        .replace(/\b0%((?:\s|<[^>]*>)*)\boff\b/g, (_m, tags) => `<span class="dw-ship">Unlock free shipping</span>${onlyTags(tags)}`)
+        .replace(/(^|>)0%(?=<|$)/g, `$1${SHIPPING}`);
+    }
+    if (!/[\uE010-\uE012]/.test(html)) return html;
+    return html
+      .replace(/\uE011((?:\s|<[^>]*>)*)\boff\b/g, (_m, tags) => `<span class="dw-free">free shipping</span>${onlyTags(tags)}`)
+      .replace(/\uE012((?:\s|<[^>]*>)*)\boff\b/g, (_m, tags) => `<span class="dw-ship">Free shipping</span>${onlyTags(tags)}`)
+      .replace(/\uE010((?:\s|<[^>]*>)*\boff\b!?)/g, `$1 + ${TRUCK}`)
+      // "hotter at <b>15%</b>", "stamps the <b>15%</b> mark"
+      .replace(/(\b(?:at|the)\s*(?:<[^>]*>)*)\uE011/g, "$1free shipping")
+      .replace(/(\b(?:at|the)\s*(?:<[^>]*>)*[\d.]+%)\uE010/g, `$1 + ${TRUCK}`)
+      .replace(/[\uE011\uE012]/g, TRUCK)
+      .replace(/\uE010/g, "");
+  }
+  // The same in words, for screen readers.
+  const rewardText = (label) =>
+    label === SHIPPING || label === SHIPPING_NOW
+      ? "free shipping"
+      : label.endsWith(PLUS_SHIPPING)
+        ? `${label.slice(0, -1)} off and free shipping`
+        : `${label} off`;
 
   // Everything a renderer usually needs for a cart total.
   function progressFor(tiers, total) {
     let index = -1;
     for (let i = 0; i < tiers.length; i++) if (total >= tiers[i].threshold) index = i;
-    const current = index >= 0 ? tiers[index] : null;
+    const reached = index >= 0 ? tiers[index] : null;
+    const current = reached && Object.assign({}, reached, { label: reached.nowLabel });
     const next = tiers[index + 1] || null;
     const max = tiers.length ? tiers[tiers.length - 1].threshold : 0;
     return {
@@ -289,6 +344,7 @@
     const settings = parseJson(root.getAttribute("data-settings"), {});
     const tiersRaw = parseJson(root.getAttribute("data-tiers"), []);
     const tiers = normalizeTiers(tiersRaw);
+    const shippingOnly = tiers.length > 0 && tiers.every((t) => !t.discount);
     const reduceMotion = !!(
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     );
@@ -303,6 +359,9 @@
       settings,
       tiersRaw,
       tiers,
+      /** Finishes markup that has tier labels in it: see rewardHtml(). */
+      reward: (html) => rewardHtml(html, shippingOnly),
+      shippingOnly,
       reduceMotion,
       preview: root.hasAttribute("data-dw-preview"),
       money,
@@ -386,6 +445,7 @@
   //     fonts: "https://fonts.googleapis.com/css2?...",
   //     base: 34, span: 206,       // tube: px from bulb to first/top mark
   //     minGap: 24,                // min px between tier marks
+  //     step: (shown, target, dt, max) => shown, // optional: its own pace for cart changes
   //     idleMs: 120,               // redraw interval when nothing moves (0 = stop)
   //     render(s, k) { return "<div>...</div>"; },
   //     pill(s) { return { fill, text }; },
@@ -430,7 +490,9 @@
       "@keyframes dwa-in{from{transform:scale(.14);opacity:0}}" +
       "@keyframes dwa-pop{from{transform:scale(0);opacity:0}}" +
       ".dwa:not(.is-minimized) .discount-thermometer-minipill{display:none!important}" +
-      ".dwa .discount-thermometer-minipill{background:#fff}";
+      ".dwa .discount-thermometer-minipill{background:#fff}" +
+      // "Free shipping" is a lot longer than "10%", so big headings shrink it.
+      ".dwa-head .dw-ship{font-size:.72em;letter-spacing:-.01em}";
     const injected = new Set();
     const style = (id, css) => {
       if (!css || injected.has(id)) return;
@@ -549,6 +611,26 @@
       font(d.fonts);
       const tiers = ctx.tiers;
       const max = tiers[tiers.length - 1].threshold;
+      // Headings are sized for "10% off". One that also names free shipping is
+      // shrunk to stop before the close button. Measured once for each text.
+      const hasShipping = tiers.some((t) => t.shipping);
+      const headingZoom = new Map();
+      function fitHeading() {
+        const head = body.querySelector(".dwa-head");
+        const text = head && head.firstElementChild;
+        if (!text || !text.querySelector(".dw-truck,.dw-ship,.dw-free")) return;
+        text.style.whiteSpace = "nowrap";
+        text.style.flex = "none";
+        const key = `${text.textContent}|${document.fonts ? document.fonts.status : ""}`;
+        if (!headingZoom.has(key)) {
+          const close = text === head.lastElementChild ? 0 : head.lastElementChild.offsetWidth;
+          const room = head.clientWidth - close - 10, width = text.scrollWidth;
+          if (!width || !head.clientWidth) return; // closed
+          headingZoom.set(key, Math.min(1, room / width));
+        }
+        const zoom = headingZoom.get(key);
+        if (zoom < 1) text.style.zoom = zoom.toFixed(3);
+      }
       const reduce = ctx.reduceMotion;
 
       // Tier marks: proportional to threshold, nudged apart by minGap.
@@ -636,24 +718,25 @@
       function draw(now) {
         const s = state(now);
         if (miniEl && el.classList.contains("is-minimized")) {
-          const m = tint(d.mini(s, k));
+          const m = ctx.reward(tint(d.mini(s, k)));
           if (m !== miniHtml) {
             miniEl.innerHTML = m;
             miniHtml = m;
           }
-          miniEl.setAttribute("aria-label", `Open discount widget, ${s.current ? s.current.label : "0%"} off`);
+          miniEl.setAttribute("aria-label", `Open discount widget, ${s.current ? rewardText(s.current.label) : ctx.shippingOnly ? "no free shipping yet" : "0% off"}`);
         } else {
-          const next = tint(d.render(s, k));
+          const next = ctx.reward(tint(d.render(s, k)));
           if (next !== html) {
             body.innerHTML = next;
             html = next;
+            if (hasShipping) fitHeading();
           }
         }
         const key = s.next ? `${s.index}|${s.money(s.remaining)}` : "max";
         if (key !== srKey && (lastIdx === null || s.index !== lastIdx || !s.next)) {
           sr.textContent = s.next
-            ? `${s.current ? s.current.label + " off unlocked. " : ""}${s.money(s.remaining)} more for ${s.next.label} off.`
-            : `${s.current.label} off unlocked. Best price.`;
+            ? `${s.current ? rewardText(s.current.label) + " unlocked. " : ""}${s.money(s.remaining)} more for ${rewardText(s.next.label)}.`
+            : `${rewardText(s.current.label)} unlocked. Best price.`;
         }
         srKey = key;
         return s;
@@ -665,6 +748,8 @@
         const dt = lastFrame ? Math.min(64, now - lastFrame) : 16;
         lastFrame = now;
         if (reduce) shown = target;
+        // A design can move the cart along at its own pace.
+        else if (d.step) shown = d.step(shown, target, dt, max);
         else {
           shown += (target - shown) * Math.min(1, dt / 220);
           if (Math.abs(target - shown) < 0.002 * max) shown = target;
@@ -756,7 +841,7 @@
           pill.updateMiniPill({
             widget: el,
             progress: Math.max(5, p.progress * 100),
-            label: p.current ? p.current.label : "0%",
+            label: ctx.reward(p.current ? p.current.label : "0%"),
             colors: pillColors(state(performance.now())),
             initial: info.initial,
           });

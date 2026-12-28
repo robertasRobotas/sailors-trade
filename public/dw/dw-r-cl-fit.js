@@ -45,7 +45,11 @@
 
   const number = (s, k) => {
     const label = s.current ? String(s.current.label) : "0%";
-    return `${k.esc(label.replace("%", ""))}<span class="dwa-pc">%</span>`;
+    // Only free shipping on offer: the host turns a plain "0%" into its texts.
+    if (!s.current && !s.tiers.some((x) => x.discount)) return label;
+    // Free shipping has no number; "10% + free shipping" keeps what follows the sign.
+    const [n, after] = label.split("%");
+    return after === undefined ? k.esc(label) : `${k.esc(n)}<span class="dwa-pc">%</span>${after}`;
   };
 
   // Where the heel, leg and head are for this cart. The heel starts 63px away

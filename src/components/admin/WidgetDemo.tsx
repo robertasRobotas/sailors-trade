@@ -5,9 +5,9 @@ import WidgetPreview from "@/components/app/AppWidget";
 import { SAMPLE_TIERS, type AppWidget } from "@/lib/appWidgets";
 import { buildDemoScript, demoSteps } from "./demoScript";
 
-type Row = { amount: string; percent: string };
+type Row = { amount: string; percent: string; shipping: boolean };
 
-const toRows = () => SAMPLE_TIERS.map((t) => ({ amount: String(t.minCartAmount), percent: String(t.discountPercentage) }));
+const toRows = () => SAMPLE_TIERS.map((t) => ({ amount: String(t.minCartAmount), percent: String(t.discountPercentage), shipping: false }));
 
 export function WidgetDemo({ widget }: { widget: AppWidget }) {
   const [rows, setRows] = useState<Row[]>(toRows);
@@ -20,12 +20,12 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
   const [note, setNote] = useState("");
 
   const tiers = rows
-    .map((r) => ({ minCartAmount: Number(r.amount), discountPercentage: Number(r.percent) }))
-    .filter((t) => t.minCartAmount > 0 && t.discountPercentage > 0 && t.discountPercentage <= 100)
+    .map((r) => ({ minCartAmount: Number(r.amount), discountPercentage: Number(r.percent), freeShipping: r.shipping }))
+    .filter((t) => t.minCartAmount > 0 && (t.discountPercentage > 0 || t.freeShipping) && t.discountPercentage >= 0 && t.discountPercentage <= 100)
     .sort((a, b) => a.minCartAmount - b.minCartAmount);
   const problem =
     tiers.length < rows.length
-      ? "Every tier needs an amount above 0 and a discount from 1 to 100."
+      ? "Every tier needs an amount above 0, and a discount from 1 to 100 or free shipping."
       : new Set(tiers.map((t) => t.minCartAmount)).size < tiers.length
         ? "Two tiers have the same cart amount."
         : "";
@@ -79,6 +79,10 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
                 <span>in cart gives</span>
                 <input type="number" min="1" max="100" step="any" aria-label={`Tier ${i + 1} discount percent`} value={r.percent} onChange={(e) => edit(i, { percent: e.target.value })} />
                 <span>% off</span>
+                <label>
+                  <input type="checkbox" aria-label={`Tier ${i + 1} free shipping`} checked={r.shipping} onChange={(e) => edit(i, { shipping: e.target.checked })} />
+                  Free shipping
+                </label>
                 <button type="button" className="ad-btn" aria-label={`Remove tier ${i + 1}`} disabled={rows.length === 1} onClick={() => change(() => setRows(rows.filter((_, n) => n !== i)))}>
                   Remove
                 </button>
@@ -90,7 +94,8 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
                 className="ad-btn"
                 onClick={() => {
                   const last = tiers.at(-1);
-                  change(() => setRows([...rows, { amount: String((last?.minCartAmount ?? 0) + 50), percent: String(Math.min(100, (last?.discountPercentage ?? 0) + 5)) }]));
+                  const top = Math.max(0, ...tiers.map((t) => t.discountPercentage));
+                  change(() => setRows([...rows, { amount: String((last?.minCartAmount ?? 0) + 50), percent: String(Math.min(100, top + 5)), shipping: false }]));
                 }}
               >
                 Add tier

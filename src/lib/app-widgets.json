@@ -264,6 +264,18 @@
       "themes": []
     },
     {
+      "id": "cl-gift",
+      "name": "The unrolling ribbon",
+      "renderer": "cl-gift",
+      "css": false,
+      "tags": [
+        "clothing"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
       "id": "hg-tomato",
       "name": "Ripen the tomatoes",
       "renderer": "hg-tomato",

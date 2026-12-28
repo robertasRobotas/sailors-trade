@@ -22,7 +22,7 @@ export function asset(file: string): Promise<string> {
 /** Page colour behind preview widgets (also used around the frame). */
 export const PREVIEW_BACKDROP = "#f1ece5";
 
-export type PreviewTier = { minCartAmount: number; discountPercentage: number };
+export type PreviewTier = { minCartAmount: number; discountPercentage: number; freeShipping?: boolean };
 
 export const SAMPLE_TIERS: PreviewTier[] = [
   { minCartAmount: 50, discountPercentage: 5 },
@@ -47,7 +47,7 @@ const harness = (cart: number, currency: string) => `
   Intl.NumberFormat = function (locale, o) {
     if (!o || o.style !== "currency" || o.notation === "compact") return new NumberFormat(locale, o);
     var nf = new NumberFormat("en-US", Object.assign({}, o, { minimumFractionDigits: 0, maximumFractionDigits: 0 }));
-    return { format: function (v) { return nf.format(Math.ceil(v - 1e-6)); } };
+    return { format: function (v) { return nf.format(Math.ceil(v - 1e-6) || 0); } };
   };
   try { window.localStorage.getItem("x"); } catch (e) {
     var m = {};

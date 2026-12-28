@@ -31,8 +31,8 @@ const DRIVER = `
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var currency = (window.Shopify && window.Shopify.currency) || {};
   var rate = Number(currency.rate) > 0 ? Number(currency.rate) : 1;
-  var tiers = TIERS.map(function (t) { return { minCartAmount: Number(t[0]), discountPercentage: Number(t[1]) }; })
-    .filter(function (t) { return t.minCartAmount > 0 && t.discountPercentage > 0; })
+  var tiers = TIERS.map(function (t) { return { minCartAmount: Number(t[0]), discountPercentage: Number(t[1]) || 0, freeShipping: !!t[2] }; })
+    .filter(function (t) { return t.minCartAmount > 0 && (t.discountPercentage > 0 || t.freeShipping); })
     .sort(function (a, b) { return a.minCartAmount - b.minCartAmount; });
   if (!tiers.length) return console.warn("Discount Widgets demo: add at least one tier at the top of the script, like [50, 5].");
   // The same steps as demoSteps() in the admin preview.
@@ -150,7 +150,7 @@ const DRIVER = `
     if (C.noBg) root.setAttribute("data-nobg", "");
     // Amounts are meant in the currency the page shows; the widget multiplies them by the store's rate.
     root.setAttribute("data-tiers", JSON.stringify(tiers.map(function (t) {
-      return { minCartAmount: t.minCartAmount / rate, discountPercentage: t.discountPercentage };
+      return { minCartAmount: t.minCartAmount / rate, discountPercentage: t.discountPercentage, freeShipping: t.freeShipping };
     })));
     root.setAttribute("data-settings", JSON.stringify({ position_side: C.side, position_bottom: 20, position_right: 20 }));
     document.body.appendChild(root);
@@ -288,9 +288,9 @@ export async function buildDemoScript(widget: AppWidget, o: DemoOptions): Promis
   };
   return `// Discount Widgets demo: ${widget.name}. Shows the widget on this page, only for you. Reload the page to remove it.
 (function () {
-  // Tiers: [cart amount, % off]. Change them, or add and remove lines, before you press Enter.
+  // Tiers: [cart amount, % off] or [cart amount, % off, "free shipping"]. Change them, or add and remove lines, before you press Enter.
   var TIERS = [
-${o.tiers.map((t) => `    [${t.minCartAmount}, ${t.discountPercentage}],`).join("\n")}
+${o.tiers.map((t) => `    [${t.minCartAmount}, ${t.discountPercentage}${t.freeShipping ? ', "free shipping"' : ""}],`).join("\n")}
   ];
 
   var C = ${JSON.stringify(config)};

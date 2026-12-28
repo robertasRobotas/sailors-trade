@@ -77,6 +77,8 @@
     const ticksEl = widget.querySelector(".dtg-ticks");
     const bulbEl = widget.querySelector(".dtg-bulb");
     const currentEl = widget.querySelector(".dtg-bulb-pct");
+    const subEl = widget.querySelector(".dtg-bulb-sub");
+    let bulbKey = "";
     const textEl = widget.querySelector(".dtg-foot-inner");
     const confettiEl = widget.querySelector(".dtg-confetti");
 
@@ -123,7 +125,7 @@
       row.style.bottom = 52 + positions[i] - 11 + "px";
       const label = document.createElement("span");
       label.className = "dtg-label";
-      label.textContent = tier.label;
+      label.innerHTML = ctx.reward(tier.label);
       const mark = document.createElement("span");
       mark.className = "dtg-mark";
       const burst = document.createElement("div");
@@ -265,7 +267,7 @@
         let leftEl = textEl.querySelector(".dtg-left");
         if (key !== footKey || !leftEl) {
           textEl.innerHTML = '<span class="dtg-left dtg-num"></span><span class="dtg-sub">to unlock <b></b></span>';
-          textEl.querySelector("b").textContent = `${p.next.label} off`;
+          textEl.querySelector("b").innerHTML = ctx.reward(`${p.next.label} off`);
           leftEl = textEl.querySelector(".dtg-left");
         }
         const left = money(p.remaining, 2);
@@ -291,7 +293,16 @@
       widget.style.setProperty("--dtg-accent-deep", accentDeep);
 
       fillEl.style.height = Math.round(fillFor(shown)) + "px";
-      currentEl.textContent = p.current ? p.current.label : "0%";
+      const now = p.current ? p.current.label : "0%";
+      if (now !== bulbKey) {
+        bulbKey = now;
+        currentEl.innerHTML = ctx.reward(now);
+        // Only free shipping so far: a truck, and "SHIPPING" until it is reached.
+        const isShipping = p.current ? !/\d/.test(now) : ctx.shippingOnly;
+        subEl.innerHTML = !isShipping
+          ? /%$/.test(now) ? "OFF NOW" : ctx.reward(`${now} off`).replace(/^[\d.]+% off/, "OFF")
+          : p.current ? "FREE NOW" : "SHIPPING";
+      }
       rows.forEach(({ row }, i) => {
         row.classList.toggle("is-reached", i <= p.index);
         row.classList.toggle("is-current", i === p.index);
@@ -337,7 +348,7 @@
         pill.updateMiniPill({
           widget,
           progress: Math.max(5, p.progress * 100),
-          label: p.current ? p.current.label : "0%",
+          label: ctx.reward(p.current ? p.current.label : "0%"),
           colors: pillColors(),
           initial: info.initial,
         });

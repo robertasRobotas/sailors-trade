@@ -85,7 +85,7 @@ window.DiscountThermometerPill = (function (existing) {
 
     const labelEl =
       pill.querySelector(".discount-thermometer-minipill-label") || pill;
-    labelEl.textContent = label;
+    labelEl.innerHTML = label; // "10%", or a truck for free shipping
 
     if (colors.text) {
       pill.style.color = colors.text;

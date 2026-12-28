@@ -519,8 +519,14 @@
   align-items: center;
   gap: 8px;
 }
-.ad .ad-tier input {
-  width: 88px;
+.ad .ad-tier input[type="number"] {
+  width: 68px;
+}
+.ad-tier label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
 }
 .ad-checks {
   display: flex;
