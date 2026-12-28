@@ -262,9 +262,8 @@ const DRIVER = `
   play();
 `;
 
-// In stores the widget sits under drawers and their overlays. Playing by itself no drawer opens,
-// so there it can stay clear of sticky bars and banners.
-const ON_TOP = "[data-dw-root] > .discount-thermometer-widget { z-index: 2147482000 !important; }";
+// In stores the widget sits under drawers and their overlays. In a demo it stays above everything.
+const ON_TOP = "[data-dw-root] > .discount-thermometer-widget { z-index: 99999999 !important; }";
 
 /** A script to paste into a store's browser console. It carries all its code, as some stores block scripts from other sites. */
 export async function buildDemoScript(widget: AppWidget, o: DemoOptions): Promise<string> {
@@ -295,7 +294,7 @@ ${o.tiers.map((t) => `    [${t.minCartAmount}, ${t.discountPercentage}],`).join(
   ];
 
   var C = ${JSON.stringify(config)};
-  var CSS = ${JSON.stringify(`${pillCss}\n${css ?? ""}\n${o.auto ? ON_TOP : ""}`)};
+  var CSS = ${JSON.stringify(`${pillCss}\n${css ?? ""}\n${ON_TOP}`)};
   var widgetCode = function (fetch) {
 ${code.join("\n;\n")}
   };
