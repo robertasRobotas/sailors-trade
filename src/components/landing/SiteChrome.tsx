@@ -5,7 +5,7 @@ import { INSTALL_HREF, SITE_NAME } from "@/lib/site";
 export const heatGradient = "linear-gradient(90deg, #4A8CFF 0%, #9660F0 35%, #F0508A 65%, #F05032 85%, #E22E22 100%)";
 
 const isExternal = INSTALL_HREF.startsWith("http");
-export const installLinkProps = isExternal ? { href: INSTALL_HREF, rel: "noopener" } : { href: INSTALL_HREF };
+export const installLinkProps = isExternal ? { href: INSTALL_HREF, target: "_blank", rel: "noopener" } : { href: INSTALL_HREF };
 
 export function SiteHeader() {
   return (

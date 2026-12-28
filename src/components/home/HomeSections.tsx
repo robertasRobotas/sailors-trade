@@ -7,7 +7,7 @@ import { INSTALL_HREF } from "@/lib/site";
 import { checkTiers, cleanInput, money, validTiers, type EditableTier, type Tier } from "@/lib/tiers";
 
 const STAGE = "#F2F3F8";
-const installProps = INSTALL_HREF.startsWith("http") ? { href: INSTALL_HREF, rel: "noopener" } : { href: INSTALL_HREF };
+const installProps = INSTALL_HREF.startsWith("http") ? { href: INSTALL_HREF, target: "_blank", rel: "noopener" } : { href: INSTALL_HREF };
 
 /* ---------- Shared state: the tiers and the sample cart ---------- */
 
