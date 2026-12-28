@@ -35,6 +35,8 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
     setNote("");
   };
   const edit = (i: number, patch: Partial<Row>) => change(() => setRows(rows.map((r, n) => (n === i ? { ...r, ...patch } : r))));
+  // Free shipping is given once, so ticking it on one tier moves it there.
+  const setShipping = (i: number, on: boolean) => change(() => setRows(rows.map((r, n) => ({ ...r, shipping: on && n === i }))));
 
   const copy = async () => {
     let text: string;
@@ -80,7 +82,7 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
                 <input type="number" min="1" max="100" step="any" aria-label={`Tier ${i + 1} discount percent`} value={r.percent} onChange={(e) => edit(i, { percent: e.target.value })} />
                 <span>% off</span>
                 <label>
-                  <input type="checkbox" aria-label={`Tier ${i + 1} free shipping`} checked={r.shipping} onChange={(e) => edit(i, { shipping: e.target.checked })} />
+                  <input type="checkbox" aria-label={`Tier ${i + 1} free shipping`} checked={r.shipping} onChange={(e) => setShipping(i, e.target.checked)} />
                   Free shipping
                 </label>
                 <button type="button" className="ad-btn" aria-label={`Remove tier ${i + 1}`} disabled={rows.length === 1} onClick={() => change(() => setRows(rows.filter((_, n) => n !== i)))}>
