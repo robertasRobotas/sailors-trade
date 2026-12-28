@@ -28,6 +28,16 @@ const DRIVER = `
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var currency = (window.Shopify && window.Shopify.currency) || {};
   var rate = Number(currency.rate) > 0 ? Number(currency.rate) : 1;
+  var tiers = TIERS.map(function (t) { return { minCartAmount: Number(t[0]), discountPercentage: Number(t[1]) }; })
+    .filter(function (t) { return t.minCartAmount > 0 && t.discountPercentage > 0; })
+    .sort(function (a, b) { return a.minCartAmount - b.minCartAmount; });
+  if (!tiers.length) return console.warn("Discount Widgets demo: add at least one tier at the top of the script, like [50, 5].");
+  // The same steps as demoSteps() in the admin preview.
+  var steps = [];
+  tiers.forEach(function (t, i) {
+    var from = i ? tiers[i - 1].minCartAmount : 0, gap = t.minCartAmount - from;
+    steps.push(Math.round((from + gap * 0.6) * 100) / 100, Math.round((t.minCartAmount + gap * 0.05) * 100) / 100);
+  });
   var total = 0, run = 0, nodes = [], recorder = null;
   var fakeFetch = function () {
     var cents = Math.round(total * 100);
@@ -59,14 +69,17 @@ const DRIVER = `
     root.setAttribute("data-theme", C.theme);
     if (C.noBg) root.setAttribute("data-nobg", "");
     // Amounts are meant in the currency the page shows; the widget multiplies them by the store's rate.
-    root.setAttribute("data-tiers", JSON.stringify(C.tiers.map(function (t) {
+    root.setAttribute("data-tiers", JSON.stringify(tiers.map(function (t) {
       return { minCartAmount: t.minCartAmount / rate, discountPercentage: t.discountPercentage };
     })));
-    root.setAttribute("data-settings", JSON.stringify({ position_side: C.side, position_bottom: 10, position_right: 10 }));
+    root.setAttribute("data-settings", JSON.stringify({ position_side: C.side, position_bottom: 20, position_right: 20 }));
     document.body.appendChild(root);
     nodes.push(root);
     window.DiscountWidgets = undefined;
+    // The widget normally watches the store's cart requests. The demo plays by itself, so that is undone.
+    var storeFetch = window.fetch;
     widgetCode(fakeFetch);
+    window.fetch = storeFetch;
   }
   function toast(amount) {
     var host = add("div");
@@ -135,8 +148,8 @@ const DRIVER = `
     if (!live()) return;
     mount();
     await wait(2500);
-    for (var i = 0; i < C.steps.length && live(); i++) {
-      cart(C.steps[i]);
+    for (var i = 0; i < steps.length && live(); i++) {
+      cart(steps[i]);
       await wait(i % 2 ? 3000 : 2000);
     }
     if (!live()) return;
@@ -181,11 +194,14 @@ export async function buildDemoScript(widget: AppWidget, o: DemoOptions): Promis
     noBg: o.noBg && !widget.keepBackground,
     toast: o.toast,
     record: o.record,
-    tiers: o.tiers,
-    steps: demoSteps(o.tiers),
   };
   return `// Discount Widgets demo: ${widget.name}. Shows the widget on this page with a pretend cart. Reload the page to remove it.
 (function () {
+  // Tiers: [cart amount, % off]. Change them, or add and remove lines, before you press Enter.
+  var TIERS = [
+${o.tiers.map((t) => `    [${t.minCartAmount}, ${t.discountPercentage}],`).join("\n")}
+  ];
+
   var C = ${JSON.stringify(config)};
   var CSS = ${JSON.stringify(`${pillCss}\n${css ?? ""}\n${ON_TOP}`)};
   var widgetCode = function (fetch) {

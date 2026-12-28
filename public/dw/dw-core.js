@@ -404,8 +404,8 @@
   const art = (function () {
     const KIT_CSS =
       // z-index 9: over the page, but under the store's cart drawer and its dark overlay.
-      ".dwa{position:fixed;bottom:var(--dwa-bottom,10px);right:var(--dwa-right,10px);z-index:9;opacity:0;transition:opacity .2s}" +
-      ".dwa.dw-left{right:auto;left:var(--dwa-right,10px)}" +
+      ".dwa{position:fixed;bottom:var(--dwa-bottom,20px);right:var(--dwa-right,20px);z-index:9;opacity:0;transition:opacity .2s}" +
+      ".dwa.dw-left{right:auto;left:var(--dwa-right,20px)}" +
       ".dwa.is-loaded{opacity:1}.dwa.draggable{cursor:move}" +
       ".dwa-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}" +
       ".dwa-kbclose{position:absolute;top:0;right:0;opacity:0;width:1px;height:1px;padding:0;border:0}" +
@@ -569,8 +569,8 @@
 
       const el = document.createElement("div");
       el.className = `discount-thermometer-widget dwa dwa-${d.name}${ctx.side === "left" ? " dw-left" : ""}`;
-      el.style.setProperty("--dwa-bottom", `${ctx.settings.position_bottom ?? 10}px`);
-      el.style.setProperty("--dwa-right", `${ctx.settings.position_right ?? 10}px`);
+      el.style.setProperty("--dwa-bottom", `${ctx.settings.position_bottom ?? 20}px`);
+      el.style.setProperty("--dwa-right", `${ctx.settings.position_right ?? 20}px`);
       const body = document.createElement("div");
       body.className = "dwa-body";
       body.setAttribute("aria-hidden", "true");
@@ -696,9 +696,9 @@
         el.style.top = "auto";
         el.style.left = "";
         // The admin preview keeps the badge where the card was, so it doesn't jump.
-        el.style.bottom = ctx.preview ? "" : "10px";
+        el.style.bottom = ctx.preview ? "" : "20px";
         el.style.right = "";
-        el.style[ctx.side] = ctx.preview ? "" : "10px";
+        el.style[ctx.side] = ctx.preview ? "" : "20px";
         ctx.storage.set(MIN_KEY, "1");
         if (miniEl) draw(performance.now());
       }

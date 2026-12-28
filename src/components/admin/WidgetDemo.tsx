@@ -83,7 +83,7 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
                 </button>
               </div>
             ))}
-            {rows.length < 6 && (
+            {rows.length < 10 && (
               <button
                 type="button"
                 className="ad-btn"
@@ -154,7 +154,7 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
             {record && <li>Choose to share this tab. The video downloads when the demo ends.</li>}
           </ol>
           <p className="ad-muted">
-            The cart fills up tier by tier, then the widget closes and opens again. The cart is pretend: nothing is added to the store&apos;s real one, and only you see the widget. Reload the page to remove it.
+            The demo plays by itself: the cart fills up tier by tier, then the widget closes and opens again. Clicking the store&apos;s own “Add to cart” does not change it. You can also edit the tiers in the first lines of the script. The cart is pretend: nothing is added to the store&apos;s real one, and only you see the widget. Reload the page to remove it.
           </p>
         </section>
       </div>

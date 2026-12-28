@@ -68,8 +68,8 @@
     root.innerHTML = markup(theme, !!ctx.options.watermark);
     const widget = root.querySelector(".dtg");
     if (ctx.side === "left") widget.classList.add("dw-left");
-    widget.style.setProperty("--dt-position-bottom", `${ctx.settings.position_bottom ?? 10}px`);
-    widget.style.setProperty("--dt-position-right", `${ctx.settings.position_right ?? 10}px`);
+    widget.style.setProperty("--dt-position-bottom", `${ctx.settings.position_bottom ?? 20}px`);
+    widget.style.setProperty("--dt-position-right", `${ctx.settings.position_right ?? 20}px`);
 
     const scaleEl = widget.querySelector(".dtg-scale");
     const tubeEl = widget.querySelector(".dtg-tube");
@@ -140,9 +140,9 @@
       widget.style.top = "auto";
       widget.style.left = "";
       // The admin preview keeps the pill where the card was, so it doesn't jump.
-      widget.style.bottom = ctx.preview ? "" : "10px";
+      widget.style.bottom = ctx.preview ? "" : "20px";
       widget.style.right = "";
-      widget.style[ctx.side] = ctx.preview ? "" : "10px";
+      widget.style[ctx.side] = ctx.preview ? "" : "20px";
       ctx.storage.set(MIN_KEY, "1");
     }
     widget.querySelector(".close-btn").addEventListener("click", minimize);
