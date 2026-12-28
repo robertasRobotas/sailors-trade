@@ -20,7 +20,7 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
   const [note, setNote] = useState("");
 
   const tiers = rows
-    .map((r) => ({ minCartAmount: Number(r.amount), discountPercentage: Number(r.percent), freeShipping: r.shipping }))
+    .map((r) => ({ minCartAmount: Number(r.amount), discountPercentage: r.shipping ? 0 : Number(r.percent), freeShipping: r.shipping }))
     .filter((t) => t.minCartAmount > 0 && (t.discountPercentage > 0 || t.freeShipping) && t.discountPercentage >= 0 && t.discountPercentage <= 100)
     .sort((a, b) => a.minCartAmount - b.minCartAmount);
   const problem =
@@ -35,7 +35,7 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
     setNote("");
   };
   const edit = (i: number, patch: Partial<Row>) => change(() => setRows(rows.map((r, n) => (n === i ? { ...r, ...patch } : r))));
-  // Free shipping is given once, so ticking it on one tier moves it there.
+  // Free shipping is given once, so ticking it on one tier moves it there. It takes the place of that tier's discount.
   const setShipping = (i: number, on: boolean) => change(() => setRows(rows.map((r, n) => ({ ...r, shipping: on && n === i }))));
 
   const copy = async () => {
@@ -79,7 +79,7 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
               <div key={i} className="ad-tier">
                 <input type="number" min="1" step="any" aria-label={`Tier ${i + 1} cart amount`} value={r.amount} onChange={(e) => edit(i, { amount: e.target.value })} />
                 <span>in cart gives</span>
-                <input type="number" min="1" max="100" step="any" aria-label={`Tier ${i + 1} discount percent`} value={r.percent} onChange={(e) => edit(i, { percent: e.target.value })} />
+                <input type="number" min="1" max="100" step="any" aria-label={`Tier ${i + 1} discount percent`} disabled={r.shipping} value={r.shipping ? "" : r.percent} onChange={(e) => edit(i, { percent: e.target.value })} />
                 <span>% off</span>
                 <label>
                   <input type="checkbox" aria-label={`Tier ${i + 1} free shipping`} checked={r.shipping} onChange={(e) => setShipping(i, e.target.checked)} />

@@ -522,6 +522,10 @@
 .ad .ad-tier input[type="number"] {
   width: 68px;
 }
+.ad .ad-tier input:disabled {
+  background: #eceef4;
+  cursor: not-allowed;
+}
 .ad-tier label {
   display: flex;
   align-items: center;
