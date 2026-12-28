@@ -695,6 +695,7 @@
           tiers: tiers.map((t, i) => ({
             label: t.label,
             discount: t.discount,
+            adds: t.adds, // the first tier with free shipping
             threshold: t.threshold,
             y: pos[i],
             reached: i <= p.index,
