@@ -14,7 +14,7 @@ function resolveSiteUrl(): string {
 }
 
 export const SITE_URL = resolveSiteUrl();
-export const SHOPIFY_APP_URL = process.env.NEXT_PUBLIC_SHOPIFY_APP_URL || "";
+export const SHOPIFY_APP_URL = process.env.NEXT_PUBLIC_SHOPIFY_APP_URL || "https://apps.shopify.com/discount-thermometer";
 /** Where "Add to Shopify" buttons point: the App Store listing when configured, else the install section. */
 export const INSTALL_HREF = SHOPIFY_APP_URL || "/#install";
 
