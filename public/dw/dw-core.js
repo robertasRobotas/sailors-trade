@@ -666,11 +666,13 @@
 
     // How every widget follows a cart change, unless it has its own `step`: about
     // 6s from an empty cart to the top tier, with a soft landing.
-    const slowStep = (shown, target, dt, max) => {
-      const cap = (max * dt) / 4500;
+    // `pace(ms)`: ms from empty to the top tier, before easing out at the end.
+    const pace = (ms) => (shown, target, dt, max) => {
+      const cap = (max * dt) / ms;
       const v = shown + Math.max(-cap, Math.min(cap, (target - shown) * Math.min(1, dt / 600)));
       return Math.abs(target - v) < 0.002 * max ? target : v;
     };
+    const slowStep = pace(4500);
 
     function mount(root, ctx, d) {
       style("kit", KIT_CSS);
@@ -916,7 +918,7 @@
       });
     }
 
-    return { mount, k, slowStep };
+    return { mount, k, pace, slowStep };
   })();
 
   window.DiscountWidgets = {

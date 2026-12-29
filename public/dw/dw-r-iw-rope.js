@@ -81,8 +81,11 @@
 
   let lastShown = null, moveUntil = 0;
 
+  const STRIDE = 6.8; // how far a foot swings each way
+
   // Rope, flag and walker for a stage `w` px wide (card: 240, mini: 312).
-  function scene(s, k, w, inset) {
+  // `size` is the walker's scale.
+  function scene(s, k, w, inset, size) {
     const { f, clamp } = k;
     const t = s.t, sc = w / SW, done = s.maxed;
     if (s.shown !== lastShown) { lastShown = s.shown; moveUntil = t + 160; }
@@ -92,7 +95,8 @@
     const sag = 3 + 8 * Math.sin(Math.PI * clamp(x / w)), y = 78 + sag;
     const ry = (q) => (q <= x ? lr(75, y, q / (x || 1)) : lr(y, 75, (q - x) / (w - x || 1)));
     const wob = Math.sin(t * 0.0031) * 4 + Math.sin(t * 0.0073) * 2.5 * (0.5 + mv);
-    const ph = (x / sc) * 0.5, fx = Math.sin(ph) * 5.5, kn = Math.cos(ph) * 2;
+    // A step covers as much rope as the feet swing, so they don't slide.
+    const ph = (x * Math.PI) / (2 * STRIDE * size), fx = Math.sin(ph) * STRIDE, kn = Math.cos(ph) * 2;
     const hop = done ? -Math.abs(Math.sin(t * 0.006)) * 4 : 0;
     return {
       sc, ry,
@@ -122,7 +126,7 @@
     const pa = b ? clamp((age - 260) / 520) : 1;
     const footA = b ? clamp((age - 120) / 480) : 1;
     const qPu = 0.5 + 0.5 * Math.sin(t * 0.004);
-    const W = scene(s, k, SW, 2);
+    const W = scene(s, k, SW, 2, 1.15);
 
     let dots = "", rays = "", labels = "";
     const sm = s.tiers.length > 5 ? " is-sm" : "";
@@ -172,7 +176,7 @@
   function mini(s, k) {
     const { f, clamp, out3, esc } = k;
     const b = s.burst, age = b ? b.age : 1e9;
-    const W = scene(s, k, 312, 6);
+    const W = scene(s, k, 312, 6, 2.1);
     const bursting = !!(b && s.current && b.index === s.index && age < 1300);
     let rays = "";
     if (bursting) {
@@ -205,6 +209,7 @@
       base: X0,
       span: X1 - X0,
       minGap: 28,
+      step: window.DiscountWidgets.art.pace(6000), // a calm walk
       idleMs: 120,
       render,
       mini,

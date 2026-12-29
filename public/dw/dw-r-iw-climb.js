@@ -84,7 +84,7 @@
     const { f } = k;
     const t = s.t, done = s.maxed;
     const qPu = 0.5 + 0.5 * Math.sin(t * 0.004);
-    const hy = Y0 - posOf(s), ph = hy * 0.55, sw = Math.sin(t * 0.002) * 5;
+    const hy = Y0 - posOf(s), ph = hy * 0.25, sw = Math.sin(t * 0.002) * 5;
     const kx = 8 + 4 * Math.sin(ph), fy = 39 + 4 * Math.cos(ph), foot = hy + fy * 0.85;
     let knots = "";
     s.tiers.forEach((x) => {
@@ -184,6 +184,7 @@ ${knots}
       base: 0,
       span: Y0 - Y1,
       minGap: 18,
+      step: window.DiscountWidgets.art.pace(6000), // a calm climb
       idleMs: 120,
       render,
       mini,

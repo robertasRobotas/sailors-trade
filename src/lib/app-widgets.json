@@ -484,6 +484,16 @@
       "themes": []
     },
     {
+      "id": "iw-moon",
+      "name": "Moon landing",
+      "renderer": "iw-moon",
+      "css": false,
+      "tags": [],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
       "id": "iw-campfire",
       "name": "Campfire",
       "renderer": "iw-campfire",

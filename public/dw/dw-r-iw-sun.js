@@ -92,10 +92,10 @@
   // The sun; `no` is the opacity of the dashed full-size ring.
   function icon(s, k, p, no) {
     const sc = (0.85 + (1.62 - 0.85) * p).toFixed(3), rot = k.f((s.t * 0.006) % 360);
+    const face = (0.6 + 0.4 * p).toFixed(3); // the percent face grows with the sun
     return `<circle cx="106" cy="85" r="64.8" fill="none" stroke="#F3E6C8" stroke-width="2.4" stroke-dasharray="5 4" opacity="${no}"/>
 <g transform="translate(106 85) rotate(${rot}) scale(${sc}) translate(-50 -50)"><path d="${STAR}" fill="#F6B92B"/><path d="${STAR}" fill="none" stroke="#FFD964" stroke-width="1.6" stroke-linejoin="round" opacity="0.8"/></g>
-<circle cx="106" cy="85" r="25" fill="#F3E6C8"/><circle cx="106" cy="85" r="21" fill="#2346C8"/>
-<g transform="translate(106 85) scale(1.25)">${FACE}</g>`;
+<g transform="translate(106 85) scale(${face})"><circle r="25" fill="#F3E6C8"/><circle r="21" fill="#2346C8"/><g transform="scale(1.25)">${FACE}</g></g>`;
   }
 
   function render(s, k) {

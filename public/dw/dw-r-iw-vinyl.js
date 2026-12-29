@@ -1,7 +1,7 @@
 /*
   Renderer: iw-vinyl ("Vinyl record" icon widget).
   A black record with an orange label spins under a tonearm; the needle moves
-  one groove towards the centre per tier and the record spins faster as the
+  one groove towards the centre per tier, onto the label for the last one, and the record spins faster as the
   cart grows. Reached grooves turn cream, the next one is a pulsing dashed
   orange ring. Tier labels sit in a row under the record; the current one is an
   orange pill.
@@ -14,8 +14,9 @@
   const ACC = "#E8541F";
   const BG = "#FBF4E4";
   const CRM = "#F3EAD6";
-  // Groove radii: first tier at R0 - gap, top tier at R1. The needle rests at REST.
-  const REST = 86, R0 = 78, R1 = 36;
+  // Groove radii: first tier at R0 - gap, top tier at R1. The needle rests at REST
+  // and ends at END, on the orange label (the arm reaches no further than 21).
+  const REST = 86, R0 = 78, R1 = 36, END = 22;
   const FR = "'Fraunces',Georgia,serif";
 
   const CSS = `
@@ -66,20 +67,21 @@
     return o;
   }
 
-  // Walker position: eased (smoothstep) between tier marks, like the design.
-  function posOf(s) {
+  // The needle's distance from the centre: from the rim, groove by groove, onto
+  // the label, eased (smoothstep) between tiers.
+  function needleRadius(s) {
     const n = s.tiers.length;
-    let a0 = 0, p0 = s.y(0);
+    let a0 = 0, r0 = REST;
     for (let i = 0; i < n; i++) {
-      const a1 = s.tiers[i].threshold, p1 = s.tiers[i].y;
+      const a1 = s.tiers[i].threshold, r1 = i === n - 1 ? END : R0 - s.tiers[i].y;
       if (s.shown < a1) {
         const c = Math.max(0, Math.min(1, (s.shown - a0) / (a1 - a0 || 1)));
-        return p0 + (p1 - p0) * c * c * (3 - 2 * c);
+        return r0 + (r1 - r0) * c * c * (3 - 2 * c);
       }
       a0 = a1;
-      p0 = p1;
+      r0 = r1;
     }
-    return p0;
+    return r0;
   }
 
   // The record spins faster as the cart grows, so the angle is accumulated.
@@ -90,14 +92,8 @@
     const { f } = k;
     const t = s.t, n = s.tiers.length;
     const qPu = 0.5 + 0.5 * Math.sin(t * 0.004);
-    // Eased needle radius; before the first tier it comes in from the rim.
-    const first = s.tiers[0];
-    let rn;
-    if (s.shown < first.threshold) {
-      const c = Math.max(0, Math.min(1, s.shown / (first.threshold || 1)));
-      rn = REST + (R0 - first.y - REST) * c * c * (3 - 2 * c);
-    } else rn = R0 - posOf(s);
-    const p = (REST - rn) / (REST - R1);
+    const rn = needleRadius(s);
+    const p = (REST - rn) / (REST - END);
     if (t > lastT) { spin = (spin + Math.min(200, t - lastT) * (0.05 + 0.1 * p)) % 360; lastT = t; }
     const Px = 192, Py = 20, Cx = 92, Cy = 88, L = 100, d = Math.hypot(Cx - Px, Cy - Py);
     const a = (d * d + L * L - rn * rn) / (2 * d), h = Math.sqrt(Math.max(0, L * L - a * a));

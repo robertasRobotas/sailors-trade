@@ -87,7 +87,8 @@
       return (n + part) / (NS / 3);
     };
     const hNow = [0, 1, 2].map((j) => laneH(j, kk, kk % 3 === j ? ez(clamp((ph - 0.2) / 0.8)) : 0));
-    const yL = hNow.map((h) => (h <= 0 ? 162 : Y0 - SPAN * h));
+    // Without the brush (paint coming off) the lanes level out into one line.
+    const yL = hNow.map((h) => (h <= 0 ? 162 : Y0 - SPAN * h) * s.brush + (fr <= 0 ? 162 : Y0 - SPAN * fr) * (1 - s.brush));
     const topAt = (x) => {
       let wS = 0, yS = 0;
       for (let j = 0; j < 3; j++) {
@@ -103,12 +104,12 @@
     const away = s.next ? 0 : ez(clamp(age / 700));
     const jn = kk % 3, jp = kk > 0 ? (kk - 1) % 3 : jn, mv = ez(clamp(ph / 0.2));
     const bx = LX[jp] + (LX[jn] - LX[jp]) * mv + Math.sin(sh * 0.021) * 1.6;
-    const by = yL[jp] + (yL[jn] - yL[jp]) * mv - Math.sin(mv * Math.PI) * 9 + 1 - 60 * away;
+    const by = yL[jp] + (yL[jn] - yL[jp]) * mv - Math.sin(mv * Math.PI) * 9 + 1 - 60 * away - 22 * (1 - s.brush);
     const tilt = (bx - 94) * 0.12 + Math.sin(sh * 0.017) * 2.5;
     const cid = "dwa-bf-polish-nail" + (isMini ? "-m" : "");
     // On the badge the white brush handle gets a thin edge, so it shows on light pages.
     const capEdge = isMini ? ` stroke="${DARK}" stroke-opacity="0.45" stroke-width="1.4"` : "";
-    return `<defs><clipPath id="${cid}"><path d="${NAIL}"/></clipPath></defs><path d="M52 208 L52 106 Q52 64 94 64 Q136 64 136 106 L136 208 Z" fill="#FBD9B8"/><path d="M124 208 L124 110 Q124 76 104 66 Q136 68 136 106 L136 208 Z" fill="#F2C39C"/><path d="M70 184 Q94 178 118 184 M76 192 Q94 188 112 192" fill="none" stroke="#E0A67C" stroke-width="1.6" stroke-linecap="round"/><path d="${NAIL}" fill="#FFF3EA"/><path d="M70 136 Q70 147 94 147 Q118 147 118 136" fill="none" stroke="#F3D3C2" stroke-width="2" stroke-linecap="round"/><g clip-path="url(#${cid})"><path d="${top} L128 160 L60 160 Z" fill="#D93A32"/>${edge}<path d="M112 30 L112 170 L124 170 L124 30 Z" fill="#000000" fill-opacity="0.07"/></g><path d="M76 128 Q74 100 79 76" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3.4" stroke-linecap="round"/><path d="M81 67 Q82 64 84 61" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/><g transform="translate(${f(bx)} ${f(by)}) rotate(${f(tilt)})" opacity="${(1 - away).toFixed(2)}"><path d="M-12 -2 Q-6 3 0 1 Q7 4 12 -2 L6.5 -23 L-6.5 -23 Z" fill="${DARK}"/><path d="M-12 -2 Q-6 3 0 1 Q7 4 12 -2 L10.4 -8 Q0 -3 -10.4 -8 Z" fill="#D93A32"/><path d="M-4 -10 L-3 -21 M3 -9 L2.4 -21" fill="none" stroke="#4A4246" stroke-width="0.9" stroke-linecap="round"/><rect x="-7" y="-31" width="14" height="8" fill="#C9C4C6"/><rect x="-2.3" y="-58" width="4.6" height="27" fill="${DARK}"/><path d="M-10 -58 L10 -58 L10 -96 Q10 -104 0 -104 Q-10 -104 -10 -96 Z" fill="#FFFFFF"${capEdge}/><path d="M5 -61 L5 -98" fill="none" stroke="#F3D3DE" stroke-width="2.8" stroke-linecap="round"/></g>`;
+    return `<defs><clipPath id="${cid}"><path d="${NAIL}"/></clipPath></defs><path d="M52 208 L52 106 Q52 64 94 64 Q136 64 136 106 L136 208 Z" fill="#FBD9B8"/><path d="M124 208 L124 110 Q124 76 104 66 Q136 68 136 106 L136 208 Z" fill="#F2C39C"/><path d="M70 184 Q94 178 118 184 M76 192 Q94 188 112 192" fill="none" stroke="#E0A67C" stroke-width="1.6" stroke-linecap="round"/><path d="${NAIL}" fill="#FFF3EA"/><path d="M70 136 Q70 147 94 147 Q118 147 118 136" fill="none" stroke="#F3D3C2" stroke-width="2" stroke-linecap="round"/><g clip-path="url(#${cid})"><path d="${top} L128 160 L60 160 Z" fill="#D93A32"/>${edge}<path d="M112 30 L112 170 L124 170 L124 30 Z" fill="#000000" fill-opacity="0.07"/></g><path d="M76 128 Q74 100 79 76" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3.4" stroke-linecap="round"/><path d="M81 67 Q82 64 84 61" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="3" stroke-linecap="round"/><g transform="translate(${f(bx)} ${f(by)}) rotate(${f(tilt)})" opacity="${((1 - away) * s.brush).toFixed(2)}"><path d="M-12 -2 Q-6 3 0 1 Q7 4 12 -2 L6.5 -23 L-6.5 -23 Z" fill="${DARK}"/><path d="M-12 -2 Q-6 3 0 1 Q7 4 12 -2 L10.4 -8 Q0 -3 -10.4 -8 Z" fill="#D93A32"/><path d="M-4 -10 L-3 -21 M3 -9 L2.4 -21" fill="none" stroke="#4A4246" stroke-width="0.9" stroke-linecap="round"/><rect x="-7" y="-31" width="14" height="8" fill="#C9C4C6"/><rect x="-2.3" y="-58" width="4.6" height="27" fill="${DARK}"/><path d="M-10 -58 L10 -58 L10 -96 Q10 -104 0 -104 Q-10 -104 -10 -96 Z" fill="#FFFFFF"${capEdge}/><path d="M5 -61 L5 -98" fill="none" stroke="#F3D3DE" stroke-width="2.8" stroke-linecap="round"/></g>`;
   }
 
   function confettiAt(s, k, x0a, x0w, y0, n, cols) {
@@ -199,7 +200,28 @@
 </span>`;
   }
 
+  // The brush only paints. While the cart shrinks it fades away and the paint
+  // draws back by itself; `brush` goes from 1 to 0, and back once that is done.
+  function brushTracker() {
+    let last = null, at = 0, brush = 1, goal = 1;
+    return {
+      settled: () => brush === goal,
+      add(s) {
+        const dt = Math.max(0, Math.min(200, s.t - at));
+        const full = !s.next && (!s.burst || s.burst.age > 700);
+        goal = last !== null && s.shown < last ? 0 : 1;
+        if (full) brush = goal = 0; // it has already flown off
+        else if (last === null || s.reduceMotion) brush = goal = 1;
+        else brush = goal ? Math.min(1, brush + dt / 450) : Math.max(0, brush - dt / 250);
+        last = s.shown;
+        at = s.t;
+        return Object.assign(s, { brush: ez(brush) });
+      },
+    };
+  }
+
   function mount(root, ctx) {
+    const tracker = brushTracker();
     window.DiscountWidgets.art.mount(root, ctx, {
       name: "bf-polish",
       css: CSS,
@@ -209,9 +231,9 @@
       span: SPAN,
       minGap: 15,
       // The stars twinkle all the time.
-      idleMs: 120,
-      render,
-      mini,
+      get idleMs() { return tracker.settled() ? 120 : 16; },
+      render: (s, k) => render(tracker.add(s), k),
+      mini: (s, k) => mini(tracker.add(s), k),
       pill: () => ({ fill: "#D93A32", text: INK }),
     });
   }

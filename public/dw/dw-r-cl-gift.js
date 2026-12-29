@@ -1,9 +1,10 @@
 /*
   Renderer: cl-gift ("The unrolling ribbon", fashion and gifts).
-  A roll of satin ribbon unrolls as the cart fills. Every discount tier is a
-  gift box on its way that opens when the ribbon gets there. The tier that adds
-  free shipping is a delivery van that lifts off. The ribbon stops at the last
-  one, never under it. With a single discount there is one big box.
+  A roll of satin ribbon unrolls as the cart fills, towards one gift box: the
+  top discount, which opens when the ribbon gets there. The discounts on the way
+  are small tags that turn red (a box for each looked like several gifts). The
+  tier that adds free shipping is a delivery van that lifts off. When the
+  last one is reached it rises and the ribbon rolls out underneath it. With a single discount there is one big box.
   Closed, the same scene is the badge, with the discount below.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
 */
@@ -35,6 +36,10 @@
 .dwa-cl-gift .dwa-ribbon{left:0;overflow:hidden}
 .dwa-cl-gift .dwa-ribbon i{position:absolute;left:0;top:0;display:block;background-repeat:no-repeat;background-size:100% 100%}
 .dwa-cl-gift .dwa-lid{transform-origin:90% 50%}
+.dwa-cl-gift .dwa-pole{background:#C9B39C;border-radius:1px}
+.dwa-cl-gift .dwa-tag{box-sizing:border-box;border-radius:5px;background:#FFFDF9;box-shadow:0 0 0 1px ${RED},0 2px 5px rgba(58,26,22,.18);text-align:center;font-family:'Jost','Century Gothic',sans-serif;font-variant-numeric:lining-nums;transform-origin:50% 100%}
+.dwa-cl-gift .dwa-tag b{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:5px;background:${RED}}
+.dwa-cl-gift .dwa-tag i{position:relative;font-style:normal}
 .dwa-cl-gift .dwa-roll{left:0;top:0;overflow:visible}
 .dwa-cl-gift .dwa-van{overflow:visible;transform-origin:60% 80%}
 .dwa-cl-gift .dwa-scale{position:relative;height:20px;font-size:15px;line-height:20px;font-variant-numeric:lining-nums tabular-nums}
@@ -65,11 +70,12 @@ ${PICTURES}`;
   const BIG = { id: "dwaGiftB", x0: 80, r0: 15, floor: 80, depth: 10, dx: 4, lift: 9, line: [1.5, 0.9] };
   const MINI = { id: "dwaGiftS", x0: 51, r0: 10, floor: 40, depth: 6.5, dx: 2.5, lift: 5, line: [1.1, 0.6], ribbon: [15, 29, 232, 28.3] };
   const ONE_BOX = {
-    big: { ...BIG, w: 436, h: 88, floor: 70, r1: 3, lid: 1.7, x1: 338, end: 352, ribbon: [31, 45, 369, 45], rail: 64, stops: [{ left: 356, top: 6, w: 80 }] },
-    mini: { ...MINI, w: 150, h: 50, r1: 2, lid: 1.7, x1: 90, end: 96, stops: [{ left: 98, top: 0, w: 52 }] },
+    big: { ...BIG, w: 436, h: 88, floor: 70, r1: 3, lid: 1.7, rise: 1.9, x1: 338, end: 352, tail: 430, ribbon: [31, 45, 434, 45], rail: 64, stops: [{ left: 356, top: 6, w: 80 }] },
+    mini: { ...MINI, w: 150, h: 50, r1: 2, lid: 1.7, rise: 2.7, x1: 90, end: 96, tail: 146, stops: [{ left: 98, top: 0, w: 52 }] },
   };
 
-  // A scene with a box or a van for each tier, evenly spaced.
+  // A scene with evenly spaced tiers: tags on the way, a box at the end, and a
+  // van for free shipping.
   function sceneFor(tiers, small) {
     const n = tiers.length;
     const front = small ? 2 : 4; // everything stands a little nearer than the ribbon
@@ -78,23 +84,30 @@ ${PICTURES}`;
       : { ...BIG, w: 436, h: 106, floor: 88, r1: 2.4, front, lid: 1.2, ribbon: [49, 45, 434, 45], rail: 82 };
     const lastAt = g.w - (small ? 25.5 : 41), firstAt = (small ? [0, 0, 108.5, 86] : [0, 0, 240, 150])[n] || (small ? 79 : 132);
     g.space = n > 1 ? (lastAt - firstAt) / (n - 1) : 150;
-    const boxW = Math.min(small ? 41 : 62, g.space * 0.72);
+    const vanW = Math.min(small ? 41 : 62, g.space * 0.72) * (small ? 1.146 : 1.194);
+    const boxW = Math.min(small ? 46 : 70, g.space);
+    const tagW = Math.min(small ? 28 : 42, g.space * 0.86);
     g.stops = tiers.map((t, i) => {
-      const center = lastAt - (n - 1 - i) * g.space, w = t.adds ? boxW * (small ? 1.146 : 1.194) : boxW;
+      const center = lastAt - (n - 1 - i) * g.space, tag = !t.adds && i < n - 1, w = t.adds ? vanW : tag ? tagW : boxW;
+      // Tags hang above the roll, so it passes under them.
+      if (tag) return { tag, center, w, h: small ? 15 : 25, top: small ? 0 : 22, left: center - w / 2 };
       const top = g.floor + front - w * (t.adds ? (small ? 0.809 : 0.838) : 0.9);
       return { van: t.adds, center, w, top, left: center - w / 2 };
     });
     g.end = g.stops[n - 1].left + (g.stops[n - 1].van ? 0 : 2);
-    // Where the roll is at each cart total. It touches a box when the tier is
-    // reached, then passes behind it; it rolls past the van in front.
+    // Where the ribbon ends once it has rolled out under the last picture.
+    g.tail = lastAt + g.stops[n - 1].w * 0.44;
+    g.rise = 1.85;
+    if (small) g.ribbon = [15, 29, Math.max(232, g.tail + 2), 28.3];
+    // Where the roll is at each cart total. It touches the box when the tier is
+    // reached; it rolls past the tags and the van.
     const radius = (x) => Math.sqrt(g.r0 * g.r0 - ((g.r0 * g.r0 - g.r1 * g.r1) * (x - g.x0)) / (g.end - g.x0));
     g.way = [[0, g.x0]];
     tiers.forEach((t, i) => {
       const o = g.stops[i], before = g.way[g.way.length - 1][1], from = t.threshold;
-      const passes = o.van && i < n - 1;
-      const x = passes ? o.center + o.w * 0.16 : o.left - radius(Math.max(g.x0, o.left - 10)) - g.dx;
+      const passes = i < n - 1;
+      const x = passes ? o.center + (o.van ? o.w * 0.16 : 0) : o.left - radius(Math.max(g.x0, o.left - 10)) - g.dx;
       g.way.push([from, Math.max(before + 1, x)]);
-      if (!o.van && i < n - 1) g.way.push([from + (tiers[i + 1].threshold - from) * 0.12, o.left + o.w + 2]);
     });
     g.x1 = g.way[g.way.length - 1][1];
     return g;
@@ -201,29 +214,37 @@ ${wind("#CDBEB0", 1)}${wind(RED, up)}
       const open = move(s), done = open[last + 1];
       const x = place(g, s.shown);
       const r = Math.sqrt(Math.max(0, g.r0 * g.r0 - ((g.r0 * g.r0 - g.r1 * g.r1) * (x - g.x0)) / (g.end - g.x0)));
-      // At the end the roll is used up: it fades and the ribbon's end shows.
-      const width = x + g.dx * 0.8 + done * (g.end - x - g.dx * 0.8);
-      const rollOpacity = clamp(1 - done * 5);
+      // At the end the last picture rises first, then the roll goes on underneath
+      // it until it is used up: it fades and the ribbon's end shows.
+      const under = clamp((done - 0.3) / 0.7);
+      const rollX = x + under * (g.tail - g.dx * 0.8 - x), width = rollX + g.dx * 0.8;
+      const rollOpacity = clamp((1 - under) * 6);
       const [top, height, imgW, imgH] = g.ribbon;
       const vans = [], boxes = [];
       g.stops.forEach((o, i) => {
         const up = open[i], w = o.w;
+        if (o.tag) {
+          const label = String(s.tiers[i].label), pop = 1 + 0.22 * Math.sin(Math.PI * up);
+          const size = Math.min(small ? 10.5 : 16, (w - (small ? 5 : 8)) / (label.length * 0.56));
+          vans.push(`<span class="dwa-pole" style="${px(o.center - (small ? 0.6 : 1), o.top + o.h - 1, small ? 1.2 : 2, g.floor - g.depth * 0.3 - o.top - o.h + 1)}"></span>`);
+          boxes.push(`<span class="dwa-tag" style="${px(o.left, o.top, w, o.h)};font-size:${f(size)}px;line-height:${o.h}px;transform:scale(${pop.toFixed(3)})"><b style="opacity:${f(up)}"></b><i style="color:${up > 0.5 ? "#FFF8EF" : RED}">${k.esc(label)}</i></span>`);
+          return;
+        }
         if (o.van) {
           const lift = (up * g.lift * w) / (small ? 47 : 74);
           vans.push(`<span style="${px(o.left + w * 0.18, g.floor + g.front - w * (small ? 0.155 : 0.17), w * 0.83, w * 0.13)};${shadow("74,42,26")};transform:translateX(${f(lift)}px) scale(${f(1 - up * 0.2)});opacity:${f(1 - up * 0.45)}"></span>
 <svg class="dwa-van" viewBox="0 -24 200 148" aria-hidden="true" style="${px(o.left, o.top, w, w * 0.74)};transform:translate(${f(lift)}px,${f(-lift * 1.85)}px) rotate(${f(up * 4)}deg)">${van(g.id + "v", f, up)}</svg>`);
           return;
         }
-        // Reached, a box rises like the van and its lid comes off. The one big
-        // box stays where it is and only opens.
-        const lift = many ? (up * g.lift * w) / (small ? 41 : 62) : up * g.lift, rise = many ? lift * 1.85 : 0;
+        // Reached, a box rises like the van and its lid comes off.
+        const lift = many ? (up * g.lift * w) / (small ? 41 : 62) : up * g.lift, rise = lift * g.rise;
         const at = px(o.left, o.top, w, w * 0.9);
-        boxes.push(`${many ? `<span style="${px(o.left - w * 0.03, o.top + w * 0.78, w * 1.06, w * 0.18)};${shadow("40,4,10")};transform:scale(${f(1 - up * 0.2)});opacity:${f(1 - up * 0.45)}"></span>` : ""}<span class="dwa-box" style="${at};transform:translateY(${f(-rise)}px)"></span>
+        boxes.push(`<span style="${px(o.left - w * 0.03, o.top + w * 0.78, w * 1.06, w * 0.18)};${shadow("40,4,10")};transform:scale(${f(1 - up * 0.2)});opacity:${f(many ? 1 - up * 0.45 : up * 0.55)}"></span><span class="dwa-box" style="${at};transform:translateY(${f(-rise)}px)"></span>
 <span class="dwa-lid" style="${at};transform:translate(${f(lift * 0.55)}px,${f(-rise - lift * g.lid)}px) rotate(${f(up * 15)}deg)"></span>`);
       });
       return `<span class="dwa-scene${many && !small ? " is-long" : ""}" style="width:${g.w}px;height:${g.h}px">${g.rail ? `<span class="dwa-rail" style="left:${f(width)}px;top:${g.rail}px;right:${f(g.w - g.end - 12)}px;opacity:${f(rollOpacity)}"></span>` : ""}
 <span class="dwa-ribbon" style="top:${top}px;height:${height}px;width:${f(width)}px;clip-path:polygon(0 0,100% 0,calc(100% - ${small ? 3 : 4}px) 100%,0 100%)"><i style="width:${imgW}px;height:${imgH}px"></i></span>
-${vans.join("")}${rollOpacity ? roll(g, f, x, r, rollOpacity) : ""}${boxes.join("")}</span>`;
+${vans.join("")}${rollOpacity ? roll(g, f, rollX, r, rollOpacity) : ""}${boxes.join("")}</span>`;
     }
 
     const isNumber = (label) => /\d/.test(label);
