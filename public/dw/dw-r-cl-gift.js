@@ -176,12 +176,19 @@ ${wind("#CDBEB0", 1)}${wind(RED, up)}
     const amount = (g, x) => between(way(g), 1, 0, x);
 
     let speed = 0; // px per ms in the big scene
+    // How far the roll still goes behind the last box, and how much of that is done.
+    const rest = scenes.big.tail - scenes.big.dx * 0.8 - scenes.big.x1;
+    let rolled = null;
     // The ribbon unrolls at a steady pace instead of gliding to the new total.
     function step(shown, target, dt) {
-      const g = scenes.big, goal = place(g, target);
+      const g = scenes.big, ending = target >= max;
+      if (ending && shown >= max) return target; // move() rolls it out from here
+      // On its way to the end it does not slow down at the last box.
+      const goal = ending ? g.x1 + rest : place(g, target);
       let x = place(g, shown);
       speed += (clamp((goal - x) / 420, -0.058, 0.058) - speed) * Math.min(1, dt / 170);
       x = clamp(x + speed * dt, g.x0, g.x1);
+      if (ending && x >= g.x1 - 0.01) return target;
       if (Math.abs(goal - x) < 0.2 && Math.abs(speed) < 0.004) {
         speed = 0;
         return target;
@@ -191,32 +198,40 @@ ${wind("#CDBEB0", 1)}${wind(RED, up)}
     }
 
     // How far each box has opened or the van has risen, from 0 to 1. It moves
-    // both ways, so taking things out of the cart closes them again. The last
-    // entry is the ribbon's end: the roll comes back quicker than a box closes.
+    // both ways, so taking things out of the cart closes them again. Meanwhile the
+    // roll goes on behind the last one at the speed it came with; it comes back
+    // quicker than a box closes.
     const OPEN_MS = 1800, CLOSE_MS = 1000, ROLL_BACK_MS = 300;
     let levels = null, drawnAt = 0, busy = false;
     function move(s) {
-      const goals = [...s.tiers.map((t) => t.reached), s.maxed].map(Number);
+      const goals = s.tiers.map((t) => Number(t.reached)), end = s.maxed ? rest : 0;
       const dt = clamp(s.t - drawnAt, 0, 64);
       drawnAt = s.t;
       levels = !levels || s.reduceMotion
         ? goals
         : levels.map((v, i) => goals[i]
           ? Math.min(1, v + dt / OPEN_MS)
-          : Math.max(0, v - dt / (i > last ? ROLL_BACK_MS : CLOSE_MS)));
-      busy = levels.some((v, i) => v !== goals[i]);
+          : Math.max(0, v - dt / CLOSE_MS));
+      if (rolled === null || s.reduceMotion) rolled = end;
+      else if (!s.maxed) rolled = Math.max(0, rolled - (rest * dt) / ROLL_BACK_MS);
+      else if (rolled < rest) {
+        speed += (Math.min(0.058, (rest - rolled) / 420) - speed) * Math.min(1, dt / 170);
+        rolled = Math.min(rest, rolled + Math.max(0.004, speed) * dt);
+        if (rolled === rest) speed = 0;
+      }
+      busy = rolled !== end || levels.some((v, i) => v !== goals[i]);
       return levels.map(smooth);
     }
 
     function scene(s, k, g, small) {
       const f = k.f, px = (left, top, w, h) => `left:${f(left)}px;top:${f(top)}px;width:${f(w)}px;height:${f(h)}px`;
       const shadow = (rgb) => `background:radial-gradient(closest-side,rgba(${rgb},.4),rgba(${rgb},0))`;
-      const open = move(s), done = open[last + 1];
+      const open = move(s);
       const x = place(g, s.shown);
       const r = Math.sqrt(Math.max(0, g.r0 * g.r0 - ((g.r0 * g.r0 - g.r1 * g.r1) * (x - g.x0)) / (g.end - g.x0)));
-      // At the end the last picture rises first, then the roll goes on underneath
-      // it until it is used up: it fades and the ribbon's end shows.
-      const under = clamp((done - 0.3) / 0.7);
+      // At the end the roll goes on behind the last picture, which rises, until it
+      // is used up: it fades and the ribbon's end shows.
+      const under = rolled / rest;
       const rollX = x + under * (g.tail - g.dx * 0.8 - x), width = rollX + g.dx * 0.8;
       const rollOpacity = clamp((1 - under) * 6);
       const [top, height, imgW, imgH] = g.ribbon;
