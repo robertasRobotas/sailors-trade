@@ -195,7 +195,7 @@
     return `<span class="dwa-mbadge">
 <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><g transform="translate(42 82) scale(${(0.46 * pop).toFixed(4)}) translate(-94 -208)">${hand(s, k, age, true)}</g>${stars}</svg>
 <svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true" style="pointer-events:none">${rays}</svg>
-<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")}</span>
+<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")} off</span>
 </span>`;
   }
 

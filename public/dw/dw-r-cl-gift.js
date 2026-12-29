@@ -4,7 +4,7 @@
   gift box on its way that opens when the ribbon gets there. The tier that adds
   free shipping is a delivery van that lifts off. The ribbon stops at the last
   one, never under it. With a single discount there is one big box.
-  Closed, the same scene is the badge.
+  Closed, the same scene is the badge, with the discount below.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
 */
 (function () {
@@ -43,6 +43,8 @@
 .dwa-cl-gift .dwa-stop{text-align:center;font-size:var(--money)}
 .dwa-cl-gift .dwa-stop small{display:block;font:400 var(--note)/16px 'Jost','Century Gothic',sans-serif;color:#6B4A44;white-space:normal}
 .dwa-cl-gift .dwa-stop.is-reached small{color:${RED}}
+.dwa-cl-gift .dwa-badge{display:flex;flex-direction:column;align-items:center}
+.dwa-cl-gift .dwa-mlbl{margin-top:1px;min-width:34px;padding:2px 9px;box-sizing:border-box;border-radius:10px;background:${RED};color:#FFF8EF;text-align:center;white-space:nowrap;font:400 13px/16px 'Jost','Century Gothic',sans-serif;font-variant-numeric:lining-nums;box-shadow:0 0 0 2px #FDF6ED}
 @media (max-width:540px){
 .dwa-cl-gift .dwa-body{zoom:.68}
 .dwa-cl-gift .with-stops .dwa-title{height:32px;font-size:var(--size-phone)}
@@ -294,7 +296,7 @@ ${scene(s, k, scenes.big, false)}
       step,
       busy: () => busy,
       pill: () => ({ fill: RED, text: INK }),
-      mini: (s, k) => scene(s, k, scenes.mini, true),
+      mini: (s, k) => `<span class="dwa-badge">${scene(s, k, scenes.mini, true)}<span class="dwa-mlbl">${s.current ? k.esc(s.current.label) : "0%"} off</span></span>`,
     });
   }
 
