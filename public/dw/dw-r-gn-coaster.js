@@ -17,20 +17,20 @@
   const G = 172, HEAD = 22;
 
   const CSS = `
-.dwa-gn-coaster .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${PAPER};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-gn-coaster .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-gn-coaster .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-gn-coaster .dwa-confetti span{position:absolute}
 .dwa-gn-coaster .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-gn-coaster .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-gn-coaster .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-gn-coaster .dwa-x:hover{opacity:.7}
-.dwa-gn-coaster .dwa-stage{position:relative;width:208px;height:184px;border-radius:6px;overflow:hidden;background:#62B8B3}
-.dwa-gn-coaster .dwa-stage>svg{position:absolute;left:0;top:0}
-/* "Remove background": the cream pennants need an outline on a white page. */
+.dwa-gn-coaster .dwa-stage{position:relative;width:208px;height:184px;margin:0 -2px}
+/* Background off: the cream pennants need an outline on a white page. */
 [data-dw-root][data-nobg] .dwa-gn-coaster .dwa-pennant{stroke:#2C6F6C;stroke-width:.6}
-.dwa-gn-coaster .dwa-grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(20,60,60,.22) .6px,transparent .9px),radial-gradient(rgba(20,60,60,.14) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+/* Background off: the land is cut to the drawing's own box, not the card. */
+[data-dw-root][data-nobg] .dwa-gn-coaster .dwa-land{clip-path:url(#dwa-gn-coaster-land)}
 .dwa-gn-coaster .dwa-next{position:absolute;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10.5px;line-height:16px;font-weight:700;color:${INK};background:#F7D774;box-shadow:0 1px 0 rgba(20,60,60,.35);white-space:nowrap}
-.dwa-gn-coaster .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-gn-coaster .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-gn-coaster .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
 .dwa-gn-coaster .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;color:${INK}}
 .dwa-gn-coaster .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
@@ -124,10 +124,13 @@
     pts.forEach((p, i) => { const c = m(p, pts[(i + 1) % n]); d += " Q" + g1(p[0]) + " " + g1(p[1]) + " " + g1(c[0]) + " " + g1(c[1]); });
     return d + " Z";
   };
-  const WASH = `<path d="${blob(120, 60, 70, 40, 21)}" fill="#7FCAC4" fill-opacity="0.55"/><path d="${blob(40, 120, 50, 36, 22)}" fill="#4FA9A6" fill-opacity="0.4"/>`;
+  const WASH = `<path d="${blob(120, 60, 70, 40, 21)}" fill="#7FCAC4" fill-opacity="0.55"/>`;
   const CLOUD = "M-14 4 C-19 4 -19 -3 -13 -3 C-13 -9 -4 -10 -2 -5 C1 -9 9 -8 9 -3 C15 -4 16 4 11 4 Z";
   const CC = [[RED, "#F7D774", "#3A2A22"], ["#F7D774", RED, "#7A3B1E"], ["#F4A46A", "#FDF6E3", "#22343A"]];
 
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -156 280 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
   // Train position, the painted part of the track and the cars.
   function train(s, k) {
     const { f, clamp } = k;
@@ -178,31 +181,30 @@
     const confetti = confettiAt(s, 10, 216, 90, 60, [RED, "#F7D774", "#62B8B3", "#3F8F8B", "#F4A46A", PAPER]);
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#D0412C">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#D0412C">What a ride. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
-    return `<div class="dwa-card">
-<div class="dwa-confetti">${confetti}</div>
-<div class="dwa-head">
-  <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
-  <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
-</div>
-<div class="dwa-stage dwa-clear">
-  <svg width="208" height="184" viewBox="0 0 208 184" aria-hidden="true">
-<g class="dwa-bg">${WASH}</g>
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#B2321E">${esc(s.next.label)} off</b></span>`
+      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#B2321E">What a ride. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    return `<div class="dwa-card dwa-clear">${layer(`<defs><clipPath id="dwa-gn-coaster-land"><rect x="0" y="0" width="208" height="184" rx="6"/></clipPath></defs><defs><linearGradient id="dwaCoasterSky" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="170"><stop offset="0" stop-color="#62B8B3"/><stop offset="1" stop-color="#93D3CC"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaCoasterSky)"/><g class="dwa-bg">${WASH}<g transform="translate(${f(198 + cs)} 8) scale(.7)"><path d="${CLOUD}" fill="#F6EBC8"/></g></g>
 <g transform="translate(${f(104 + cs)} 26) scale(0.9)"><path class="dwa-cloud" d="${CLOUD}" fill="#F6EBC8"/></g>
 <g transform="translate(${f(18 - cs)} 66) scale(0.6)"><path class="dwa-cloud" d="${CLOUD}" fill="#F6EBC8"/></g>
-<path d="M-6 176 C4 150 26 152 34 164 C44 154 58 160 60 176 Z M150 176 C154 158 172 156 180 166 C190 156 210 160 214 176 Z" fill="#F6EBC8" fill-opacity="0.9"/>
+<path class="dwa-bg" d="M-50 176 C-46 156 -26 154 -18 166 C-10 158 4 162 6 176 Z M204 176 C208 156 226 154 232 164 C240 156 252 160 254 176 Z" fill="#F6EBC8" fill-opacity="0.9"/><g class="dwa-land"><path d="M-6 176 C4 150 26 152 34 164 C44 154 58 160 60 176 Z M150 176 C154 158 172 156 180 166 C190 156 210 160 214 176 Z" fill="#F6EBC8" fill-opacity="0.9"/></g>
+<path class="dwa-bg" d="M2.4 151 V172 M-9.2 151 V172 M-20.8 151 V172 M-32.4 151 V172 M208 139 V172 M220 138 V172 M232 138.500 V172" fill="none" stroke="#FDF6E3" stroke-opacity="0.92" stroke-width="0.9" stroke-linecap="round"/>
 <path class="dwa-pale" d="${T.supD}" fill="none" stroke="#FDF6E3" stroke-opacity="0.92" stroke-width="0.9" stroke-linecap="round"/>
-<path d="M0 172 C50 169 150 170 208 172 L208 184 L0 184 Z" fill="#3F8F8B"/>
-<path d="M0 178 C60 175 150 177 208 176 L208 184 L0 184 Z" fill="#35807C"/>
+<g class="dwa-land"><path d="M-40 173 L0 172 C50 169 150 170 208 172 L248 173 L248 210 L-40 210 Z" fill="#3F8F8B"/>
+<path d="M-40 180 L0 178 C60 175 150 177 208 176 L248 175 L248 210 L-40 210 Z" fill="#35807C"/></g>
+<path class="dwa-bg" d="M-40 192 C10 181 70 183 118 187 C168 190 214 186 248 181 V270 H-40 Z" fill="#F6EBC8"/>
+<g class="dwa-bg" fill="none"><path d="M-40 150 H8 M200 140 C216 137 232 138 248 140" stroke="#2C6F6C" stroke-opacity="0.55" stroke-width="4.2"/><path d="M200 140 C216 137 232 138 248 140" stroke="#FDF6E3" stroke-width="2.6"/><path d="M-40 150 H8" stroke="${RED}" stroke-width="2.6"/></g>
 <path d="${T.trackD}" fill="none" stroke="#2C6F6C" stroke-opacity="0.55" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="${T.trackD}" fill="none" stroke="#FDF6E3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="${doneD}" fill="none" stroke="${RED}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="${T.tiesD}" fill="none" stroke="#2C6F6C" stroke-opacity="0.35" stroke-width="0.6"/>
 ${flags}
-${cars}
-  </svg>
-  <div class="dwa-grain"></div>
+${cars}`)}
+<div class="dwa-confetti">${confetti}</div>
+<div class="dwa-head">
+  <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
+  <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
+</div>
+<div class="dwa-stage">
   ${nextLbl}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

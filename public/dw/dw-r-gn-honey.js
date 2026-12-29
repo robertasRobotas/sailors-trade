@@ -1,6 +1,6 @@
 /*
   Renderer: gn-honey ("Hive fills the jar").
-  A cream card with a small paper scene: a beehive hangs from a branch and
+  A meadow painted to the card edges: a beehive hangs from a branch and
   drips honey into a glass jar that fills with the cart. Each tier is a tick
   on the jar, the next one carries its label. Bees circle the hive (more of
   them as the jar fills, faster once it is full) and the jar pops with
@@ -11,28 +11,27 @@
 (function () {
   const INK = "#1F2A18";
   const PAPER = "#FBF5E6";
-  const RED = "#B8431F";
+  const RED = "#9A3214";
   const COLS = ["#F2B632", "#E9A227", "#F9D469", "#C97F14", "#6E9A63"];
   const SERIF = "'Fraunces',Georgia,serif";
   // Jar geometry: centre x, rim and base y, honey surface when empty / full.
   const X0 = 96, TOP = 114, BOT = 196, EMPTY = 191, FULLY = 122, HB = 71;
 
   const CSS = `
-.dwa-gn-honey .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${PAPER};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-gn-honey .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-gn-honey .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-gn-honey .dwa-confetti span{position:absolute}
 .dwa-gn-honey .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-gn-honey .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-gn-honey .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-gn-honey .dwa-x:hover{opacity:.7}
-.dwa-gn-honey .dwa-stage{position:relative;width:208px;height:204px;border-radius:6px;overflow:hidden;background:#FBF7EC}
-.dwa-gn-honey .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-gn-honey .dwa-grain{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(70,50,20,.22) .6px,transparent .9px),radial-gradient(rgba(70,50,20,.14) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
-/* "Remove background" takes the scene's paper, its grain and the glows too. */
-[data-dw-root][data-nobg] .dwa-gn-honey .dwa-stage{background:transparent}
-[data-dw-root][data-nobg] .dwa-gn-honey .dwa-glow,[data-dw-root][data-nobg] .dwa-gn-honey .dwa-grain{display:none}
+.dwa-gn-honey .dwa-stage{position:relative;width:208px;height:204px;margin:0 -2px}
+/* Background off: the land is cut to the drawing's own box, not the card. */
+[data-dw-root][data-nobg] .dwa-gn-honey .dwa-land{clip-path:url(#dwa-gn-honey-land)}
+.dwa-gn-honey .dwa-off{display:none}
+[data-dw-root][data-nobg] .dwa-gn-honey .dwa-off{display:inline}
 .dwa-gn-honey .dwa-next{position:absolute;left:139px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10.5px;line-height:16px;font-weight:700;color:${INK};background:#F7D774;box-shadow:0 1px 0 rgba(120,80,10,.25);white-space:nowrap}
-.dwa-gn-honey .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-gn-honey .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-gn-honey .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1}
 .dwa-gn-honey .dwa-small{font-size:12px;line-height:1.4}
 .dwa-gn-honey .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
@@ -40,10 +39,13 @@
 .dwa-gn-honey .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#E9A227;color:${INK};text-align:center;font-family:${SERIF};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${PAPER};white-space:nowrap}
 `;
 
-  // The still parts of the scene: glows, ground, flowers, branch and leaves.
-  const BACKDROP = `<g class="dwa-glow"><circle cx="98" cy="58" r="56" fill="#F9E7AE" fill-opacity="0.55"/>
-<circle cx="130" cy="150" r="46" fill="#DCEBE2" fill-opacity="0.6"/></g>
-<path d="M0 196 C40 188 150 188 208 195 L208 204 L0 204 Z" fill="#EADFBF"/>
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -136 280 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  // The still parts of the scene: sky, glows, ground, flowers, branch and leaves.
+  const BACKDROP = `<defs><clipPath id="dwa-gn-honey-land"><rect x="0" y="0" width="208" height="204" rx="6"/></clipPath></defs><defs><linearGradient id="dwaHoneySky" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="190"><stop offset="0" stop-color="#FBE3A2"/><stop offset="0.75" stop-color="#FDF6DC"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaHoneySky)"/><g class="dwa-bg"><circle cx="98" cy="58" r="56" fill="#F9E7AE" fill-opacity="0.55"/>
+<path d="M-40 176 C-10 160 34 158 74 170 C116 156 170 154 248 172 V210 H-40 Z" fill="#E9E6AE"/><path d="M-40 188 C0 176 46 178 92 184 C140 174 196 176 248 186 V210 H-40 Z" fill="#DADF9B"/></g>
+<g class="dwa-land"><path class="dwa-bg" d="M-40 200 C-20 200 -10 198 0 196 C40 188 150 188 208 195 C222 197 236 198 248 198 V300 H-40 Z" fill="#CBD68A"/><path class="dwa-bg" d="M-40 210 C30 200 90 206 140 209 C180 211 214 208 248 204 V300 H-40 Z" fill="#DDE3A8"/><path class="dwa-bg" d="M-7 205 q3 -14 -1 -24 M-3 205 q1 -9 6 -15 M212 204 q0 -13 5 -22 M208 204 q1 -8 -4 -13" fill="none" stroke="#7FA45E" stroke-width="1.4" stroke-linecap="round"/><circle class="dwa-bg" cx="-8" cy="179" r="3" fill="#F2B632"/><circle class="dwa-bg" cx="217" cy="180" r="3" fill="#E58FA6"/><path class="dwa-off" d="M0 196 C40 188 150 188 208 195 L208 204 L0 204 Z" fill="#EADFBF"/>
 <path d="M26 200 C27 186 22 176 25 164 M25 182 C19 178 16 174 15 169 M26 174 C31 171 34 167 35 162" fill="none" stroke="#4F8062" stroke-width="1.5" stroke-linecap="round"/>
 <circle cx="25" cy="161" r="4.2" fill="#C77DB5"/><circle cx="15" cy="167" r="3" fill="#E58FA6"/><circle cx="36" cy="160" r="3.2" fill="#E58FA6"/>
 <path d="M44 201 C44 192 41 186 43 180 M43 190 C47 188 49 185 50 182" fill="none" stroke="#6E9A63" stroke-width="1.3" stroke-linecap="round"/>
@@ -52,7 +54,7 @@
 <circle cx="177" cy="155" r="2.6" fill="#8E7CC3"/><circle cx="179" cy="161" r="2.6" fill="#8E7CC3"/><circle cx="175" cy="166" r="2.6" fill="#A292D1"/><circle cx="188" cy="171" r="2.4" fill="#8E7CC3"/><circle cx="167" cy="161" r="2.4" fill="#A292D1"/>
 <path d="M194 201 C194 194 197 190 196 184" fill="none" stroke="#6E9A63" stroke-width="1.3" stroke-linecap="round"/>
 <circle cx="196" cy="182" r="2.6" fill="#E58FA6"/>
-<path d="M212 6 C176 5 142 17 98 19 C80 20 62 15 40 20" fill="none" stroke="#8A5A33" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M250 13 C238 8 226 6.5 212 6 C176 5 142 17 98 19 C80 20 62 15 40 20" fill="none" stroke="#8A5A33" stroke-width="3.4" stroke-linecap="round"/>
 <path d="M154 12 C144 4 132 1 120 2 M72 18 C64 25 57 29 49 30" fill="none" stroke="#8A5A33" stroke-width="1.8" stroke-linecap="round"/>
 <path d="M0 0 Q8 -6 16 0 Q8 6 0 0 Z" fill="#6E9A63" transform="translate(122 2) rotate(168)"/>
 <path d="M0 0 Q7 -5 14 0 Q7 5 0 0 Z" fill="#9DB56A" transform="translate(130 3) rotate(-128)"/>
@@ -60,7 +62,7 @@
 <path d="M0 0 Q7 -5 14 0 Q7 5 0 0 Z" fill="#6E9A63" transform="translate(50 30) rotate(140)"/>
 <path d="M0 0 Q7 -5 14 0 Q7 5 0 0 Z" fill="#9DB56A" transform="translate(56 28) rotate(70)"/>
 <path d="M0 0 Q8 -6 16 0 Q8 6 0 0 Z" fill="#4F8062" transform="translate(176 8) rotate(-60)"/>
-<path d="M0 0 Q7 -5 14 0 Q7 5 0 0 Z" fill="#6E9A63" transform="translate(190 7) rotate(60)"/>`;
+<path d="M0 0 Q7 -5 14 0 Q7 5 0 0 Z" fill="#6E9A63" transform="translate(190 7) rotate(60)"/></g>`;
 
   const r2 = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -185,18 +187,13 @@ ${rings}<path d="${hatch}" fill="none" stroke="#B9791C" stroke-opacity="0.55" st
       ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to reach <b style="color:${RED}">${esc(s.next.label)} off</b></span>`
       : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">Jar is full. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${layer(`${BACKDROP}${stream}${hive}${K.jar}${bees}`)}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
 <div class="dwa-stage">
-  <svg width="208" height="204" viewBox="0 0 208 204">
-${BACKDROP}
-${stream}${hive}${K.jar}${bees}
-  </svg>
-  <div class="dwa-grain"></div>
   ${nextLbl}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

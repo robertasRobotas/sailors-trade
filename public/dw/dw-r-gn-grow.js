@@ -1,6 +1,6 @@
 /*
   Renderer: gn-grow ("Fig. 1" theme, botanical plate).
-  A seedling grows in a terracotta pot on an aged-paper plate: the stem
+  A seedling grows in a terracotta pot on a garden table: the stem
   climbs with the cart, leaves unfurl, then a bud forms and opens into a
   heat-coloured bloom that sheds pollen at the top tier. Each stage has a
   dotted leader line to its tier label, as in a botanical figure. The
@@ -20,18 +20,17 @@
   const P = (q) => [X + Math.sin(q * 3.2) * 7 * q, Y0 - q * LEN];
 
   const CSS = `
-[data-dw-root][data-soft] .dwa-gn-grow .dwa-card{background-image:none}
-.dwa-gn-grow .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:2px;background-color:${PAPER};background-image:radial-gradient(rgba(120,90,40,.06) 1px,transparent 1.5px),linear-gradient(rgba(160,120,60,.05),rgba(160,120,60,.12));background-size:4px 4px,100% 100%;box-shadow:inset 0 0 0 6px ${PAPER},inset 0 0 0 7px rgba(43,42,36,.35),0 18px 36px rgba(40,30,10,.25);color:${INK};font-family:'Work Sans',system-ui,sans-serif}
+.dwa-gn-grow .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:2px;border-radius:24px;box-shadow:0 18px 36px rgba(40,30,10,.25);color:${INK};font-family:'Work Sans',system-ui,sans-serif}
 .dwa-gn-grow .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-gn-grow .dwa-confetti span{position:absolute}
-.dwa-gn-grow .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:4px 4px 0}
+.dwa-gn-grow .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:4px 4px 0;position:relative;z-index:2}
 .dwa-gn-grow .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:34px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-gn-grow .dwa-x{width:26px;height:26px;margin:-2px -2px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-gn-grow .dwa-x:hover{opacity:.7}
 .dwa-gn-grow .dwa-stage{position:relative;width:212px;height:192px}
 .dwa-gn-grow .dwa-stage>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-gn-grow .dwa-lbl{position:absolute;left:136px;white-space:nowrap;font-size:10px;font-weight:600;line-height:16px;padding:0 4px;border-radius:2px;transform-origin:left center}
-.dwa-gn-grow .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center;border-top:1px solid rgba(43,42,36,.25);margin:0 4px;padding-top:4px}
+.dwa-gn-grow .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;margin:0 4px}
 .dwa-gn-grow .dwa-row{display:flex;align-items:center;gap:8px;white-space:nowrap}
 .dwa-gn-grow .dwa-row svg{flex:none}
 .dwa-gn-grow .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:24px;line-height:1}
@@ -41,6 +40,11 @@
 `;
 
   const r2 = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -152 284 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  // A painted garden wall with leaves at the sides, and the table the pot stands on.
+  const SCENE = layer(`<g class="dwa-bg"><defs><linearGradient id="dwaGrowWall" gradientUnits="userSpaceOnUse" x1="0" y1="-55" x2="0" y2="176"><stop offset="0" stop-color="#E3EBCB"/><stop offset="1" stop-color="#F6F0D8"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaGrowWall)"/><circle cx="80" cy="84" r="78" fill="#FBF6E2" fill-opacity=".75"/><g transform="translate(-22 60) rotate(-50) scale(1.5)"><path d="M0 0 Q9 -13 28 -7 Q13 5 0 0 Z" fill="#C3D2A0"/><path d="M0 0 Q12 -6 25 -7" stroke="#F4F2DC" stroke-width=".8" fill="none"/></g><g transform="translate(-24 84) rotate(-20) scale(1.6)"><path d="M0 0 Q9 -13 28 -7 Q13 5 0 0 Z" fill="#B7C992"/><path d="M0 0 Q12 -6 25 -7" stroke="#F4F2DC" stroke-width=".8" fill="none"/></g><g transform="translate(-24 104) rotate(10) scale(1.4)"><path d="M0 0 Q9 -13 28 -7 Q13 5 0 0 Z" fill="#C3D2A0"/><path d="M0 0 Q12 -6 25 -7" stroke="#F4F2DC" stroke-width=".8" fill="none"/></g><g transform="translate(236 6) rotate(170) scale(1.5)"><path d="M0 0 Q9 -13 28 -7 Q13 5 0 0 Z" fill="#C3D2A0"/><path d="M0 0 Q12 -6 25 -7" stroke="#F4F2DC" stroke-width=".8" fill="none"/></g><g transform="translate(238 -14) rotate(150) scale(1.4)"><path d="M0 0 Q9 -13 28 -7 Q13 5 0 0 Z" fill="#B7C992"/><path d="M0 0 Q12 -6 25 -7" stroke="#F4F2DC" stroke-width=".8" fill="none"/></g><g transform="translate(238 26) rotate(195) scale(1.4)"><path d="M0 0 Q9 -13 28 -7 Q13 5 0 0 Z" fill="#B7C992"/><path d="M0 0 Q12 -6 25 -7" stroke="#F4F2DC" stroke-width=".8" fill="none"/></g><rect x="-40" y="176" width="292" height="110" fill="#EFDDB8"/><path d="M-40 176 H252" stroke="${INK}" stroke-width="1.1"/><path d="M-40 181 H252" stroke="#C9A673" stroke-width="2.4" stroke-opacity=".6"/><path d="M-6 200 q30 -3 62 0 M128 206 q40 -4 84 0 M150 238 q24 -2 50 0" fill="none" stroke="#D9BF8E" stroke-width="1.4" stroke-linecap="round"/></g>`);
   // Growth stage (1..7 in the design) reached at tier i of n.
   const stageOf = (i, n) => Math.max(1, Math.round((7 * (i + 1)) / n));
   // Growth 0..7 along the real tiers: each tier spans an even share of the stages.
@@ -183,7 +187,7 @@
     const foot = s.next
       ? `<span class="dwa-row"><span class="dwa-big">${esc(s.money(s.remaining))}</span><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:.7"><path d="M1 6 L20 6 M15 1.5 L20 6 L15 10.5"/></svg><span class="dwa-big" style="color:${RUST}">${reward(s.next.label)}</span></span>`
       : `<span class="dwa-row"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="${RUST}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.5 L7 12 L16 2"/></svg><span class="dwa-big" style="color:${RUST}">${reward(s.current ? s.current.label : s.tiers[n - 1].label)}</span></span>`;
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${reward(s.current ? s.current.label : "0%")}</span></div>

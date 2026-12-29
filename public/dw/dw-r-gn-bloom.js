@@ -1,6 +1,6 @@
 /*
   Renderer: gn-bloom ("Growing grove").
-  A cream card with a small paper landscape: one tree grows with the cart.
+  A landscape painted to the card edges: one tree grows with the cart.
   Its trunk gets taller and thicker, branches sprout one after another, each
   grows a leaf pad, and fruit ripens late. Tier labels sit on the left with
   dotted lines at the height the tree has to reach; the sun crosses the sky,
@@ -11,7 +11,7 @@
 (function () {
   const INK = "#1F2A18";
   const PAPER = "#FBF5E6";
-  const RED = "#B8431F";
+  const RED = "#9A3214";
   const COLS = ["#4E8F4A", "#2F7A5C", "#6FA545", "#3C8468", "#5B9A3E", "#2E6E52", "#E8744F"];
   const GREENS = ["#2F7A5C", "#4E8F4A", "#3C8468", "#6FA545", "#2E6E52"];
   const SERIF = "'Fraunces',Georgia,serif";
@@ -19,25 +19,22 @@
   const GX = 124, GY = 148, FULL = 126, BASE = 16.5, SPAN = 109.5;
 
   const CSS = `
-.dwa-gn-bloom .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${PAPER};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-gn-bloom .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-gn-bloom .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-gn-bloom .dwa-confetti span{position:absolute}
 .dwa-gn-bloom .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-gn-bloom .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-gn-bloom .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-gn-bloom .dwa-x:hover{opacity:.7}
-.dwa-gn-bloom .dwa-stage{position:relative;width:208px;height:176px;border-radius:6px;overflow:hidden;background:#6F9FD8}
-.dwa-gn-bloom .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-gn-bloom .dwa-grain{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(70,50,20,.22) .6px,transparent .9px),radial-gradient(rgba(70,50,20,.14) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
-/* "Remove background" takes the blue sky, far hills and paper grain too. The sun
-   and clouds stay; cream clouds would vanish on a white page, so they turn pale
-   blue, and they fade out at the sides instead of being cut off. */
-[data-dw-root][data-nobg] .dwa-gn-bloom .dwa-stage{background:transparent}
-[data-dw-root][data-nobg] .dwa-gn-bloom .dwa-far,[data-dw-root][data-nobg] .dwa-gn-bloom .dwa-grain{display:none}
+.dwa-gn-bloom .dwa-stage{position:relative;width:208px;height:176px;margin:0 -2px}
+/* Background off: the sun and clouds stay; cream clouds would vanish on a white
+   page, so they turn pale blue, and they fade out at the sides. */
 [data-dw-root][data-nobg] .dwa-gn-bloom .dwa-clouds{mask:url(#dwa-gn-bloom-fade)}
 [data-dw-root][data-nobg] .dwa-gn-bloom .dwa-clouds path{fill:#C5DAF1}
+/* Background off: the land is cut to the drawing's own box, not the card. */
+[data-dw-root][data-nobg] .dwa-gn-bloom .dwa-land{clip-path:url(#dwa-gn-bloom-land)}
 .dwa-gn-bloom .dwa-lbl{position:absolute;left:8px;min-width:30px;box-sizing:border-box;padding:0 2px;height:14px;border-radius:7px;text-align:center;font-size:10.5px;line-height:14px;font-weight:700;color:${INK};white-space:nowrap}
-.dwa-gn-bloom .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-gn-bloom .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-gn-bloom .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1}
 .dwa-gn-bloom .dwa-small{font-size:12px;line-height:1.4}
 .dwa-gn-bloom .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
@@ -46,6 +43,9 @@
 `;
 
   const r2 = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -164 280 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
   const hy = (x) => 128 - 9 * Math.sin((x / 208) * Math.PI * 0.9 + 0.3);
 
   function confettiAt(s, x0a, x0w, y0, n, cols) {
@@ -140,14 +140,14 @@ ${blossoms}`;
     const fr = clamp(s.progress), g = growth(s, k);
     const fin = finalOf(s);
 
-    let hill = "M0 " + f(hy(0)), bush = "M0 " + f(hy(0));
-    for (let x = 8; x <= 208; x += 8) hill += ` L${x} ${f(hy(x))}`;
-    hill += " L208 176 L0 176 Z";
-    for (let x = 6; x <= 210; x += 6) {
+    let hill = "M-40 " + f(hy(-40)), bush = "M-42 " + f(hy(-42));
+    for (let x = -32; x <= 248; x += 8) hill += ` L${x} ${f(hy(x))}`;
+    hill += " L248 260 L-40 260 Z";
+    for (let x = -36; x <= 246; x += 6) {
       const up = x > 40 && x < 96 ? 0 : 3 + r2(x, 71) * 5;
       bush += ` Q${x - 3} ${f(hy(x - 3) - up * 1.6)} ${x} ${f(hy(x) - up * 0.4)}`;
     }
-    bush += " L208 150 L0 150 Z";
+    bush += " L246 150 L-42 150 Z";
     const crownD = (j) => {
       const pts = [];
       for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2, w = 1 + (r2(i, 20 + j) - 0.5) * 0.14; pts.push([Math.cos(a) * 9.5 * w, -23 + Math.sin(a) * 13 * w]); }
@@ -176,7 +176,7 @@ ${blossoms}`;
     let birds = "";
     if (!s.next) {
       for (let i = 0; i < 3; i++) {
-        const bx = ((t * 0.035 + i * 26) % 250) - 20, by = 30 + i * 9 + Math.sin(t * 0.004 + i) * 3, fl = 2.5 + Math.sin(t * 0.02 + i * 2) * 1.8;
+        const bx = ((t * 0.035 + i * 26) % 330) - 45, by = 30 + i * 9 + Math.sin(t * 0.004 + i) * 3, fl = 2.5 + Math.sin(t * 0.02 + i * 2) * 1.8;
         birds += `<path d="M${f(bx - 5)} ${f(by - fl)} Q${f(bx - 2)} ${f(by - fl - 1)} ${f(bx)} ${f(by)} Q${f(bx + 2)} ${f(by - fl - 1)} ${f(bx + 5)} ${f(by - fl)}" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`;
       }
     }
@@ -186,25 +186,22 @@ ${blossoms}`;
       ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to grow to <b style="color:${RED}">${esc(s.next.label)} off</b></span>`
       : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">Fully grown. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${layer(`<defs><linearGradient id="dwa-gn-bloom-edge"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".14" stop-color="#fff"/><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="dwa-gn-bloom-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="208" height="176"><rect width="208" height="176" fill="url(#dwa-gn-bloom-edge)"/></mask><clipPath id="dwa-gn-bloom-land"><rect x="0" y="0" width="208" height="176" rx="6"/></clipPath></defs><defs><linearGradient id="dwaBloomSky" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="110"><stop offset="0" stop-color="#7DADE4"/><stop offset="1" stop-color="#CFE3F3"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaBloomSky)"/>
+<circle cx="${f(22 + 164 * fr)}" cy="${f(66 - 44 * Math.sin(Math.PI * Math.min(1, fr * 0.9)))}" r="12" fill="#F7D774"/>
+<g class="dwa-clouds">${[0, -330].map((o) => `<g transform="translate(${f(((t * 0.004) % 330) + o)} 0)"><path d="M-40 34 C-30 24 -8 24 0 31 C10 27 26 30 30 36 C10 40 -22 40 -40 34 Z" fill="#F8EEDC"/><path d="M96 20 C104 13 122 13 130 19 C138 16 150 19 152 24 C134 27 108 27 96 20 Z" fill="#F8EEDC"/></g>`).join("")}</g>
+<path class="dwa-bg" d="M-40 92 C-26 84 -12 96 0 98 C18 80 42 82 58 92 C76 70 118 72 136 90 C158 76 190 80 208 94 C222 102 234 96 248 88 L248 150 L-40 150 Z" fill="#F8EEDC"/>
+${birds}<g class="dwa-land"><path d="${bush}" fill="#E8744F"/>
+<path d="${hill}" fill="#A9B870"/>
+<path d="M12 169 C50 163 92 165 130 171 M120 166 C150 162 178 163 200 167" fill="none" stroke="#F8EEDC" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M-40 168 C-26 168 -12 163 0 160 C40 150 90 156 130 162 C160 166 190 160 208 156 C222 153 234 154 248 158 L248 260 L-40 260 Z" fill="#8FA255"/></g>
+<path class="dwa-bg" d="M-40 184 C10 170 70 174 120 179 C168 183 214 178 248 172 L248 280 L-40 280 Z" fill="#CFDB9E"/><path class="dwa-bg" d="M-8 188 q18 -4 40 -1 M150 190 q26 -2 58 -5 M120 226 q24 -3 52 0" fill="none" stroke="#B3C47C" stroke-width="1.6" stroke-linecap="round"/>
+${backTrees}${lines}<g transform="${treeTf}">${tree(g, k)}</g>${bits}`)}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${fin.pop.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
 <div class="dwa-stage">
-  <svg width="208" height="176" viewBox="0 0 208 176">
-<defs><linearGradient id="dwa-gn-bloom-edge"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".14" stop-color="#fff"/><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="dwa-gn-bloom-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="208" height="176"><rect width="208" height="176" fill="url(#dwa-gn-bloom-edge)"/></mask></defs>
-<circle cx="${f(22 + 164 * fr)}" cy="${f(66 - 44 * Math.sin(Math.PI * Math.min(1, fr * 0.9)))}" r="12" fill="#F7D774"/>
-<g class="dwa-clouds"><g transform="translate(${f((t * 0.004) % 250)} 0)"><path d="M-40 34 C-30 24 -8 24 0 31 C10 27 26 30 30 36 C10 40 -22 40 -40 34 Z" fill="#F8EEDC"/><path d="M96 20 C104 13 122 13 130 19 C138 16 150 19 152 24 C134 27 108 27 96 20 Z" fill="#F8EEDC"/></g></g>
-<path class="dwa-far" d="M0 98 C18 80 42 82 58 92 C76 70 118 72 136 90 C158 76 190 80 208 94 L208 150 L0 150 Z" fill="#F8EEDC"/>
-${birds}<path d="${bush}" fill="#E8744F"/>
-<path d="${hill}" fill="#A9B870"/>
-<path d="M12 169 C50 163 92 165 130 171 M120 166 C150 162 178 163 200 167" fill="none" stroke="#F8EEDC" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
-<path d="M0 160 C40 150 90 156 130 162 C160 166 190 160 208 156 L208 176 L0 176 Z" fill="#8FA255"/>
-${backTrees}${lines}<g transform="${treeTf}">${tree(g, k)}</g>${bits}
-  </svg>
-  <div class="dwa-grain"></div>
   ${labels}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

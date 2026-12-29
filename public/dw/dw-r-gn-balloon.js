@@ -15,18 +15,18 @@
   const AX = 84, GROUND = 186, TOPY = 98, SPAN = GROUND - TOPY;
 
   const CSS = `
-.dwa-gn-balloon .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${PAPER};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-gn-balloon .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-gn-balloon .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-gn-balloon .dwa-confetti span{position:absolute}
 .dwa-gn-balloon .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-gn-balloon .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-gn-balloon .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-gn-balloon .dwa-x:hover{opacity:.7}
-.dwa-gn-balloon .dwa-stage{position:relative;width:208px;height:204px;border-radius:6px;overflow:hidden;background:#FBF7EC}
-.dwa-gn-balloon .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-gn-balloon .dwa-grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(70,50,20,.2) .6px,transparent .9px),radial-gradient(rgba(70,50,20,.12) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+.dwa-gn-balloon .dwa-stage{position:relative;width:208px;height:204px;margin:0 -2px}
+/* Background off: the land is cut to the drawing's own box, not the card. */
+[data-dw-root][data-nobg] .dwa-gn-balloon .dwa-land{clip-path:url(#dwa-gn-balloon-land)}
 .dwa-gn-balloon .dwa-next{position:absolute;left:178px;min-width:28px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10px;line-height:16px;font-weight:700;color:${INK};background:#F7D774;box-shadow:0 1px 0 rgba(120,80,10,.25);white-space:nowrap}
-.dwa-gn-balloon .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-gn-balloon .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-gn-balloon .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
 .dwa-gn-balloon .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;color:${INK}}
 .dwa-gn-balloon .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
@@ -87,20 +87,11 @@
       `<path d="${strip(0.45, 1)}" fill="#5A2A1A" fill-opacity="0.15"/><path d="${strip(-0.86, -0.58)}" fill="#FFFFFF" fill-opacity="0.26"/><path d="${seams}" fill="none" stroke="#8E3B2C" stroke-opacity="0.32" stroke-width="0.5"/><path d="${strip(-1, 1)}" fill="none" stroke="#8E3B2C" stroke-opacity="0.6" stroke-width="0.9" stroke-linejoin="round"/>`;
   })();
 
-  const blob = (cx, cy, rx, ry, q) => {
-    const n = 12, pts = [], g = (v) => v.toFixed(1);
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2, w = 1 + (r2(i, q) - 0.5) * 0.22;
-      pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
-    }
-    const m = (p, c) => [(p[0] + c[0]) / 2, (p[1] + c[1]) / 2];
-    let d = "M" + g(m(pts[n - 1], pts[0])[0]) + " " + g(m(pts[n - 1], pts[0])[1]);
-    pts.forEach((p, i) => { const c = m(p, pts[(i + 1) % n]); d += " Q" + g(p[0]) + " " + g(p[1]) + " " + g(c[0]) + " " + g(c[1]); });
-    return d + " Z";
-  };
-  const WASH = `<path d="${blob(70, 52, 40, 26, 11)}" fill="#9CC5E6" fill-opacity="0.5"/><path d="${blob(106, 98, 38, 24, 12)}" fill="#B6D6EE" fill-opacity="0.55"/><path d="${blob(84, 150, 62, 18, 13)}" fill="#FBE7C4" fill-opacity="0.8"/>`;
   const CLOUD = "M-14 4 C-19 4 -19 -3 -13 -3 C-13 -9 -4 -10 -2 -5 C1 -9 9 -8 9 -3 C15 -4 16 4 11 4 Z";
 
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -136 280 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
   // Shared motion: fr is the climbed fraction of the altitude scale.
   function motion(s, k) {
     const { f, clamp, out3 } = k;
@@ -150,7 +141,7 @@
     let ticks = "";
     s.tiers.forEach((x) => {
       const ty = f(GROUND - x.y);
-      ticks += `<path d="M${x.next ? 168 : 171} ${ty} L176 ${ty}" fill="none" stroke="${x.reached ? RED : x.next ? INK : "#BDB199"}" stroke-width="${x.next ? 1.8 : 1.3}" stroke-linecap="round"/>`;
+      ticks += `<path class="dwa-bg" d="M${x.next ? 168 : 171} ${ty} L176 ${ty}" fill="none" stroke="#FFFDF4" stroke-opacity=".8" stroke-width="${x.next ? 4 : 3.4}" stroke-linecap="round"/><path d="M${x.next ? 168 : 171} ${ty} L176 ${ty}" fill="none" stroke="${x.reached ? RED : x.next ? INK : "#6F8594"}" stroke-width="${x.next ? 1.8 : 1.3}" stroke-linecap="round"/>`;
     });
     const py = GROUND - s.y(s.shown);
     const nextIdx = s.tiers.findIndex((x) => x.next);
@@ -159,45 +150,40 @@
     const confetti = confettiAt(s, 10, 216, 90, 60, [RED, "#3E6FA3", "#F2C14E", "#7FAE7A", "#F4A46A", PAPER]);
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to rise to <b style="color:#C23B25">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#C23B25">Top of the sky. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
-    return `<div class="dwa-card">
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to rise to <b style="color:#A32D1A">${esc(s.next.label)} off</b></span>`
+      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#A32D1A">Top of the sky. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    return `<div class="dwa-card dwa-clear">${layer(`<defs><clipPath id="dwa-gn-balloon-land"><rect x="8" y="0" width="152" height="204" rx="0"/></clipPath></defs><defs><linearGradient id="dwaBalSky" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="150"><stop offset="0" stop-color="#A6D0EE"/><stop offset="0.7" stop-color="#DDEEF3"/><stop offset="1" stop-color="#FBEBCB"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaBalSky)"/><g class="dwa-bg"><g transform="translate(${f(190 - cs)} 26) scale(.85)"><path d="${CLOUD}" fill="#FFF" fill-opacity=".85"/></g><g transform="translate(${f(2 + cs)} 12) scale(.7)"><path d="${CLOUD}" fill="#FFF" fill-opacity=".8"/></g></g>
+<circle cx="124" cy="50" r="9" fill="#FBE3A0" fill-opacity="0.9"/><circle cx="124" cy="50" r="13" fill="#FBE3A0" fill-opacity="0.3"/>
+${clouds}
+<g transform="${farTf}"><ellipse cx="0" cy="0" rx="4.4" ry="5" fill="#E9B44C"/><path d="M-4.2 -1 Q0 1 4.2 -1 L3.9 1.2 Q0 3 -3.9 1.2 Z" fill="#C7553B"/><path d="M-1.6 4.6 L-1 7.4 M1.6 4.6 L1 7.4" stroke="#7A5A3A" stroke-width="0.4"/><rect x="-1.2" y="7.2" width="2.4" height="2" fill="#8A5A2B"/></g>
+<g class="dwa-land"><g transform="translate(0 ${f(7 * fr)})">
+<path d="M-40 146 L-22 130 L-8 142 L0 138 L8 150 L28 131 L44 143 L66 121 L86 141 L106 126 L128 144 L146 132 L160 141 L178 126 L196 142 L214 131 L230 143 L248 134 L248 280 L-40 280 Z" fill="#A7B6C8" fill-opacity="0.85"/>
+<path d="M66 121 L59 131 L65 129 L69 133 L73 129 Z M106 126 L100 134 L105 132 L110 135 L113 133 Z M-22 130 L-28 136 L-22 135 L-17 137 Z M178 126 L171 134 L177 132 L182 135 L186 133 Z M28 131 L23 138 L28 136 L32 139 Z" fill="#FFFFFF" fill-opacity="0.75"/>
+</g>
+<g transform="translate(0 ${f(13 * fr)})">
+<path d="M-40 172 C-22 174 -6 172 8 164 C40 146 70 150 96 160 C120 168 142 158 160 151 C178 144 214 146 248 160 L248 280 L-40 280 Z" fill="#7FAE7A"/>
+<path d="M-40 178 C-22 180 -6 178 8 170 C40 154 70 158 96 167 C120 174 142 165 160 158 C178 151 214 153 248 167 L248 280 L-40 280 Z" fill="#6A9E6C" fill-opacity="0.6"/>
+<path d="M20 160 L24 145 L28 160 Z M29 157 L33.5 140 L38 157 Z M38 155 L42 142 L46 155 Z M126 166 L130 151 L134 166 Z M135 163 L139.5 146 L144 163 Z M145 160 L149 147 L153 160 Z" fill="#3F6B57"/>
+<path d="M24 150 L24 160 M33.5 146 L33.5 157 M42 147 L42 155 M130 156 L130 166 M139.5 152 L139.5 163 M149 152 L149 160" stroke="#2C4F40" stroke-opacity="0.6" stroke-width="0.6"/>
+</g>
+<g transform="translate(0 ${f(20 * fr)})">
+<path d="M-40 193 C-22 194 -6 190 8 186 C40 176 80 180 110 184 C132 187 148 182 160 178 C178 172 214 176 248 184 L248 290 L-40 290 Z" fill="#CBD27A"/>
+<path d="M-40 203 C-22 204 -6 200 8 197 C50 188 110 195 160 190 C186 187 214 190 248 196 L248 290 L-40 290 Z" fill="#A9BF63"/>
+<path d="M22 190 l1 -4 l1.2 4 M30 188 l1 -4 l1.2 4 M132 190 l1 -4 l1.2 4 M144 187 l1 -4 l1.2 4 M58 193 l1 -3 l1 3" fill="none" stroke="#6E9A52" stroke-width="0.8" stroke-linecap="round"/>
+<circle cx="26" cy="184.5" r="1.6" fill="#E8604A"/><circle cx="137" cy="184.5" r="1.6" fill="#F4C84A"/><circle cx="148" cy="182" r="1.4" fill="#E8604A"/>
+<ellipse cx="84" cy="187" rx="${f(12 * (1 - 0.75 * fr))}" ry="2.4" fill="#3F5A2A" fill-opacity="${(0.24 * (1 - fr)).toFixed(3)}"/>
+</g></g>
+<path class="dwa-bg" d="M-40 212 C20 200 80 202 130 207 C176 211 214 206 248 200 V300 H-40 Z" fill="#DEE7AC"/>
+${birds}
+${m.balloon(balTf)}
+${ticks}
+<path d="M162 ${f(py - 3.2)} L167 ${f(py)} L162 ${f(py + 3.2)} Z" fill="${RED}"/>`)}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage dwa-clear">
-  <svg width="208" height="204" viewBox="0 0 208 204" aria-hidden="true">
-<g class="dwa-bg"><path d="M8 210 L8 86 C8 34 44 10 84 10 C124 10 160 34 160 86 L160 210 Z" fill="#D2E6F2"/>
-${WASH}
-<path d="M9 204 L9 86 C9 35 45 11 84 11 C123 11 159 35 159 86 L159 204" fill="none" stroke="#86B2D6" stroke-opacity="0.4" stroke-width="1.3"/></g>
-<circle cx="124" cy="50" r="9" fill="#FBE3A0" fill-opacity="0.9"/><circle cx="124" cy="50" r="13" fill="#FBE3A0" fill-opacity="0.3"/>
-${clouds}
-<g transform="${farTf}"><ellipse cx="0" cy="0" rx="4.4" ry="5" fill="#E9B44C"/><path d="M-4.2 -1 Q0 1 4.2 -1 L3.9 1.2 Q0 3 -3.9 1.2 Z" fill="#C7553B"/><path d="M-1.6 4.6 L-1 7.4 M1.6 4.6 L1 7.4" stroke="#7A5A3A" stroke-width="0.4"/><rect x="-1.2" y="7.2" width="2.4" height="2" fill="#8A5A2B"/></g>
-<g transform="translate(0 ${f(7 * fr)})">
-<path d="M8 150 L28 131 L44 143 L66 121 L86 141 L106 126 L128 144 L146 132 L160 141 L160 230 L8 230 Z" fill="#A7B6C8" fill-opacity="0.85"/>
-<path d="M66 121 L59 131 L65 129 L69 133 L73 129 Z M106 126 L100 134 L105 132 L110 135 L113 133 Z M28 131 L23 138 L28 136 L32 139 Z" fill="#FFFFFF" fill-opacity="0.75"/>
-</g>
-<g transform="translate(0 ${f(13 * fr)})">
-<path d="M8 164 C40 146 70 150 96 160 C120 168 142 158 160 151 L160 240 L8 240 Z" fill="#7FAE7A"/>
-<path d="M8 170 C40 154 70 158 96 167 C120 174 142 165 160 158 L160 240 L8 240 Z" fill="#6A9E6C" fill-opacity="0.6"/>
-<path d="M20 160 L24 145 L28 160 Z M29 157 L33.5 140 L38 157 Z M38 155 L42 142 L46 155 Z M126 166 L130 151 L134 166 Z M135 163 L139.5 146 L144 163 Z M145 160 L149 147 L153 160 Z" fill="#3F6B57"/>
-<path d="M24 150 L24 160 M33.5 146 L33.5 157 M42 147 L42 155 M130 156 L130 166 M139.5 152 L139.5 163 M149 152 L149 160" stroke="#2C4F40" stroke-opacity="0.6" stroke-width="0.6"/>
-</g>
-<g transform="translate(0 ${f(20 * fr)})">
-<path d="M8 186 C40 176 80 180 110 184 C132 187 148 182 160 178 L160 250 L8 250 Z" fill="#CBD27A"/>
-<path d="M8 197 C50 188 110 195 160 190 L160 250 L8 250 Z" fill="#A9BF63"/>
-<path d="M22 190 l1 -4 l1.2 4 M30 188 l1 -4 l1.2 4 M132 190 l1 -4 l1.2 4 M144 187 l1 -4 l1.2 4 M58 193 l1 -3 l1 3" fill="none" stroke="#6E9A52" stroke-width="0.8" stroke-linecap="round"/>
-<circle cx="26" cy="184.5" r="1.6" fill="#E8604A"/><circle cx="137" cy="184.5" r="1.6" fill="#F4C84A"/><circle cx="148" cy="182" r="1.4" fill="#E8604A"/>
-<ellipse cx="84" cy="187" rx="${f(12 * (1 - 0.75 * fr))}" ry="2.4" fill="#3F5A2A" fill-opacity="${(0.24 * (1 - fr)).toFixed(3)}"/>
-</g>
-${birds}
-${m.balloon(balTf)}
-${ticks}
-<path d="M162 ${f(py - 3.2)} L167 ${f(py)} L162 ${f(py + 3.2)} Z" fill="${RED}"/>
-  </svg>
-  <div class="dwa-grain"></div>
+<div class="dwa-stage">
   ${nextLbl}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

@@ -13,20 +13,22 @@
   const BAR = 130; // bar width in px; also the host span
 
   const CSS = `
-.dwa-wh-flex .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:18px;background:${BG};box-shadow:0 18px 40px rgba(0,0,0,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif}
+.dwa-wh-flex .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif}
 .dwa-wh-flex .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-wh-flex .dwa-confetti span{position:absolute}
-.dwa-wh-flex .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0}
+.dwa-wh-flex .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0;position:relative;z-index:2}
 .dwa-wh-flex .dwa-now{font-family:Anton,system-ui,sans-serif;font-weight:400;letter-spacing:.5px;font-size:30px;line-height:1.08;color:${INK};transform-origin:left center;white-space:nowrap}
 .dwa-wh-flex .dwa-sub{margin-top:3px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:.75}
 .dwa-wh-flex .dwa-x{width:26px;height:26px;margin:-2px -2px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-wh-flex .dwa-x:hover{opacity:.7}
 .dwa-wh-flex .dwa-stage{position:relative;width:212px;height:206px}
 .dwa-wh-flex .dwa-stage>svg{position:absolute;left:0;top:0;overflow:visible}
+/* Background off: the land is cut to the drawing's own box, not the card. */
+[data-dw-root][data-nobg] .dwa-wh-flex .dwa-land{clip-path:url(#dwa-wh-flex-land)}
 .dwa-wh-flex .dwa-lbl{position:absolute;white-space:nowrap;width:30px;text-align:center;font-family:Anton,system-ui,sans-serif;font-weight:400;letter-spacing:.5px;font-size:12px;line-height:18px}
-.dwa-wh-flex .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
+.dwa-wh-flex .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-wh-flex .dwa-big{font-family:Anton,system-ui,sans-serif;font-weight:700;letter-spacing:.5px;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-wh-flex .dwa-max{font-family:Anton,system-ui,sans-serif;font-weight:700;letter-spacing:.5px;font-size:16px;line-height:1.1;color:${RED}}
+.dwa-wh-flex .dwa-max{font-family:Anton,system-ui,sans-serif;font-weight:700;letter-spacing:.5px;font-size:16px;line-height:1.1;color:#B5301A}
 .dwa-wh-flex .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-wh-flex .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-wh-flex .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
@@ -34,6 +36,9 @@
 .dwa-wh-flex .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${RED};color:${BG};text-align:center;white-space:nowrap;font-family:Anton,system-ui,sans-serif;font-weight:400;letter-spacing:.5px;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${BG}}
 `;
 
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -136 284 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
   // Falling confetti spans for a top-tier burst (positions relative to the parent).
   function confettiAt(s, k, x0a, x0w, y0, n, cols) {
     const b = s.burst, age = b ? b.age : 1e9;
@@ -65,7 +70,9 @@
 
   // The arm scene (stage background, arm, tier bar, sparkle) in stage units
   // (212 x 206). `id` prefixes the clip paths so card and badge don't clash.
-  function scene(s, k, id) {
+  // wide = the open card: the room runs to the card's edges and the arm comes in
+  // from the left edge.
+  function scene(s, k, id, wide) {
     const f = k.f, clamp = k.clamp, n = s.tiers.length;
     const b = s.burst, age = b ? b.age : 1e9;
     const kk = clamp(s.y(s.shown) / BAR);
@@ -93,8 +100,14 @@
       bar += `<path d="${seg(j)}" fill="${k.mix(HEAT, (j + 1) / n)}" fill-opacity="${o}" stroke="#FFFFFF" stroke-width="1" stroke-opacity="${o}" stroke-linejoin="round" stroke-linecap="round"/>`;
     }
     const hy = nn(314 - 39 * kk), dy = nn(318 - 33 * kk);
-    return `<rect x="0" y="16" width="212" height="156" rx="10" fill="#F4EEE6"/><circle cx="90" cy="80" r="60" fill="#EBE1D4"/><defs><clipPath id="${id}S"><rect x="0" y="16" width="212" height="134" rx="10"/></clipPath><clipPath id="${id}C"><path d="${arm}"/></clipPath></defs>
-<g clip-path="url(#${id}S)"><g transform="translate(-9 9.3) scale(0.335)">
+    const room = wide
+      ? `<defs><clipPath id="dwa-wh-flex-land"><rect x="0" y="2" width="212" height="170" rx="10"/></clipPath></defs><g class="dwa-land"><rect x="-40" y="-190" width="292" height="350" fill="#F4E9DB"/><circle cx="96" cy="78" r="76" fill="#EBDAC5"/>`
+      : `<rect x="0" y="16" width="212" height="156" rx="10" fill="#F4EEE6"/><circle cx="90" cy="80" r="60" fill="#EBE1D4"/>`;
+    const floor = wide
+      ? `<rect x="-40" y="150" width="292" height="22" fill="#3B2A22"/></g><rect class="dwa-bg" x="-40" y="172" width="292" height="130" fill="#EAD9C4"/>`
+      : `<path d="M0 150 L212 150 L212 162 Q212 172 202 172 L10 172 Q0 172 0 162 Z" fill="#3B2A22"/>`;
+    return `${room}<defs><clipPath id="${id}S">${wide ? '<rect x="-40" y="-60" width="292" height="210"/>' : '<rect x="0" y="16" width="212" height="134" rx="10"/>'}</clipPath><clipPath id="${id}C"><path d="${arm}"/></clipPath></defs>
+<g clip-path="url(#${id}S)"><g transform="${wide ? "translate(-42.7 -5.4) scale(0.37)" : "translate(-9 9.3) scale(0.335)"}">
 <path d="${und}" fill="#CF8E72" stroke="#2A1912" stroke-width="18" stroke-linejoin="round"/>
 <path d="${arm}" fill="none" stroke="#2A1912" stroke-width="18" stroke-linejoin="round"/><path d="${outer}" fill="none" stroke="#2A1912" stroke-width="18" stroke-linejoin="round"/>
 <path d="${arm}" fill="#EDB194"/>
@@ -104,7 +117,7 @@
 <ellipse cx="250" cy="${hy}" rx="${nn(45 + 25 * kk)}" ry="${nn(10 + 8 * kk)}" transform="rotate(8 250 ${hy})" fill="#F9D3BC"/>
 <ellipse cx="80" cy="${dy}" rx="40" ry="${nn(8 + 4 * kk)}" transform="rotate(-25 80 ${dy})" fill="#F9D3BC"/>
 <ellipse cx="250" cy="90" rx="45" ry="10" fill="#F9D3BC" opacity="0.8"/></g></g></g>
-<path d="M0 150 L212 150 L212 162 Q212 172 202 172 L10 172 Q0 172 0 162 Z" fill="#3B2A22"/>${bar}<path transform="translate(188 40) scale(${f(ss)})" d="M0 -10 L2.4 -2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4 -2.4 Z M-6 26 L-4.6 30 L-0.6 31.4 L-4.6 32.8 L-6 36.8 L-7.4 32.8 L-11.4 31.4 L-7.4 30 Z" fill="#F2C14E" fill-opacity="${full ? 1 : 0}" stroke="${INK}" stroke-width="1" stroke-opacity="${full ? 1 : 0}" stroke-linejoin="round" stroke-linecap="round"/>`;
+${floor}${bar}<path transform="translate(188 40) scale(${f(ss)})" d="M0 -10 L2.4 -2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4 -2.4 Z M-6 26 L-4.6 30 L-0.6 31.4 L-4.6 32.8 L-6 36.8 L-7.4 32.8 L-11.4 31.4 L-7.4 30 Z" fill="#F2C14E" fill-opacity="${full ? 1 : 0}" stroke="${INK}" stroke-width="1" stroke-opacity="${full ? 1 : 0}" stroke-linejoin="round" stroke-linecap="round"/>`;
   }
 
   function render(s, k) {
@@ -149,10 +162,10 @@
     const topLabel = s.tiers[n - 1].label;
     const headText = s.current ? `${esc(s.current.label)} off` : `Unlock ${esc(s.tiers[0].label)} off`;
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">more muscle at <b style="color:${RED}">${esc(s.next.label)}</b></span>`
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">more muscle at <b style="color:#B5301A">${esc(s.next.label)}</b></span>`
       : `<span class="dwa-max">Beast mode! ${esc(topLabel)} off</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${layer(scene(s, k, "dwa-wh-flex-", true))}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column"><span class="dwa-now" style="font-size:${s.current ? 30 : 18.6}px;transform:scale(${head.toFixed(3)})">${headText}</span><span class="dwa-sub">More muscle per tier</span></div>
@@ -160,7 +173,6 @@
 </div>
 <div class="dwa-stage">
   <svg width="212" height="206" viewBox="0 0 212 206">
-    ${scene(s, k, "dwa-wh-flex-")}
     ${rays}
   </svg>
   ${labels}
