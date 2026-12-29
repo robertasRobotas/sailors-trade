@@ -42,7 +42,7 @@
 .dwa-gn-bloom .dwa-small{font-size:12px;line-height:1.4}
 .dwa-gn-bloom .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-gn-bloom .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-gn-bloom .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;font-family:${SERIF};font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${PAPER};white-space:nowrap}
+.dwa-gn-bloom .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#3C7A3A;color:#FFFFFF;text-align:center;font-family:${SERIF};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${PAPER};white-space:nowrap}
 `;
 
   const r2 = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };

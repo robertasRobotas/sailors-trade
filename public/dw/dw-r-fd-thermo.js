@@ -35,7 +35,7 @@
 .dwa-fd-thermo .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
 .dwa-fd-thermo .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-fd-thermo .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-fd-thermo .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;font-family:${SERIF};font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${PAPER};white-space:nowrap}
+.dwa-fd-thermo .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${RED};color:#FFFFFF;text-align:center;font-family:${SERIF};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${PAPER};white-space:nowrap}
 `;
 
   const ez = (c) => c * c * (3 - 2 * c);

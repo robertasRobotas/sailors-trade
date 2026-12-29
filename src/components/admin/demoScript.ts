@@ -6,6 +6,8 @@ export type DemoOptions = {
   theme: string;
   side: "left" | "right";
   noBg: boolean;
+  /** The background fades out into the page. */
+  softEdges: boolean;
   /** Play through the tiers by itself. Otherwise the widget waits for the store's "Add to cart". */
   auto: boolean;
   /** Playing by itself: show an "Added to cart" message with every step. */
@@ -148,6 +150,7 @@ const DRIVER = `
     root.setAttribute("data-widget", C.widget);
     root.setAttribute("data-theme", C.theme);
     if (C.noBg) root.setAttribute("data-nobg", "");
+    if (C.softEdges) root.setAttribute("data-soft", "");
     // Amounts are meant in the currency the page shows; the widget multiplies them by the store's rate.
     root.setAttribute("data-tiers", JSON.stringify(tiers.map(function (t) {
       return { minCartAmount: t.minCartAmount / rate, discountPercentage: t.discountPercentage, freeShipping: t.freeShipping };
@@ -282,6 +285,7 @@ export async function buildDemoScript(widget: AppWidget, o: DemoOptions): Promis
     theme: o.theme,
     side: o.side,
     noBg: o.noBg && !widget.keepBackground,
+    softEdges: o.softEdges,
     auto: o.auto,
     toast: o.toast,
     record: o.record,

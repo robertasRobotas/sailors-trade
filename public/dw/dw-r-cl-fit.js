@@ -11,6 +11,7 @@
   const HEAD = "'Jost',system-ui,sans-serif";
 
   const CSS = `
+.dwa-cl-fit{--dwa-edge:#F6F4F0}
 .dwa-cl-fit .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px;border-radius:16px;background:radial-gradient(90% 60% at 50% 40%,#FFFFFF 0%,#F6F4F0 62%);box-shadow:0 18px 40px rgba(30,22,10,.22);color:${INK};display:flex;flex-direction:column;gap:4px;font-family:'DM Sans',system-ui,sans-serif}
 .dwa-cl-fit .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-cl-fit .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 6px}

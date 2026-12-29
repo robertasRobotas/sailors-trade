@@ -14,6 +14,7 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
   const [theme, setTheme] = useState("");
   const [side, setSide] = useState<"left" | "right">("left");
   const [noBg, setNoBg] = useState(false);
+  const [softEdges, setSoftEdges] = useState(false);
   const [auto, setAuto] = useState(false);
   const [toast, setToast] = useState(true);
   const [record, setRecord] = useState(true);
@@ -41,7 +42,7 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
   const copy = async () => {
     let text: string;
     try {
-      text = await buildDemoScript(widget, { tiers, theme, side, noBg, auto, toast, record });
+      text = await buildDemoScript(widget, { tiers, theme, side, noBg, softEdges, auto, toast, record });
     } catch {
       setNote("The script could not be made. Reload this page and try again.");
       return;
@@ -65,6 +66,7 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
           cycle={[0, ...demoSteps(tiers.length ? tiers : SAMPLE_TIERS)]}
           theme={theme}
           noBg={noBg}
+          softEdges={softEdges}
           fitHeight={420}
           title={`${widget.name} preview`}
         />
@@ -148,6 +150,12 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
               <label>
                 <input type="checkbox" checked={!noBg} onChange={(e) => change(() => setNoBg(!e.target.checked))} />
                 Background enabled
+              </label>
+            )}
+            {(!noBg || widget.keepBackground) && (
+              <label>
+                <input type="checkbox" checked={softEdges} onChange={(e) => change(() => setSoftEdges(e.target.checked))} />
+                Soft edges
               </label>
             )}
           </div>

@@ -18,7 +18,6 @@
 .dwa-bf-polish .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-bf-polish .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-bf-polish .dwa-confetti span{position:absolute}
-.dwa-bf-polish .dwa-scene{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:24px;overflow:hidden}
 .dwa-bf-polish .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-bf-polish .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-bf-polish .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
@@ -31,7 +30,7 @@
 .dwa-bf-polish .dwa-small{font-size:12px;line-height:1.4}
 .dwa-bf-polish .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;display:block;color:${INK}}
 .dwa-bf-polish .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-bf-polish .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;font-family:${SERIF};font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG};white-space:nowrap}
+.dwa-bf-polish .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${RED};color:#FFFFFF;text-align:center;font-family:${SERIF};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG};white-space:nowrap}
 `;
 
   const r2 = (i, j) => {
@@ -56,11 +55,11 @@
     });
     return d + " Z";
   };
-  // Painted to the card's edges, 236 x 314; it hangs from the bottom edge.
-  const layer = (art) => `<svg class="dwa-scene dwa-bg" viewBox="0 0 236 314" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
-  const SCENE = layer(`<rect y="-60" width="236" height="374" fill="#F7A8C4"/><path d="${blob(214, 30, 74, 60, 63)}" fill="#F291B4" fill-opacity="0.45"/><path d="${blob(108, 138, 96, 84, 61)}" fill="#F9BBD1" fill-opacity="0.9"/><path d="${blob(212, 224, 66, 50, 62)}" fill="#F291B4" fill-opacity="0.55"/><path d="${blob(6, 214, 44, 40, 64)}" fill="#F291B4" fill-opacity="0.4"/>`);
+  // Painted past the 236 x 314 card, 22 on every side; it hangs from the bottom edge.
+  const layer = (art) => `<svg class="dwa-fill dwa-bg" viewBox="-22 -22 280 358" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  const SCENE = layer(`<rect x="-24" y="-60" width="284" height="400" fill="#F7A8C4"/><path d="${blob(214, 30, 74, 60, 63)}" fill="#F291B4" fill-opacity="0.45"/><path d="${blob(108, 138, 96, 84, 61)}" fill="#F9BBD1" fill-opacity="0.9"/><path d="${blob(212, 224, 66, 50, 62)}" fill="#F291B4" fill-opacity="0.55"/><path d="${blob(6, 214, 44, 40, 64)}" fill="#F291B4" fill-opacity="0.4"/><path d="M-24 244 C36 232 84 258 128 251 C172 244 204 236 260 252 V338 H-24 Z" fill="#FFE9F0"/>`);
   // The cushion the finger rests on; the texts at the bottom are on it.
-  const FRONT = layer(`<path d="M0 238 C46 226 84 250 128 243 C172 236 204 230 236 240 V314 H0 Z" fill="#F07FA8"/><path d="M0 246 C46 234 84 258 128 251 C172 244 204 238 236 248 V314 H0 Z" fill="#FFE9F0"/>`);
+  const FRONT = layer(`<path d="M-24 236 C36 224 84 250 128 243 C172 236 204 228 260 244 V338 H-24 Z" fill="#F07FA8"/><path d="M-24 244 C36 232 84 258 128 251 C172 244 204 236 260 252 V338 H-24 Z" fill="#FFE9F0"/>`);
   const STAR = "M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7 Z";
   const SP = [[30, 34, 1.3], [166, 26, 0.9], [182, 64, 0.6], [22, 96, 0.7], [40, 150, 0.5], [172, 168, 0.8], [154, 110, 0.45]];
   const NAIL = "M66 136 Q66 151 94 151 Q122 151 122 136 L122 86 Q122 52 94 45 Q66 52 66 86 Z";
@@ -178,7 +177,7 @@ ${FRONT}<div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:trans
   }
 
   // Closed badge (no chip, no backdrop): the same finger in small, with the
-  // current label on a dark pill and three stars once maxed. The host wraps it
+  // current label on a red pill and three stars once maxed. The host wraps it
   // in the dwa-mini button.
   function mini(s, k) {
     const { clamp, out3, esc } = k;

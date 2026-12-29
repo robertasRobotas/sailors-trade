@@ -460,3 +460,11 @@
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* Merchant option "Soft edges": the card fades out instead of ending in a border and shadow. */
+[data-dw-root][data-soft]:not([data-nobg]) .discount-thermometer-widget.dtg:not(.is-minimized) {
+  border-color: transparent;
+  box-shadow: 0 0 12px 10px var(--dtg-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}

@@ -37,7 +37,7 @@
 .dwa-th-kite .dwa-max{font-family:${FR};font-style:italic;font-weight:700;font-size:17px;line-height:1.05;color:${ACC}}
 .dwa-th-kite .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-th-kite .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-th-kite .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${FR};font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG}}
+.dwa-th-kite .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#C4452D;color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${FR};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG}}
 `;
 
   // Falling confetti spans for a top-tier burst (positions relative to the card).

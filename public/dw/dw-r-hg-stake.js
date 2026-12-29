@@ -17,7 +17,6 @@
 .dwa-hg-stake .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-hg-stake .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-hg-stake .dwa-confetti span{position:absolute}
-.dwa-hg-stake .dwa-scene{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:24px;overflow:hidden}
 .dwa-hg-stake .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-hg-stake .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-hg-stake .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
@@ -30,7 +29,7 @@
 .dwa-hg-stake .dwa-small{font-size:12px;line-height:1.4}
 .dwa-hg-stake .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;display:block;color:${INK}}
 .dwa-hg-stake .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-hg-stake .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${BLUE};color:#FFFFFF;text-align:center;font-family:${SERIF};font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG};white-space:nowrap}
+.dwa-hg-stake .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${BLUE};color:#FFFFFF;text-align:center;font-family:${SERIF};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG};white-space:nowrap}
 `;
 
   // Grass, the ten flowers and the gauge spike, with {{holes}} for what moves.
@@ -57,18 +56,18 @@
     });
     return d + " Z";
   };
-  // Painted to the card's edges, 236 x 314; it hangs from the bottom edge.
-  const layer = (art) => `<svg class="dwa-scene dwa-bg" viewBox="0 0 236 314" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  // Painted past the 236 x 314 card, 22 on every side; it hangs from the bottom edge.
+  const layer = (art) => `<svg class="dwa-fill dwa-bg" viewBox="-22 -22 280 358" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
   const SCENE = (() => {
     let tufts = "";
-    for (let i = 0; i < 30; i++) {
+    for (let i = -3; i < 33; i++) {
       const x = i * 8.2 - 3, h = 7 + r2(i, 61) * 9, lean = (r2(i, 62) - 0.5) * 8;
       tufts += `M${f(x)} 249 Q${f(x + 1)} ${f(247 - h * 0.6)} ${f(x + 2 + lean)} ${f(247 - h)} Q${f(x + 5)} ${f(247 - h * 0.5)} ${f(x + 5.5)} 249 Z `;
     }
-    return layer(`<defs><linearGradient id="dwaStakeSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFDDF2"/><stop offset=".7" stop-color="#F3F6E2"/></linearGradient></defs><rect y="-60" width="236" height="374" fill="url(#dwaStakeSky)"/>
+    return layer(`<defs><linearGradient id="dwaStakeSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFDDF2"/><stop offset=".7" stop-color="#F3F6E2"/></linearGradient></defs><rect x="-24" y="-60" width="284" height="400" fill="url(#dwaStakeSky)"/>
 <path d="M22 72 q2 -10 13 -9 q7 -11 19 -5 q11 -2 13 7 q10 0 10 7 Z M150 52 q3 -8 12 -7 q7 -8 16 -1 q9 0 10 8 Z" fill="#FFF" opacity=".85"/>
-<path d="M0 196 C44 166 92 172 132 190 C170 170 206 168 236 180 V250 H0 Z" fill="#DCEBC6"/><path d="M0 220 C50 200 104 204 146 216 C182 204 212 206 236 212 V250 H0 Z" fill="#CBE0AE"/>
-<path d="${tufts}" fill="#A6C789"/><rect y="246" width="236" height="68" fill="#C3DDA0"/><path d="M12 306 q20 -3 44 0 M150 302 q30 -4 70 0 M176 256 q20 -2 42 0" fill="none" stroke="#A9CB86" stroke-width="1.6" stroke-linecap="round"/>`);
+<path d="M-24 206 C34 164 92 172 132 190 C170 170 206 168 260 190 V250 H-24 Z" fill="#DCEBC6"/><path d="M-24 226 C40 198 104 204 146 216 C182 204 212 206 260 216 V250 H-24 Z" fill="#CBE0AE"/>
+<path d="${tufts}" fill="#A6C789"/><rect x="-24" y="246" width="284" height="92" fill="#C3DDA0"/><path d="M12 306 q20 -3 44 0 M150 302 q30 -4 70 0 M176 256 q20 -2 42 0" fill="none" stroke="#A9CB86" stroke-width="1.6" stroke-linecap="round"/>`);
   })();
   const GROUND = `<path d="M0 200 C50 197 150 198 208 200 L208 208 L0 208 Z" fill="#C3DDA0"/>`;
 

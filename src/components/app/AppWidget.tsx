@@ -20,6 +20,8 @@ type WidgetPreviewProps = {
   theme?: string;
   /** "Background enabled" is off: draw the card without its background. */
   noBg?: boolean;
+  /** "Soft edges": the background fades out into the page. */
+  softEdges?: boolean;
   /** Theme editor settings (title, colours) the storefront widget uses. */
   settings?: Record<string, string>;
   /** Page colour behind the widget; defaults to the light preview backdrop. */
@@ -71,6 +73,7 @@ export default function WidgetPreview({
   currency = "USD",
   theme = "",
   noBg = false,
+  softEdges = false,
   backdrop = PREVIEW_BACKDROP,
   settings,
   width = 320,
@@ -180,6 +183,14 @@ export default function WidgetPreview({
       "*",
     );
   }, [noBg]);
+  const softRef = useRef(softEdges);
+  softRef.current = softEdges;
+  useEffect(() => {
+    frameRef.current?.contentWindow?.postMessage(
+      { type: "dw-soft", on: softEdges },
+      "*",
+    );
+  }, [softEdges]);
   const backdropRef = useRef(backdrop);
   backdropRef.current = backdrop;
   useEffect(() => {
@@ -201,6 +212,7 @@ export default function WidgetPreview({
       theme,
       minimized,
       noBg: noBgRef.current,
+      softEdges: softRef.current,
       backdrop: backdropRef.current,
       // Fit mode: keep the widget away from the frame edge so its shadow isn't cut.
       settings: {

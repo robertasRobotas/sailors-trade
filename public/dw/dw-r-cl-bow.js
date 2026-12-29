@@ -23,7 +23,7 @@
 .dwa-cl-bow .dwa-badge{position:relative;display:block;width:88px;height:63px}
 .dwa-cl-bow .dwa-ribbon{display:block;width:88px;height:48px}
 .dwa-cl-bow .dwa-ribbon>svg{display:block;width:100%;height:100%;overflow:visible}
-.dwa-cl-bow .dwa-mlbl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);min-width:34px;padding:2px 8px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${FONT};font-weight:500;font-size:12.5px;line-height:15px;box-shadow:0 0 0 2px #FFFFFF}
+.dwa-cl-bow .dwa-mlbl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);min-width:34px;padding:2px 8px;box-sizing:border-box;border-radius:10px;background:${RED};color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${FONT};font-weight:500;font-size:12.5px;line-height:15px;box-shadow:0 0 0 2px #FFFFFF}
 `;
 
   // ---------- the ribbon ----------

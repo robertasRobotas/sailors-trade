@@ -512,6 +512,8 @@
   // Mark the visual close button with data-dwa-close (pointer). The host adds a
   // keyboard close button and a polite live region itself.
   const art = (function () {
+    // "Soft edges" for a picture: a soft, uneven brush shape instead of a rectangle.
+    const FADE = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 358" preserveAspectRatio="none"><filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter><path filter="url(#b)" d="M62 14 C104 7 150 20 206 13 C250 9 268 34 265 78 C261 124 272 168 266 214 C262 252 271 270 266 300 C262 338 236 347 200 344 C150 340 112 350 68 345 C28 342 11 326 14 288 C18 246 7 206 13 160 C18 118 9 100 13 66 C16 32 32 17 62 14 Z"/></svg>')}")`;
     const KIT_CSS =
       // z-index 9: over the page, but under the store's cart drawer and its dark overlay.
       ".dwa{position:fixed;bottom:var(--dwa-bottom,20px);right:var(--dwa-right,20px);z-index:9;opacity:0;transition:opacity .2s}" +
@@ -523,6 +525,16 @@
       "[data-dwa-close]{cursor:pointer}" +
       // Every open card is shown 15% smaller than it is drawn. The closed badge is not.
       ".dwa .dwa-card{zoom:.85}" +
+      // A picture that fills the whole card (.dwa-fill) is drawn 22px larger on every
+      // side. That margin is cut off, or fades out with the option "Soft edges".
+      ".dwa .dwa-fill{position:absolute;left:-22px;top:-22px;width:calc(100% + 44px);height:calc(100% + 44px);pointer-events:none;clip-path:inset(22px round 24px)}" +
+      `[data-dw-root][data-soft] .dwa-fill{clip-path:none;-webkit-mask:${FADE} 0 0/100% 100% no-repeat;mask:${FADE} 0 0/100% 100% no-repeat}` +
+      // Other cards: a glow in the card's own colour (--dwa-edge, see draw) instead of its shadow and border.
+      // The two thin lines close the hairline that rounded corners leave.
+      "[data-dw-root][data-soft]:not([data-nobg]) .dwa-card{border-color:transparent!important;box-shadow:0 0 0 1px var(--dwa-edge,transparent),0 0 0 1px var(--dwa-edge,transparent),0 0 12px 10px var(--dwa-edge,transparent)!important}" +
+      "[data-dw-root][data-soft]:not([data-nobg]) .dwa-card.dwa-clear{box-shadow:none!important}" +
+      // The card's paper texture would end in a hard line there.
+      "[data-dw-root][data-soft] .dwa-card>:is(.dwa-paper,.dwa-grain,.dwa-tex){display:none}" +
       // Merchant option "Background enabled" switched off: only the drawing and text stay.
       "[data-dw-root][data-nobg] .dwa-card{background:transparent!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}" +
       "[data-dw-root][data-nobg] .dwa-card::before,[data-dw-root][data-nobg] .dwa-card::after{display:none!important}" +
@@ -802,6 +814,12 @@
           const next = ctx.reward(tint(d.render(s, k)));
           if (next !== html) {
             body.innerHTML = next;
+            // The card's colour, for "Soft edges". Read once; see-through cards set it themselves.
+            if (!html) {
+              const card = body.querySelector(".dwa-card");
+              const color = card ? getComputedStyle(card).backgroundColor : "";
+              if (color && color !== "rgba(0, 0, 0, 0)") el.style.setProperty("--dwa-edge", color);
+            }
             html = next;
             if (hasShipping) fitHeading();
           }

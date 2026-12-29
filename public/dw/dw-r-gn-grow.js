@@ -20,6 +20,7 @@
   const P = (q) => [X + Math.sin(q * 3.2) * 7 * q, Y0 - q * LEN];
 
   const CSS = `
+[data-dw-root][data-soft] .dwa-gn-grow .dwa-card{background-image:none}
 .dwa-gn-grow .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:2px;background-color:${PAPER};background-image:radial-gradient(rgba(120,90,40,.06) 1px,transparent 1.5px),linear-gradient(rgba(160,120,60,.05),rgba(160,120,60,.12));background-size:4px 4px,100% 100%;box-shadow:inset 0 0 0 6px ${PAPER},inset 0 0 0 7px rgba(43,42,36,.35),0 18px 36px rgba(40,30,10,.25);color:${INK};font-family:'Work Sans',system-ui,sans-serif}
 .dwa-gn-grow .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-gn-grow .dwa-confetti span{position:absolute}
@@ -36,7 +37,7 @@
 .dwa-gn-grow .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:24px;line-height:1}
 .dwa-gn-grow .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-gn-grow .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-gn-grow .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#1E1E2A;color:#FFFFFF;text-align:center;font-family:${SERIF};font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px #FFFFFF;white-space:nowrap}
+.dwa-gn-grow .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${RUST};color:#FFFFFF;text-align:center;font-family:${SERIF};font-style:italic;font-weight:700;font-size:15px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${PAPER};white-space:nowrap}
 `;
 
   const r2 = (i, j) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return v - Math.floor(v); };

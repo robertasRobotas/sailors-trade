@@ -18,7 +18,6 @@
 .dwa-bf-lashes .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-bf-lashes .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-bf-lashes .dwa-confetti span{position:absolute}
-.dwa-bf-lashes .dwa-scene{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:24px;overflow:hidden}
 .dwa-bf-lashes .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-bf-lashes .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-bf-lashes .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
@@ -32,7 +31,7 @@
 /* The eye is wide, so the badge is drawn at 84px and shown 20% smaller. */
 .dwa-bf-lashes .dwa-mbadge{zoom:.8;position:relative;width:84px;height:84px;flex:none;display:block;color:${INK}}
 .dwa-bf-lashes .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-bf-lashes .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;font-family:${SERIF};font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG};white-space:nowrap}
+.dwa-bf-lashes .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${RED};color:#FFFFFF;text-align:center;font-family:${SERIF};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG};white-space:nowrap}
 `;
 
   const r2 = (i, j) => {
@@ -57,9 +56,9 @@
     });
     return d + " Z";
   };
-  // Painted to the card's edges, 236 x 314; it hangs from the bottom edge.
-  const layer = (art) => `<svg class="dwa-scene dwa-bg" viewBox="0 0 236 314" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
-  const SCENE = layer(`<rect y="-60" width="236" height="374" fill="#F8C9D4"/><path d="${blob(20, 22, 78, 52, 73)}" fill="#F2A9BC" fill-opacity="0.4"/><path d="${blob(116, 146, 104, 82, 71)}" fill="#FBDDE4" fill-opacity="0.9"/><path d="${blob(220, 222, 62, 48, 72)}" fill="#F2A9BC" fill-opacity="0.55"/><path d="M0 250 C52 262 92 238 140 244 C180 249 206 258 236 248 V314 H0 Z" fill="#EE9DB5"/><path d="M0 257 C52 269 92 245 140 251 C180 256 206 265 236 255 V314 H0 Z" fill="#FFEFF3"/>`);
+  // Painted past the 236 x 314 card, 22 on every side; it hangs from the bottom edge.
+  const layer = (art) => `<svg class="dwa-fill dwa-bg" viewBox="-22 -22 280 358" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  const SCENE = layer(`<rect x="-24" y="-60" width="284" height="400" fill="#F8C9D4"/><path d="${blob(20, 22, 78, 52, 73)}" fill="#F2A9BC" fill-opacity="0.4"/><path d="${blob(116, 146, 104, 82, 71)}" fill="#FBDDE4" fill-opacity="0.9"/><path d="${blob(220, 222, 62, 48, 72)}" fill="#F2A9BC" fill-opacity="0.55"/><path d="M-24 244 C44 264 92 238 140 244 C180 249 206 258 260 240 V338 H-24 Z" fill="#EE9DB5"/><path d="M-24 251 C44 271 92 245 140 251 C180 256 206 265 260 247 V338 H-24 Z" fill="#FFEFF3"/>`);
   const STAR = "M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7 Z";
   const SP = [[20, 24, 1.2], [160, 26, 0.9], [192, 110, 0.6], [14, 176, 0.8], [60, 190, 0.5], [130, 192, 0.7], [12, 100, 0.45]];
   const SC = ["#F6C61E", "#FFFFFF", DARK];
@@ -180,7 +179,7 @@
   }
 
   // Closed badge (no chip, no backdrop): the same eye in small, with the
-  // current label on a dark pill and three gold stars once maxed. The host
+  // current label on a pink pill and three gold stars once maxed. The host
   // wraps it in the dwa-mini button.
   function mini(s, k) {
     const { clamp, out3, esc } = k;

@@ -31,7 +31,7 @@
 .dwa-cl-shades .dwa-mini{color:${INK};font-family:'Work Sans',system-ui,sans-serif}
 .dwa-cl-shades .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-cl-shades .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-cl-shades .dwa-mpill{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;white-space:nowrap;font-family:'Fraunces',Georgia,serif;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${PAPER}}
+.dwa-cl-shades .dwa-mpill{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${NAVY};color:#FFFFFF;text-align:center;white-space:nowrap;font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${PAPER}}
 `;
 
   // The top-tier moment: the only one-off animation in this design.

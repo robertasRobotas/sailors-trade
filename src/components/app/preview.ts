@@ -122,6 +122,10 @@ const harness = (cart: number, currency: string) => `
       var w = root && (window.DiscountWidgetsCatalog || { widgets: {} }).widgets[root.getAttribute("data-widget")];
       if (root) root.toggleAttribute("data-nobg", !!e.data.on && !(w && w.keepBackground));
     }
+    if (e.data && e.data.type === "dw-soft") {
+      var host = document.querySelector("[data-dw-root]");
+      if (host) host.toggleAttribute("data-soft", !!e.data.on);
+    }
     if (e.data && e.data.type === "dw-visible") {
       if (e.data.on && !onScreen) onScreenSince = performance.now();
       onScreen = !!e.data.on;
@@ -150,6 +154,8 @@ export async function buildPreviewDocument(opts: {
   theme?: string;
   /** "Background enabled" is off: the card is drawn without its background. */
   noBg?: boolean;
+  /** "Soft edges": the background fades out into the page. */
+  softEdges?: boolean;
   /** Page colour behind the widget; "transparent" lets the host page show through. */
   backdrop?: string;
   settings?: Record<string, unknown>;
@@ -182,7 +188,7 @@ ${style(`html,body{margin:0;height:100%;background:${opts.backdrop || PREVIEW_BA
 ${script(harness(opts.cart, opts.currency || "USD"))}
 ${style(pillCss)}${style(rendererCss)}${opts.minimized ? style(".dwa-mini>span:first-child:not(:only-child){display:none!important}") : ""}
 </head><body>
-<div data-dw-root data-dw-preview data-widget="${esc(widget.id)}" data-theme="${esc(opts.theme ?? "")}"${opts.noBg && !widget.keepBackground ? " data-nobg" : ""} data-tiers="${esc(JSON.stringify(opts.tiers))}" data-settings="${esc(JSON.stringify(settings))}"></div>
+<div data-dw-root data-dw-preview data-widget="${esc(widget.id)}" data-theme="${esc(opts.theme ?? "")}"${opts.noBg && !widget.keepBackground ? " data-nobg" : ""}${opts.softEdges ? " data-soft" : ""} data-tiers="${esc(JSON.stringify(opts.tiers))}" data-settings="${esc(JSON.stringify(settings))}"></div>
 ${script(pillJs)}${script(catalogJs)}${script(coreJs)}${script(rendererJs)}${opts.minimized ? script(CLOSE_ON_START) : ""}
 </body></html>`;
 }

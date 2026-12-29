@@ -17,7 +17,6 @@
 .dwa-hg-tomato .dwa-card{zoom:.7225;position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-hg-tomato .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-hg-tomato .dwa-confetti span{position:absolute}
-.dwa-hg-tomato .dwa-scene{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:24px;overflow:hidden}
 .dwa-hg-tomato .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-hg-tomato .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-hg-tomato .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
@@ -30,7 +29,7 @@
 .dwa-hg-tomato .dwa-small{font-size:14px;line-height:1.35}
 .dwa-hg-tomato .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;display:block;color:${INK}}
 .dwa-hg-tomato .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-hg-tomato .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;font-family:${SERIF};font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG};white-space:nowrap}
+.dwa-hg-tomato .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#C9351F;color:#FFFFFF;text-align:center;font-family:${SERIF};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG};white-space:nowrap}
 `;
 
   // The plant drawing with {{holes}} for everything that moves.
@@ -41,21 +40,21 @@
     return v - Math.floor(v);
   };
   const f1 = (v) => v.toFixed(1);
-  // The garden, 236 x 314, drawn once: sky, sun, hills, fence and a wooden table.
+  // The garden, drawn once, 22 wider than the 236 x 314 card on every side: sky, sun, hills, fence and a wooden table.
   // It hangs from the card's bottom edge, where the pot stands.
   const SCENE = (() => {
     let fence = "";
-    for (let i = 0; i < 11; i++) {
+    for (let i = -1; i < 12; i++) {
       const x = -4 + i * 23, y = 176 + (r2(i, 3) - 0.5) * 5;
       fence += `<path d="M${x} 246 V${f1(y + 8)} L${x + 7.5} ${f1(y)} L${x + 15} ${f1(y + 8)} V246 Z" fill="#FFFBEF"/><path d="M${x + 11.5} 246 V${f1(y + 5)} L${x + 15} ${f1(y + 8)} V246 Z" fill="#EADFC4"/>`;
     }
-    return `<svg class="dwa-scene dwa-bg" viewBox="0 0 236 314" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="dwaTomSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6E4E6"/><stop offset=".62" stop-color="#FBF0CB"/></linearGradient></defs>
-<rect y="-60" width="236" height="374" fill="url(#dwaTomSky)"/>
+    return `<svg class="dwa-fill dwa-bg" viewBox="-22 -22 280 358" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="dwaTomSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6E4E6"/><stop offset=".62" stop-color="#FBF0CB"/></linearGradient></defs>
+<rect x="-24" y="-60" width="284" height="400" fill="url(#dwaTomSky)"/>
 <circle cx="48" cy="96" r="36" fill="#FFF3B8" opacity=".6"/><circle cx="48" cy="96" r="22" fill="#FFE27A"/>
 <path d="M150 74 q2 -11 13 -10 q6 -11 18 -6 q11 -2 13 8 q10 0 10 8 Z M-10 58 q4 -8 12 -7 q8 -8 17 0 q9 0 9 7 Z" fill="#FFF" opacity=".75"/>
-<path d="M0 178 C40 142 88 146 128 170 C164 146 204 142 236 160 V250 H0 Z" fill="#CFE3AE"/><path d="M0 202 C46 176 96 184 140 196 C176 178 212 180 236 188 V250 H0 Z" fill="#B4D38F"/>
-<path d="M0 196 H236 V203 H0 Z M0 222 H236 V229 H0 Z" fill="#F1E7CD"/>${fence}
-<rect y="238" width="236" height="76" fill="#EBC993"/><path d="M0 238 H236 V241.5 H0 Z" fill="#F7DFB4"/><path d="M8 248 q22 1.5 48 0 M172 246.5 q26 -1.5 52 0 M186 254 q14 1 32 0 M196 296 q16 1.5 34 0 M150 306 q26 -1.5 58 0" fill="none" stroke="#D9B47C" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+<path d="M-24 200 C30 142 88 146 128 170 C164 146 214 138 260 168 V250 H-24 Z" fill="#CFE3AE"/><path d="M-24 212 C40 176 96 184 140 196 C176 178 222 180 260 192 V250 H-24 Z" fill="#B4D38F"/>
+<path d="M-24 196 H260 V203 H-24 Z M-24 222 H260 V229 H-24 Z" fill="#F1E7CD"/>${fence}
+<rect x="-24" y="238" width="284" height="100" fill="#EBC993"/><path d="M-24 238 H260 V241.5 H-24 Z" fill="#F7DFB4"/><path d="M8 248 q22 1.5 48 0 M172 246.5 q26 -1.5 52 0 M186 254 q14 1 32 0 M196 296 q16 1.5 34 0 M150 306 q26 -1.5 58 0" fill="none" stroke="#D9B47C" stroke-width="1.2" stroke-linecap="round"/></svg>`;
   })();
   const SHADOW = `<ellipse cx="100" cy="202" rx="50" ry="4.6" fill="#7A4A1E" fill-opacity="0.28"/>`;
 
@@ -172,7 +171,7 @@
   }
 
   // Closed badge (no chip, no backdrop): the same plant in small, with the
-  // current label on a dark pill. The host wraps it in the dwa-mini button.
+  // current label on a red pill. The host wraps it in the dwa-mini button.
   function mini(s, k) {
     const { clamp, out3, esc } = k;
     const { age, isFinal, pop } = finalOf(s, k);
