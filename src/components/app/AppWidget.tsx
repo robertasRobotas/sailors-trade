@@ -18,7 +18,7 @@ type WidgetPreviewProps = {
   currency?: string;
   /** "light" | "dark"; empty uses the preset's own look. */
   theme?: string;
-  /** "Remove background": draw the card without its background. */
+  /** "Background enabled" is off: draw the card without its background. */
   noBg?: boolean;
   /** Theme editor settings (title, colours) the storefront widget uses. */
   settings?: Record<string, string>;

@@ -4,6 +4,7 @@
   and curl one after another from the inner corner out, the eyeshadow
   deepens, and a mascara wand follows the lash being lifted. Tiers are ticks
   along the lash line. The closed badge is the same eye in small.
+  The background is painted to the card's edges, with the texts on top of it.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
 */
 (function () {
@@ -14,18 +15,18 @@
   const SERIF = "'Fraunces',Georgia,serif";
 
   const CSS = `
-.dwa-bf-lashes .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${BG};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-bf-lashes .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-bf-lashes .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-bf-lashes .dwa-confetti span{position:absolute}
+.dwa-bf-lashes .dwa-scene{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:24px;overflow:hidden}
 .dwa-bf-lashes .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-bf-lashes .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-bf-lashes .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-bf-lashes .dwa-x:hover{opacity:.7}
-.dwa-bf-lashes .dwa-stage{position:relative;width:208px;height:208px;border-radius:6px;overflow:hidden;background:#F8C9D4}
+.dwa-bf-lashes .dwa-stage{position:relative;width:208px;height:208px;margin:0 -2px}
 .dwa-bf-lashes .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-bf-lashes .dwa-paper{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(120,30,60,.14) .6px,transparent .9px),radial-gradient(rgba(120,30,60,.09) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
 .dwa-bf-lashes .dwa-next{position:absolute;left:156px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10.5px;line-height:16px;font-weight:700;color:#FFFFFF;background:${DARK};white-space:nowrap}
-.dwa-bf-lashes .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-bf-lashes .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-bf-lashes .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
 .dwa-bf-lashes .dwa-small{font-size:12px;line-height:1.4}
 /* The eye is wide, so the badge is drawn at 84px and shown 20% smaller. */
@@ -56,7 +57,9 @@
     });
     return d + " Z";
   };
-  const BACK = `<path d="${blob(100, 100, 88, 66, 71)}" fill="#FBDDE4" fill-opacity="0.9"/><path d="${blob(176, 176, 48, 38, 72)}" fill="#F2A9BC" fill-opacity="0.5"/>`;
+  // Painted to the card's edges, 236 x 314; it hangs from the bottom edge.
+  const layer = (art) => `<svg class="dwa-scene dwa-bg" viewBox="0 0 236 314" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  const SCENE = layer(`<rect y="-60" width="236" height="374" fill="#F8C9D4"/><path d="${blob(20, 22, 78, 52, 73)}" fill="#F2A9BC" fill-opacity="0.4"/><path d="${blob(116, 146, 104, 82, 71)}" fill="#FBDDE4" fill-opacity="0.9"/><path d="${blob(220, 222, 62, 48, 72)}" fill="#F2A9BC" fill-opacity="0.55"/><path d="M0 250 C52 262 92 238 140 244 C180 249 206 258 236 248 V314 H0 Z" fill="#EE9DB5"/><path d="M0 257 C52 269 92 245 140 251 C180 256 206 265 236 255 V314 H0 Z" fill="#FFEFF3"/>`);
   const STAR = "M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7 Z";
   const SP = [[20, 24, 1.2], [160, 26, 0.9], [192, 110, 0.6], [14, 176, 0.8], [60, 190, 0.5], [130, 192, 0.7], [12, 100, 0.45]];
   const SC = ["#F6C61E", "#FFFFFF", DARK];
@@ -159,18 +162,17 @@
     }
     const confetti = confettiAt(s, k, 10, 216, 90, 60, ["#C7386A", "#F8C9D4", "#FFFFFF", DARK, "#F6C61E", BG]);
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to reach <b style="color:${RED}">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">Fully lifted. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to reach <b style="color:#A8285A">${esc(s.next.label)} off</b></span>`
+      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#A8285A">Fully lifted. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage dwa-clear">
-  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true"><g class="dwa-bg">${BACK}</g>${stars}${hearts}<path d="M26 138 L26 133 M26 148 L26 153 M19 143 L14 143 M33 143 L38 143 M182 52 L182 48 M182 60 L182 64 M176 56 L172 56 M188 56 L192 56" fill="none" stroke="${DARK}" stroke-width="2" stroke-linecap="round"/><g transform="translate(100 104) scale(${(1.1 * pop).toFixed(4)}) translate(-104 -112)">${eye(s, k, false, extra)}</g></svg>
-  <div class="dwa-paper"></div>
+<div class="dwa-stage">
+  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true" style="overflow:visible">${stars}${hearts}<path d="M26 138 L26 133 M26 148 L26 153 M19 143 L14 143 M33 143 L38 143 M182 52 L182 48 M182 60 L182 64 M176 56 L172 56 M188 56 L192 56" fill="none" stroke="${DARK}" stroke-width="2" stroke-linecap="round"/><g transform="translate(100 104) scale(${(1.1 * pop).toFixed(4)}) translate(-104 -112)">${eye(s, k, false, extra)}</g></svg>
   ${nextTxt}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

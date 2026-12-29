@@ -3,7 +3,7 @@
   A cream rocket comes down tail first onto the moon as the cart grows. Each tier
   is a height on the scale at the right, the last one is the ground. Close to it
   the legs fold out and dust blows aside; at the top tier the rocket stands, its
-  flame goes out and a flag goes up. Taking things out of the cart lifts it again.
+  flame goes out and a white flag with the Earth on it goes up. Taking things out of the cart lifts it again.
   The mini badge is the same landing seen through a round window.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
 */
@@ -63,11 +63,14 @@
 <circle cx="0" cy="-30" r="5.2" fill="#7FC8F8" stroke="${INK}" stroke-width="1.6"/><path d="M-2.6 -31 Q-1.8 -33 0.4 -33.2" fill="none" stroke="#FFF" stroke-width="1.3" stroke-linecap="round"/>`;
   }
 
-  // A flag that grows out of the ground at 0,0 as `up` goes from 0 to 1.
+  const earth = (f, x, y, r) => `<g transform="translate(${x} ${y}) scale(${f(r / 14)})"><circle r="14" fill="#4FA3E3"/><path d="M-9 -9 Q-2 -14 3 -9 Q1 -4 -4 -3 Q-6 2 -11 0 Q-13 -5 -9 -9 Z M2 1 Q9 -3 12 2 Q10 9 4 11 Q0 6 2 1 Z" fill="#6CC08B"/><path d="M4 -13.4 A14 14 0 0 1 -6 12.6 A17 17 0 0 0 4 -13.4 Z" fill="${INK}" opacity=".16"/></g>`;
+
+  // A white flag with the Earth in the middle, that grows out of the ground at 0,0 as `up` goes from 0 to 1.
   function flag(f, t, up) {
     if (up <= 0) return "";
     const w = (n) => Math.sin(t * 0.004 + n) * 1.2;
-    return `<g transform="scale(1 ${f(up)})"><path d="M0 0 V-34" stroke="#8D95C4" stroke-width="2" stroke-linecap="round"/><path d="M0 -34 Q6 ${f(-37 + w(0))} 11 -34 T21 ${f(-34 + w(1))} V${f(-21 + w(1))} Q16 ${f(-18 + w(1))} 11 -21 T0 -21 Z" fill="${CORAL}" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+    const top = `M0 -40 Q7 ${f(-43 + w(0))} 14 -40 T28 ${f(-40 + w(1))}`;
+    return `<g transform="scale(1 ${f(up)})"><path d="M0 0 V-41" stroke="#8D95C4" stroke-width="2" stroke-linecap="round"/><path d="${top} V${f(-21 + w(1))} Q21 ${f(-18 + w(1))} 14 -21 T0 -21 Z" fill="#FFF" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>${earth(f, 14, f(-30.5 + w(0.5) * 0.4), 6.6)}</g>`;
   }
 
   // Dust blown aside under the flame, `power` 0..1.
@@ -80,8 +83,6 @@
     }
     return o;
   }
-
-  const earth = (f, x, y, r) => `<g transform="translate(${x} ${y}) scale(${f(r / 14)})"><circle r="14" fill="#4FA3E3"/><path d="M-9 -9 Q-2 -14 3 -9 Q1 -4 -4 -3 Q-6 2 -11 0 Q-13 -5 -9 -9 Z M2 1 Q9 -3 12 2 Q10 9 4 11 Q0 6 2 1 Z" fill="#6CC08B"/><path d="M4 -13.4 A14 14 0 0 1 -6 12.6 A17 17 0 0 0 4 -13.4 Z" fill="${INK}" opacity=".16"/></g>`;
 
   function confetti(s, k, x0, width, y0, n) {
     const age = s.burst ? s.burst.age : 1e9;
@@ -155,7 +156,7 @@
 <path d="M${SCALE} ${START - 4} V${GROUND}" stroke="#8D95C4" stroke-width="1.6" stroke-dasharray="1 5" stroke-linecap="round"/>${marks}
 <path d="M${SCALE - 4} ${f(y)} l-8 -4.6 v9.2 Z" fill="${GOLD}"/>
 <ellipse cx="${f(84 + F.drift * 0.5)}" cy="${GROUND + 1.5}" rx="${f(10 + 10 * F.down)}" ry="2.6" fill="${INK}" opacity="${f(0.1 + 0.3 * F.down)}"/>
-<g transform="translate(38 171)">${flag(f, s.t, F.flag)}</g>
+<g transform="translate(32 173)">${flag(f, s.t, F.flag)}</g>
 <g transform="translate(${f(84 + F.drift)} ${f(y + F.bob)}) rotate(${f(F.tilt)})">${rocket(f, s.t, F.legs, F.fire)}</g>
 <g transform="translate(84 ${GROUND})">${dust(f, s.t, F.dust)}</g></svg>${labels}</div>
 <div class="dwa-foot" style="opacity:${f(fade)};transform:translateY(${f(6 * (1 - out3(fade)))}px)">${foot}</div>
@@ -169,7 +170,7 @@
 <circle cx="42" cy="40" r="38.5" fill="${CREAM}" stroke="${INK}" stroke-width="1.4"/>
 <g clip-path="url(#${id})"><circle cx="42" cy="40" r="36" fill="${SKY}"/><g fill="#FFF"><circle cx="24" cy="38" r="1"/><circle cx="60" cy="20" r="1.2"/><circle cx="66" cy="42" r="1"/><circle cx="30" cy="13" r=".9"/></g>${earth(f, 20, 25, 7 - 2 * F.down)}
 <circle cx="42" cy="137" r="76" fill="#C9CDE6"/><ellipse cx="24" cy="68" rx="6" ry="2" fill="#9EA5CB"/><ellipse cx="60" cy="67" rx="5" ry="1.6" fill="#9EA5CB"/>
-<g transform="translate(20 64.5) scale(.62)">${flag(f, s.t, F.flag)}</g>
+<g transform="translate(17 65) scale(.56)">${flag(f, s.t, F.flag)}</g>
 <g transform="translate(${f(42 + F.drift * 0.35)} ${f(38 + F.down * 23.5 + F.bob * 0.5)}) rotate(${f(F.tilt)}) scale(.6)">${rocket(f, s.t, F.legs, F.fire)}</g>
 <g transform="translate(42 61.5) scale(.6)">${dust(f, s.t, F.dust)}</g></g></svg>
 <span class="dwa-conf">${confetti(s, k, 14, 56, 40, 24)}</span>

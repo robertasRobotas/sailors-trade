@@ -4,6 +4,7 @@
   grow and bloom one after another, and a tall blue flower spike is the gauge.
   Its tip climbs past one tick per tier; a butterfly joins half-way.
   The closed badge is the same meadow in small.
+  The background is painted to the card's edges, with the texts on top of it.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
 */
 (function () {
@@ -13,18 +14,18 @@
   const SERIF = "'Fraunces',Georgia,serif";
 
   const CSS = `
-.dwa-hg-stake .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${BG};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-hg-stake .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-hg-stake .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-hg-stake .dwa-confetti span{position:absolute}
+.dwa-hg-stake .dwa-scene{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:24px;overflow:hidden}
 .dwa-hg-stake .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-hg-stake .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-hg-stake .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-hg-stake .dwa-x:hover{opacity:.7}
-.dwa-hg-stake .dwa-stage{position:relative;width:208px;height:208px;border-radius:6px;overflow:hidden;background:#FCFAF3}
+.dwa-hg-stake .dwa-stage{position:relative;width:208px;height:208px;margin:0 -2px}
 .dwa-hg-stake .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-hg-stake .dwa-paper{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(70,60,30,.14) .6px,transparent .9px),radial-gradient(rgba(70,60,30,.09) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
 .dwa-hg-stake .dwa-next{position:absolute;left:177px;min-width:28px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10px;line-height:16px;font-weight:700;color:#FFFFFF;background:${BLUE};white-space:nowrap}
-.dwa-hg-stake .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-hg-stake .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-hg-stake .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
 .dwa-hg-stake .dwa-small{font-size:12px;line-height:1.4}
 .dwa-hg-stake .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;display:block;color:${INK}}
@@ -56,7 +57,20 @@
     });
     return d + " Z";
   };
-  const BACK = `<g class="dwa-bg"><path d="${blob(120, 60, 70, 46, 51)}" fill="#E4EEF8" fill-opacity="0.9"/><path d="${blob(70, 150, 76, 44, 52)}" fill="#EAF1DF" fill-opacity="0.9"/><path d="${blob(30, 60, 30, 26, 53)}" fill="#FBE9DC" fill-opacity="0.7"/></g><path d="M0 200 C50 197 150 198 208 200 L208 208 L0 208 Z" fill="#D7E2C4"/>`;
+  // Painted to the card's edges, 236 x 314; it hangs from the bottom edge.
+  const layer = (art) => `<svg class="dwa-scene dwa-bg" viewBox="0 0 236 314" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  const SCENE = (() => {
+    let tufts = "";
+    for (let i = 0; i < 30; i++) {
+      const x = i * 8.2 - 3, h = 7 + r2(i, 61) * 9, lean = (r2(i, 62) - 0.5) * 8;
+      tufts += `M${f(x)} 249 Q${f(x + 1)} ${f(247 - h * 0.6)} ${f(x + 2 + lean)} ${f(247 - h)} Q${f(x + 5)} ${f(247 - h * 0.5)} ${f(x + 5.5)} 249 Z `;
+    }
+    return layer(`<defs><linearGradient id="dwaStakeSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFDDF2"/><stop offset=".7" stop-color="#F3F6E2"/></linearGradient></defs><rect y="-60" width="236" height="374" fill="url(#dwaStakeSky)"/>
+<path d="M22 72 q2 -10 13 -9 q7 -11 19 -5 q11 -2 13 7 q10 0 10 7 Z M150 52 q3 -8 12 -7 q7 -8 16 -1 q9 0 10 8 Z" fill="#FFF" opacity=".85"/>
+<path d="M0 196 C44 166 92 172 132 190 C170 170 206 168 236 180 V250 H0 Z" fill="#DCEBC6"/><path d="M0 220 C50 200 104 204 146 216 C182 204 212 206 236 212 V250 H0 Z" fill="#CBE0AE"/>
+<path d="${tufts}" fill="#A6C789"/><rect y="246" width="236" height="68" fill="#C3DDA0"/><path d="M12 306 q20 -3 44 0 M150 302 q30 -4 70 0 M176 256 q20 -2 42 0" fill="none" stroke="#A9CB86" stroke-width="1.6" stroke-linecap="round"/>`);
+  })();
+  const GROUND = `<path d="M0 200 C50 197 150 198 208 200 L208 208 L0 208 Z" fill="#C3DDA0"/>`;
 
   // Ground y, the gauge spike (x, full height) and the fixed stems:
   // [x, height, lean, start, speed, leaves [[at, side, length]]].
@@ -148,7 +162,7 @@
     let ticks = "";
     s.tiers.forEach((x) => {
       const ty = sy(x.y);
-      ticks += `<path d="M${x.next ? 165 : 168} ${f(ty)} L174 ${f(ty)}" fill="none" stroke="${x.reached ? BLUE : x.next ? INK : "#B9B8A6"}" stroke-width="${x.reached ? 2.2 : x.next ? 1.8 : 1.3}" stroke-linecap="round"/>`;
+      ticks += `<path d="M${x.next ? 165 : 168} ${f(ty)} L174 ${f(ty)}" fill="none" stroke="${x.reached ? BLUE : x.next ? INK : "#8A9DA8"}" stroke-width="${x.reached ? 2.2 : x.next ? 1.8 : 1.3}" stroke-linecap="round"/>`;
     });
     let nextTxt = "";
     if (s.next) {
@@ -161,18 +175,17 @@
     const fly = `<g transform="translate(${f(fx)} ${f(fy)}) rotate(${f(Math.cos(t * 0.0007) * 20)})" opacity="${fo.toFixed(2)}"><path d="M0 0 L-5 -4.6 Q-7 -1 -4 1.6 Z" fill="#F2B632" transform="scale(${flap} 1)"/><path d="M0 0 L5 -4.6 Q7 -1 4 1.6 Z" fill="#F6C940" transform="scale(${flap} 1)"/><path d="M0 -2 L0 2.4" stroke="#3A2A22" stroke-width="0.9" stroke-linecap="round"/></g>`;
     const confetti = confettiAt(s, k, 10, 216, 90, 60, ["#5B86D6", "#E8503A", "#F6C940", "#F08DB0", "#6E9A63", BG]);
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to grow to <b style="color:${BLUE}">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${BLUE}">Full bloom. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to grow to <b style="color:#2B4590">${esc(s.next.label)} off</b></span>`
+      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#2B4590">Full bloom. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage dwa-clear">
-  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true">${BACK}${ticks}${meadow(s, k)}${fly}</svg>
-  <div class="dwa-paper"></div>
+<div class="dwa-stage">
+  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true" style="overflow:visible">${GROUND}${ticks}${meadow(s, k)}${fly}</svg>
   ${nextTxt}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

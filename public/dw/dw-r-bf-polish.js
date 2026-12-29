@@ -4,6 +4,7 @@
   strokes from the cuticle to the tip as the cart grows; the brush rides the
   wet edge and leaves once the top tier is in. Tiers are ticks beside the
   nail. The closed badge is the same finger in small.
+  The background is painted to the card's edges, with the texts on top of it.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
 */
 (function () {
@@ -14,18 +15,18 @@
   const SERIF = "'Fraunces',Georgia,serif";
 
   const CSS = `
-.dwa-bf-polish .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${BG};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-bf-polish .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-bf-polish .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-bf-polish .dwa-confetti span{position:absolute}
+.dwa-bf-polish .dwa-scene{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:24px;overflow:hidden}
 .dwa-bf-polish .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-bf-polish .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-bf-polish .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-bf-polish .dwa-x:hover{opacity:.7}
-.dwa-bf-polish .dwa-stage{position:relative;width:208px;height:208px;border-radius:6px;overflow:hidden;background:#F7A8C4}
+.dwa-bf-polish .dwa-stage{position:relative;width:208px;height:208px;margin:0 -2px}
 .dwa-bf-polish .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-bf-polish .dwa-paper{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(120,30,60,.14) .6px,transparent .9px),radial-gradient(rgba(120,30,60,.09) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
 .dwa-bf-polish .dwa-next{position:absolute;left:156px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10.5px;line-height:16px;font-weight:700;color:#FFFFFF;background:${DARK};white-space:nowrap}
-.dwa-bf-polish .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-bf-polish .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-bf-polish .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
 .dwa-bf-polish .dwa-small{font-size:12px;line-height:1.4}
 .dwa-bf-polish .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;display:block;color:${INK}}
@@ -55,9 +56,13 @@
     });
     return d + " Z";
   };
-  const BACK = `<path d="${blob(94, 90, 84, 70, 61)}" fill="#F9BBD1" fill-opacity="0.9"/><path d="${blob(170, 170, 50, 40, 62)}" fill="#F291B4" fill-opacity="0.55"/>`;
+  // Painted to the card's edges, 236 x 314; it hangs from the bottom edge.
+  const layer = (art) => `<svg class="dwa-scene dwa-bg" viewBox="0 0 236 314" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  const SCENE = layer(`<rect y="-60" width="236" height="374" fill="#F7A8C4"/><path d="${blob(214, 30, 74, 60, 63)}" fill="#F291B4" fill-opacity="0.45"/><path d="${blob(108, 138, 96, 84, 61)}" fill="#F9BBD1" fill-opacity="0.9"/><path d="${blob(212, 224, 66, 50, 62)}" fill="#F291B4" fill-opacity="0.55"/><path d="${blob(6, 214, 44, 40, 64)}" fill="#F291B4" fill-opacity="0.4"/>`);
+  // The cushion the finger rests on; the texts at the bottom are on it.
+  const FRONT = layer(`<path d="M0 238 C46 226 84 250 128 243 C172 236 204 230 236 240 V314 H0 Z" fill="#F07FA8"/><path d="M0 246 C46 234 84 258 128 251 C172 244 204 238 236 248 V314 H0 Z" fill="#FFE9F0"/>`);
   const STAR = "M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7 Z";
-  const SP = [[30, 34, 1.3], [166, 26, 0.9], [182, 64, 0.6], [22, 96, 0.7], [40, 150, 0.5], [170, 186, 0.8], [154, 110, 0.45]];
+  const SP = [[30, 34, 1.3], [166, 26, 0.9], [182, 64, 0.6], [22, 96, 0.7], [40, 150, 0.5], [172, 168, 0.8], [154, 110, 0.45]];
   const NAIL = "M66 136 Q66 151 94 151 Q122 151 122 136 L122 86 Q122 52 94 45 Q66 52 66 86 Z";
 
   // Paint line: y 152 at the cuticle ($0) up to y 43 at the tip (top tier).
@@ -158,18 +163,17 @@
       ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to reach <b style="color:${RED}">${esc(s.next.label)} off</b></span>`
       : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">Fully painted. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage dwa-clear">
-  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true"><g class="dwa-bg">${BACK}</g>${stars}${ticks}<g transform="translate(94 208) scale(${pop.toFixed(4)}) translate(-94 -208)">${hand(s, k, age, false)}</g></svg>
-  <div class="dwa-paper"></div>
+<div class="dwa-stage">
+  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true" style="overflow:visible">${stars}${ticks}<g transform="translate(94 208) scale(${pop.toFixed(4)}) translate(-94 -208)">${hand(s, k, age, false)}</g></svg>
   ${nextTxt}
 </div>
-<div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>
+${FRONT}<div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>
 </div>`;
   }
 

@@ -1,31 +1,33 @@
 /*
   Renderer: hg-tomato ("Ripen the tomatoes" theme of the Home & garden widget).
-  A watercolour tomato plant in a terracotta pot. The plant grows with the
+  A tomato plant in a terracotta pot. The plant grows with the
   cart, its tomatoes ripen from the bottom up, and a ladybug climbs the cane
-  past one tick per tier. The closed badge is the same plant in small.
+  past one tick per tier. The garden behind it is painted to the card's edges,
+  with the texts on top of it. The closed badge is the same plant in small.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
 */
 (function () {
   const INK = "#1F2A18";
   const BG = "#FBF5E6";
-  const RED = "#C9351F";
+  const RED = "#A82A14";
   const SERIF = "'Fraunces',Georgia,serif";
 
+  // The open card is 15% smaller than the host's usual .85, so its small texts are drawn larger.
   const CSS = `
-.dwa-hg-tomato .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${BG};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-hg-tomato .dwa-card{zoom:.7225;position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-hg-tomato .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-hg-tomato .dwa-confetti span{position:absolute}
+.dwa-hg-tomato .dwa-scene{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:24px;overflow:hidden}
 .dwa-hg-tomato .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-hg-tomato .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-hg-tomato .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-hg-tomato .dwa-x:hover{opacity:.7}
-.dwa-hg-tomato .dwa-stage{position:relative;width:208px;height:208px;border-radius:6px;overflow:hidden;background:#FCF9F0}
+.dwa-hg-tomato .dwa-stage{position:relative;width:208px;height:208px;margin:0 -2px}
 .dwa-hg-tomato .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-hg-tomato .dwa-paper{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(70,50,20,.16) .6px,transparent .9px),radial-gradient(rgba(70,50,20,.1) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
-.dwa-hg-tomato .dwa-next{position:absolute;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10.5px;line-height:16px;font-weight:700;color:${INK};background:#F7D774;box-shadow:0 1px 0 rgba(120,80,10,.25);white-space:nowrap}
-.dwa-hg-tomato .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-hg-tomato .dwa-next{position:absolute;min-width:32px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:12px;line-height:18px;font-weight:700;color:${INK};background:#F7D774;box-shadow:0 1px 0 rgba(120,80,10,.25);white-space:nowrap}
+.dwa-hg-tomato .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-hg-tomato .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
-.dwa-hg-tomato .dwa-small{font-size:12px;line-height:1.4}
+.dwa-hg-tomato .dwa-small{font-size:14px;line-height:1.35}
 .dwa-hg-tomato .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;display:block;color:${INK}}
 .dwa-hg-tomato .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-hg-tomato .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;font-family:${SERIF};font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG};white-space:nowrap}
@@ -39,23 +41,23 @@
     return v - Math.floor(v);
   };
   const f1 = (v) => v.toFixed(1);
-  // Soft watercolour blobs behind the plant (fixed shapes).
-  const blob = (cx, cy, rx, ry, seed) => {
-    const n = 12, pts = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2, w = 1 + (r2(i, seed) - 0.5) * 0.22;
-      pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
+  // The garden, 236 x 314, drawn once: sky, sun, hills, fence and a wooden table.
+  // It hangs from the card's bottom edge, where the pot stands.
+  const SCENE = (() => {
+    let fence = "";
+    for (let i = 0; i < 11; i++) {
+      const x = -4 + i * 23, y = 176 + (r2(i, 3) - 0.5) * 5;
+      fence += `<path d="M${x} 246 V${f1(y + 8)} L${x + 7.5} ${f1(y)} L${x + 15} ${f1(y + 8)} V246 Z" fill="#FFFBEF"/><path d="M${x + 11.5} 246 V${f1(y + 5)} L${x + 15} ${f1(y + 8)} V246 Z" fill="#EADFC4"/>`;
     }
-    const m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-    const s0 = m(pts[n - 1], pts[0]);
-    let d = "M" + f1(s0[0]) + " " + f1(s0[1]);
-    pts.forEach((p, i) => {
-      const q = m(p, pts[(i + 1) % n]);
-      d += " Q" + f1(p[0]) + " " + f1(p[1]) + " " + f1(q[0]) + " " + f1(q[1]);
-    });
-    return d + " Z";
-  };
-  const BACK = `<g class="dwa-bg"><path d="${blob(92, 86, 74, 70, 41)}" fill="#EFF4DC" fill-opacity="0.9"/><path d="${blob(150, 170, 44, 30, 42)}" fill="#FBE6D4" fill-opacity="0.7"/><path d="M24 40 h0.100 M40 22 h0.100 M172 34 h0.100 M184 150 h0.100 M30 120 h0.100 M18 170 h0.100 M166 96 h0.100 M46 60 h0.100 M190 70 h0.100 M158 186 h0.100" fill="none" stroke="#C9603A" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/><path d="M32 82 h0.100 M178 118 h0.100 M22 144 h0.100 M162 20 h0.100 M52 30 h0.100" fill="none" stroke="#6CA653" stroke-opacity="0.55" stroke-width="2.400" stroke-linecap="round"/></g><path d="M14 203 C60 198 150 199 196 204 L196 208 L14 208 Z" fill="#E7C9A2" fill-opacity="0.8"/>`;
+    return `<svg class="dwa-scene dwa-bg" viewBox="0 0 236 314" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="dwaTomSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6E4E6"/><stop offset=".62" stop-color="#FBF0CB"/></linearGradient></defs>
+<rect y="-60" width="236" height="374" fill="url(#dwaTomSky)"/>
+<circle cx="48" cy="96" r="36" fill="#FFF3B8" opacity=".6"/><circle cx="48" cy="96" r="22" fill="#FFE27A"/>
+<path d="M150 74 q2 -11 13 -10 q6 -11 18 -6 q11 -2 13 8 q10 0 10 8 Z M-10 58 q4 -8 12 -7 q8 -8 17 0 q9 0 9 7 Z" fill="#FFF" opacity=".75"/>
+<path d="M0 178 C40 142 88 146 128 170 C164 146 204 142 236 160 V250 H0 Z" fill="#CFE3AE"/><path d="M0 202 C46 176 96 184 140 196 C176 178 212 180 236 188 V250 H0 Z" fill="#B4D38F"/>
+<path d="M0 196 H236 V203 H0 Z M0 222 H236 V229 H0 Z" fill="#F1E7CD"/>${fence}
+<rect y="238" width="236" height="76" fill="#EBC993"/><path d="M0 238 H236 V241.5 H0 Z" fill="#F7DFB4"/><path d="M8 248 q22 1.5 48 0 M172 246.5 q26 -1.5 52 0 M186 254 q14 1 32 0 M196 296 q16 1.5 34 0 M150 306 q26 -1.5 58 0" fill="none" stroke="#D9B47C" stroke-width="1.2" stroke-linecap="round"/></svg>`;
+  })();
+  const SHADOW = `<ellipse cx="100" cy="202" rx="50" ry="4.6" fill="#7A4A1E" fill-opacity="0.28"/>`;
 
   // Tomatoes [x, y, r], stem points, branch and truss attach points.
   const TOM = [[66, 150, 7.5], [79, 137, 6.5], [117, 135, 7.2], [60, 115, 7], [74, 105, 6], [122, 102, 6.6], [108, 84, 6], [70, 76, 5.6], [84, 58, 5]];
@@ -148,22 +150,21 @@
     let nextTxt = "";
     if (s.next) {
       const np = cane(uOf(s.tiers[s.index + 1].y));
-      nextTxt = `<span class="dwa-next" style="left:${f1(np[0] + 10)}px;top:${f1(np[1] - 8)}px">${esc(s.next.label)}</span>`;
+      nextTxt = `<span class="dwa-next" style="left:${f1(np[0] + 10)}px;top:${f1(np[1] - 9)}px">${esc(s.next.label)}</span>`;
     }
     const confetti = confettiAt(s, k, 10, 216, 90, 60, ["#E0402E", "#EE8A3A", "#F4D03F", "#6CA653", "#C9603A", BG]);
     const foot = s.next
       ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to ripen to <b style="color:${RED}">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">All ripe. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">All ripe. Maxed out</span><span class="dwa-small" style="font-size:13px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage dwa-clear">
-  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true">${BACK}<g transform="translate(92 200) scale(${pop.toFixed(4)}) translate(-92 -200)">${plant(s, k, pop)}</g></svg>
-  <div class="dwa-paper"></div>
+<div class="dwa-stage">
+  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true" style="overflow:visible">${SHADOW}<g transform="translate(92 200) scale(${pop.toFixed(4)}) translate(-92 -200)">${plant(s, k, pop)}</g></svg>
   ${nextTxt}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

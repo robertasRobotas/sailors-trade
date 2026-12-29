@@ -388,7 +388,7 @@
     // Merchant-picked theme: the preset maps it to renderer options, and
     // optionally to a different renderer (one file per look, loaded on demand).
     const theme = root.getAttribute("data-theme") || "";
-    // "Remove background" doesn't apply where the background is part of the drawing.
+    // The background can't be switched off where the background is part of the drawing.
     if (preset.keepBackground) root.removeAttribute("data-nobg");
     const themeDef = (preset.themes && preset.themes[theme]) || {};
     const settings = parseJson(root.getAttribute("data-settings"), {});
@@ -523,7 +523,7 @@
       "[data-dwa-close]{cursor:pointer}" +
       // Every open card is shown 15% smaller than it is drawn. The closed badge is not.
       ".dwa .dwa-card{zoom:.85}" +
-      // Merchant option "Remove background": only the drawing and text stay.
+      // Merchant option "Background enabled" switched off: only the drawing and text stay.
       "[data-dw-root][data-nobg] .dwa-card{background:transparent!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}" +
       "[data-dw-root][data-nobg] .dwa-card::before,[data-dw-root][data-nobg] .dwa-card::after{display:none!important}" +
       // A drawing in its own box opts in with .dwa-clear: the box, its paper grain and

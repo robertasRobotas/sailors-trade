@@ -146,8 +146,8 @@ export function WidgetDemo({ widget }: { widget: AppWidget }) {
             )}
             {!widget.keepBackground && (
               <label>
-                <input type="checkbox" checked={noBg} onChange={(e) => change(() => setNoBg(e.target.checked))} />
-                Remove the widget&apos;s background
+                <input type="checkbox" checked={!noBg} onChange={(e) => change(() => setNoBg(!e.target.checked))} />
+                Background enabled
               </label>
             )}
           </div>

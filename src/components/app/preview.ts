@@ -148,7 +148,7 @@ export async function buildPreviewDocument(opts: {
   cart: number;
   currency?: string;
   theme?: string;
-  /** "Remove background": the card is drawn without its background. */
+  /** "Background enabled" is off: the card is drawn without its background. */
   noBg?: boolean;
   /** Page colour behind the widget; "transparent" lets the host page show through. */
   backdrop?: string;
