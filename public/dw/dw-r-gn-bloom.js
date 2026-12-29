@@ -29,6 +29,13 @@
 .dwa-gn-bloom .dwa-stage{position:relative;width:208px;height:176px;border-radius:6px;overflow:hidden;background:#6F9FD8}
 .dwa-gn-bloom .dwa-stage>svg{position:absolute;left:0;top:0}
 .dwa-gn-bloom .dwa-grain{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(70,50,20,.22) .6px,transparent .9px),radial-gradient(rgba(70,50,20,.14) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+/* "Remove background" takes the blue sky, far hills and paper grain too. The sun
+   and clouds stay; cream clouds would vanish on a white page, so they turn pale
+   blue, and they fade out at the sides instead of being cut off. */
+[data-dw-root][data-nobg] .dwa-gn-bloom .dwa-stage{background:transparent}
+[data-dw-root][data-nobg] .dwa-gn-bloom .dwa-far,[data-dw-root][data-nobg] .dwa-gn-bloom .dwa-grain{display:none}
+[data-dw-root][data-nobg] .dwa-gn-bloom .dwa-clouds{mask:url(#dwa-gn-bloom-fade)}
+[data-dw-root][data-nobg] .dwa-gn-bloom .dwa-clouds path{fill:#C5DAF1}
 .dwa-gn-bloom .dwa-lbl{position:absolute;left:8px;min-width:30px;box-sizing:border-box;padding:0 2px;height:14px;border-radius:7px;text-align:center;font-size:10.5px;line-height:14px;font-weight:700;color:${INK};white-space:nowrap}
 .dwa-gn-bloom .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-gn-bloom .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1}
@@ -187,9 +194,10 @@ ${blossoms}`;
 </div>
 <div class="dwa-stage">
   <svg width="208" height="176" viewBox="0 0 208 176">
+<defs><linearGradient id="dwa-gn-bloom-edge"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".14" stop-color="#fff"/><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="dwa-gn-bloom-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="208" height="176"><rect width="208" height="176" fill="url(#dwa-gn-bloom-edge)"/></mask></defs>
 <circle cx="${f(22 + 164 * fr)}" cy="${f(66 - 44 * Math.sin(Math.PI * Math.min(1, fr * 0.9)))}" r="12" fill="#F7D774"/>
-<g transform="translate(${f((t * 0.004) % 250)} 0)"><path d="M-40 34 C-30 24 -8 24 0 31 C10 27 26 30 30 36 C10 40 -22 40 -40 34 Z" fill="#F8EEDC"/><path d="M96 20 C104 13 122 13 130 19 C138 16 150 19 152 24 C134 27 108 27 96 20 Z" fill="#F8EEDC"/></g>
-<path d="M0 98 C18 80 42 82 58 92 C76 70 118 72 136 90 C158 76 190 80 208 94 L208 150 L0 150 Z" fill="#F8EEDC"/>
+<g class="dwa-clouds"><g transform="translate(${f((t * 0.004) % 250)} 0)"><path d="M-40 34 C-30 24 -8 24 0 31 C10 27 26 30 30 36 C10 40 -22 40 -40 34 Z" fill="#F8EEDC"/><path d="M96 20 C104 13 122 13 130 19 C138 16 150 19 152 24 C134 27 108 27 96 20 Z" fill="#F8EEDC"/></g></g>
+<path class="dwa-far" d="M0 98 C18 80 42 82 58 92 C76 70 118 72 136 90 C158 76 190 80 208 94 L208 150 L0 150 Z" fill="#F8EEDC"/>
 ${birds}<path d="${bush}" fill="#E8744F"/>
 <path d="${hill}" fill="#A9B870"/>
 <path d="M12 169 C50 163 92 165 130 171 M120 166 C150 162 178 163 200 167" fill="none" stroke="#F8EEDC" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
@@ -246,6 +254,13 @@ ${backTrees}${lines}<g transform="${treeTf}">${tree(g, k)}</g>${bits}
       minGap: 15,
       // The tree sways and the clouds drift all the time.
       idleMs: 120,
+      // The tree rises at a steady pace, 7s from sapling to full size, and
+      // eases out at the end. Plain easing made most of the growth a jump.
+      step: (shown, target, dt, max) => {
+        const left = target - shown, cap = (max * dt) / 7000;
+        const v = shown + Math.max(-cap, Math.min(cap, left * Math.min(1, dt / 600)));
+        return Math.abs(target - v) < 0.002 * max ? target : v;
+      },
       render,
       mini,
       pill: () => ({ fill: "#4E8F4A", text: INK }),

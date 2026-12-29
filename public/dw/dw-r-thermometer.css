@@ -115,20 +115,20 @@
   display: none;
 }
 
-/* The card is drawn at 144px and shown at 75%. The parts are scaled, not the
+/* The card is drawn at 144px and shown at 64%. The parts are scaled, not the
    card itself, so its position and dragging keep working in real pixels. */
-@supports (zoom: 0.75) {
+@supports (zoom: 0.64) {
   .discount-thermometer-widget.dtg:not(.is-minimized) {
-    width: 108px;
-    padding: 10px 9px;
-    border-radius: 27px;
-    gap: 6px;
+    width: 92px;
+    padding: 8.5px 7.5px;
+    border-radius: 23px;
+    gap: 5px;
   }
   .dtg > .dtg-head,
   .dtg > .dtg-scale,
   .dtg > .dtg-foot,
   .dtg > .watermark {
-    zoom: 0.75;
+    zoom: 0.6375;
   }
 }
 

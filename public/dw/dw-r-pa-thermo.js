@@ -112,7 +112,7 @@
     let ticks = "";
     s.tiers.forEach((x) => {
       const ty = f(Y0 - x.y);
-      ticks += `<path d="M${x.next ? 134 : 137} ${ty} L146 ${ty}" fill="none" stroke="${x.reached ? ACC : x.next ? "#3A2616" : "#FFFFFF"}" stroke-width="${x.reached ? 2.6 : x.next ? 2.2 : 1.7}" stroke-linecap="round"/>`;
+      ticks += `<path ${x.reached || x.next ? "" : 'class="dwa-pale" '}d="M${x.next ? 134 : 137} ${ty} L146 ${ty}" fill="none" stroke="${x.reached ? ACC : x.next ? "#3A2616" : "#FFFFFF"}" stroke-width="${x.reached ? 2.6 : x.next ? 2.2 : 1.7}" stroke-linecap="round"/>`;
     });
     const nx = s.tiers.find((x) => x.next);
     const nextTxt = nx ? `<span class="dwa-next" style="top:${f(Y0 - nx.y - 8)}px">${esc(nx.label)}</span>` : "";
@@ -128,11 +128,11 @@
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage">
+<div class="dwa-stage dwa-clear">
   <svg width="208" height="208" viewBox="0 0 208 208">
-    <path d="${WASH[0]}" fill="#BFE3DC" fill-opacity="0.9"/>
+    <g class="dwa-bg"><path d="${WASH[0]}" fill="#BFE3DC" fill-opacity="0.9"/>
     <path d="${WASH[1]}" fill="#7DBDB2" fill-opacity="0.5"/>
-    ${PAWS}
+    ${PAWS}</g>
     <path d="M0 196 Q60 190 120 194 Q170 197 208 192 L208 208 L0 208 Z" fill="#6FAE9F"/>
     ${stars}
     ${ticks}

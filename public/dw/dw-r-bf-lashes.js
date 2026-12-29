@@ -167,8 +167,8 @@
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage">
-  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true">${BACK}${stars}${hearts}<path d="M26 138 L26 133 M26 148 L26 153 M19 143 L14 143 M33 143 L38 143 M182 52 L182 48 M182 60 L182 64 M176 56 L172 56 M188 56 L192 56" fill="none" stroke="${DARK}" stroke-width="2" stroke-linecap="round"/><g transform="translate(100 104) scale(${(1.1 * pop).toFixed(4)}) translate(-104 -112)">${eye(s, k, false, extra)}</g></svg>
+<div class="dwa-stage dwa-clear">
+  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true"><g class="dwa-bg">${BACK}</g>${stars}${hearts}<path d="M26 138 L26 133 M26 148 L26 153 M19 143 L14 143 M33 143 L38 143 M182 52 L182 48 M182 60 L182 64 M176 56 L172 56 M188 56 L192 56" fill="none" stroke="${DARK}" stroke-width="2" stroke-linecap="round"/><g transform="translate(100 104) scale(${(1.1 * pop).toFixed(4)}) translate(-104 -112)">${eye(s, k, false, extra)}</g></svg>
   <div class="dwa-paper"></div>
   ${nextTxt}
 </div>

@@ -45,7 +45,7 @@
         <div class="dtg-ticks"></div>
         <div class="dtg-bulb">
           <span class="dtg-bulb-pct dtg-num">0%</span>
-          <span class="dtg-bulb-sub">OFF NOW</span>
+          <span class="dtg-bulb-sub">OFF</span>
         </div>
       </div>
       <div class="dtg-foot" aria-live="polite"><div class="dtg-foot-inner"></div></div>
@@ -300,7 +300,7 @@
         // Only free shipping so far: a truck, and "SHIPPING" until it is reached.
         const isShipping = p.current ? !/\d/.test(now) : ctx.shippingOnly;
         subEl.innerHTML = !isShipping
-          ? /%$/.test(now) ? "OFF NOW" : ctx.reward(`${now} off`).replace(/^[\d.]+% off/, "OFF")
+          ? /%$/.test(now) ? "OFF" : ctx.reward(`${now} off`).replace(/^[\d.]+% off/, "OFF")
           : p.current ? "FREE NOW" : "SHIPPING";
       }
       rows.forEach(({ row }, i) => {

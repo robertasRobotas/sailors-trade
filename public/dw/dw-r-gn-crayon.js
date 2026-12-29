@@ -1,7 +1,7 @@
 /*
   Renderer: gn-crayon ("Crayon" thermometer, card plus mini badge).
-  Hand-drawn thermometer with a face on a crayon-blue card; lines "boil" a
-  few times a second, the face gets excited on each new tier, the current
+  Hand-drawn thermometer with a face on a crayon-blue card; lines "boil" about
+  twice a second, the face gets excited on each new tier, the current
   label sits on a yellow blob and the next one gets a scribbled circle.
   The closed badge is the bulb's face inside a ring of one arc per tier.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
@@ -13,10 +13,15 @@
   const HEAT = [[0, [74, 140, 255]], [0.35, [150, 96, 240]], [0.65, [240, 80, 138]], [0.85, [240, 80, 50]], [1, [226, 46, 34]]];
 
   const CSS = `
+/* The open card is drawn at 65%; 65px here is the host's 42px badge centre. */
+.dwa-gn-crayon .dwa-body{zoom:.65;transform-origin:calc(100% - 65px) calc(100% - 65px)}
+.dwa-gn-crayon.dw-left .dwa-body{transform-origin:65px calc(100% - 65px)}
 .dwa-gn-crayon .dwa-card{position:relative;width:164px;box-sizing:border-box;padding:12px 14px 16px;border-radius:34px 28px 36px 30px;background-color:#1D3FB8;background-image:radial-gradient(rgba(255,255,255,.09) 1px,transparent 1.3px),radial-gradient(rgba(0,0,30,.18) 1px,transparent 1.4px),radial-gradient(rgba(255,255,255,.05) 2px,transparent 2.5px);background-size:5px 5px,7px 7px,17px 17px;background-position:0 0,2px 3px,5px 9px;box-shadow:0 18px 40px rgba(20,30,90,.28);display:flex;flex-direction:column;align-items:center;gap:4px;color:${PAPER};font-family:Gaegu,'Comic Sans MS',cursive}
 .dwa-gn-crayon .dwa-head{width:100%;display:flex;align-items:center;justify-content:space-between}
 .dwa-gn-crayon .dwa-now{display:flex;align-items:baseline;gap:4px;padding-left:4px;transform-origin:left center}
 .dwa-gn-crayon .dwa-x{width:32px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center}
+.dwa-gn-crayon .dwa-x{position:relative}
+.dwa-gn-crayon .dwa-x::after{content:"";position:absolute;inset:-8px}
 .dwa-gn-crayon .dwa-x:hover{background:rgba(255,255,255,.12)}
 .dwa-gn-crayon .dwa-tube{position:relative;width:112px}
 .dwa-gn-crayon .dwa-tube>svg{position:absolute;left:0;top:0;overflow:visible}
@@ -29,7 +34,10 @@
 .dwa-gn-crayon .dwa-confetti span{position:absolute}
 .dwa-gn-crayon .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-gn-crayon .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-gn-crayon .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#1E1E2A;color:#fff;text-align:center;font-family:system-ui,sans-serif;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px #fff;white-space:nowrap}
+.dwa-gn-crayon .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#1E1E2A;color:#fff;text-align:center;font-family:system-ui,sans-serif;font-size:11px;font-weight:600;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px #fff;white-space:nowrap}
+/* The badge is round: pull the small x in from the corner to the ring. */
+.dwa.dwa-gn-crayon .dw-dismiss{top:2px;right:2px}
+.dwa.dwa-gn-crayon.dw-left .dw-dismiss{right:auto;left:2px}
 `;
 
   // The thermometer drawing (tube, liquid, ticks, bulb, face) in the card's
@@ -37,7 +45,8 @@
   function scene(s, k) {
     const { f, clamp, smooth } = k;
     const t = s.t;
-    const seed = Math.floor(t / 120) % 4;
+    // Slow on purpose: a faster wobble distracts from the shop.
+    const seed = Math.floor(t / 400) % 4;
     const jit = (i, j, a) => (k.rnd(i, j, seed) - 0.5) * 2 * a;
     const circlePts = (cx, cy, rx, ry, n, amp, j, turns, start) =>
       Array.from({ length: n }, (_, i) => {
@@ -74,7 +83,7 @@
     const lq = [];
     for (let i = 0; i <= 6; i++) {
       const xx = 54 + i * 20 / 6;
-      lq.push([xx, fillTop + Math.sin(xx * 0.55 + t * 0.006) * 1.4 + jit(i, 31, 0.6)]);
+      lq.push([xx, fillTop + Math.sin(xx * 0.55 + t * 0.002) * 1.4 + jit(i, 31, 0.6)]);
     }
     const liquid = smooth([...lq, [74 + jit(1, 32, 0.6), bulbY + 2], [54 + jit(2, 32, 0.6), bulbY + 2]], true);
     const shine = "M57.5 " + f(fillTop + 8) + " L57.5 " + f(Math.max(fillTop + 9, H - 20));
@@ -196,7 +205,7 @@
     const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
     const foot = s.next
       ? `<span style="font-size:23px;font-weight:700;line-height:1">${esc(s.money(s.remaining))}</span><span style="font-size:${/^\d+(\.\d+)?%$/.test(s.next.label) ? 15 : 12}px;font-weight:700;line-height:1.1;white-space:nowrap">more for <span style="color:#C7281A">${esc(s.next.label)} off!</span></span>`
-      : `<span style="font-size:21px;font-weight:700;line-height:1;color:#C7281A">maxed out!</span><span style="font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap">best price unlocked</span>`;
+      : `<span style="font-size:13.5px;font-weight:700;line-height:1.15;color:#C7281A;white-space:nowrap">Best unlocked!</span><span style="font-size:13.5px;font-weight:700;line-height:1.15">Add more ${/\d/.test(s.current.label) ? `at ${esc(s.current.label)}\u00a0off` : "with free\u00a0shipping"}.</span>`;
     const svgH = bulbY + 36;
 
     // Too narrow for "Unlock free shipping": the host draws a truck for a bare "0%".
@@ -248,9 +257,13 @@
       }
     }
     const pop = hot ? (1 + 0.25 * Math.sin(Math.PI * clamp(age / 520))) * 0.5 + 0.5 : 1;
+    // "10% off"; free shipping stays bare so the host draws a truck.
+    const raw = s.current ? s.current.label : "0%";
+    const pct = s.current || s.tiers.some((x) => x.discount) ? /^[\d.]+%/.exec(raw) : null;
+    const label = pct ? `${pct[0]} off` : raw;
     return `<span class="dwa-mbadge" style="transform:scale(${pop.toFixed(3)})">
 <svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true">${seg}<g transform="translate(0.6 ${f(38 - bulbY * 0.585)}) scale(0.585)">${face}</g>${rays}</svg>
-<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")}</span>
+<span class="dwa-mlbl">${esc(label)}</span>
 </span>`;
   }
 

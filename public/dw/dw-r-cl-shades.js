@@ -166,10 +166,10 @@ ${glintD ? `<path d="${glintD}" fill="#FFFFFF" fill-opacity="0.55"/>` : ""}
   <div><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-view">
+<div class="dwa-view dwa-clear">
   <svg width="208" height="150" viewBox="0 0 208 150" aria-hidden="true">
-    <path d="${blob(k, 70, 40, 80, 34, 31)}" fill="#FDEFC4" fill-opacity="0.8"/>
-    <path d="${blob(k, 160, 120, 60, 34, 32)}" fill="#F6CF7C" fill-opacity="0.45"/>
+    <g class="dwa-bg"><path d="${blob(k, 70, 40, 80, 34, 31)}" fill="#FDEFC4" fill-opacity="0.8"/>
+    <path d="${blob(k, 160, 120, 60, 34, 32)}" fill="#F6CF7C" fill-opacity="0.45"/></g>
     <ellipse cx="46" cy="124" rx="34" ry="5" fill="#E9A66A" fill-opacity="0.45"/>
     <ellipse cx="126" cy="124" rx="34" ry="5" fill="#E9A66A" fill-opacity="0.45"/>
     <g transform="${glTf}">${shades(s, k, "dwa-cl-shades-shl")}</g>

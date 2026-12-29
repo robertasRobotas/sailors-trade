@@ -2,9 +2,9 @@
   Renderer: gn-pop-table ("Table widget: pop").
   A hand-drawn price table: one row per tier ("$X ... Y% off").
   Reached rows get a scribbled check and a thin strike-through, the current
-  tier's label sits on a wobbly blob and the next one gets a circling scribble.
-  Lines jitter like ink. The closed badge is a red disc with one bar per tier
-  that fills up.
+  tier's label sits on a wobbly blob and the next one gets a circle that fills up.
+  Lines jitter like ink. The closed badge is a red disc with the current
+  discount inside a circle that fills up to the next goal.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
 */
 (function () {
@@ -22,7 +22,7 @@
     text: [17, 18],
     pill: 16,
     note: "background:#FFE600;color:#1A1060;border-radius:4px;transform:rotate(2deg);box-shadow:3px 3px 0 #1A1060",
-    foot: [22, 14, 20, 12],
+    foot: [22, 14, 20, 14],
     footAcc: "#2B1BD9",
     jit: 0.9,
     sunTop: ["#FFE600", "#E8402E", "#FFF6E0", "#F0508A"],
@@ -35,6 +35,9 @@
 
   const N = T.name;
   const CSS = `
+/* The open card is drawn at 90%; 47px here is the host's 42px badge centre. */
+.dwa-${N} .dwa-body{zoom:.9;transform-origin:calc(100% - 47px) calc(100% - 47px)}
+.dwa-${N}.dw-left .dwa-body{transform-origin:47px calc(100% - 47px)}
 .dwa-${N} .dwa-card{position:relative;box-sizing:border-box;${T.card};box-shadow:0 18px 40px rgba(20,30,90,0.28);color:${T.paper};width:210px;padding:10px 14px 16px;display:flex;flex-direction:column;gap:4px;font-family:${T.font};font-synthesis:none}
 .dwa-${N} .dwa-card svg{filter:${T.svgFilter}}
 .dwa-${N} .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:20}
@@ -54,7 +57,12 @@
 .dwa-${N} .dwa-foot{display:flex;flex-direction:column;align-items:center}
 .dwa-${N} .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-${N} .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-${N} .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#1E1E2A;color:#FFFFFF;text-align:center;font-family:system-ui,sans-serif;font-size:13px;line-height:15px;white-space:nowrap;transform:translateX(-50%);box-shadow:0 0 0 2px #FFFFFF}
+.dwa-${N} .dwa-mlbl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:${T.font};font-synthesis:none;font-weight:700;line-height:1;white-space:nowrap;color:${T.acc};transform:rotate(-4deg)}
+.dwa-${N} .dwa-mpct{text-shadow:1.5px 1.5px 0 ${T.ink}}
+.dwa-${N} .dwa-moff{margin-top:-2px;font-size:15px;color:${T.paper};text-shadow:1px 1px 0 ${T.ink}}
+/* The badge is round: pull the small x in from the corner to its edge. */
+.dwa.dwa-${N} .dw-dismiss{top:-1px;right:-1px}
+.dwa.dwa-${N}.dw-left .dw-dismiss{right:auto;left:-1px}
 `;
 
   // The design's drawing kit: ink jitter re-rolls every 120ms.
@@ -99,11 +107,17 @@
       }
       return o;
     };
-    const scribbleAround = (rx, ry, j) => {
-      const turns = 1.12 * pa, m = Math.max(3, Math.round(18 * turns));
-      return k.smooth(circlePts(0, 0, rx, ry, m, 0.06, j, turns, -2.4), false);
+    // Circle around the next reward: a faint loop, inked in clockwise from the
+    // top as the cart moves from the last goal (or 0) to this one.
+    const goalCircle = (i, rx, ry, j) => {
+      const lo = i ? s.tiers[i - 1].threshold : 0;
+      const p = clamp((s.shown - lo) / (s.tiers[i].threshold - lo || 1));
+      const d = k.smooth(circlePts(0, 0, rx, ry, 18, 0.06, j, 1, -Math.PI / 2), true);
+      const line = `<path d="${d}" fill="none" stroke="${T.acc}" stroke-linecap="round"`;
+      return `${line} stroke-width="1.8" stroke-opacity="${(0.35 * pa).toFixed(3)}"/>` +
+        (p > 0.01 ? `${line} stroke-width="2.8" pathLength="100" stroke-dasharray="${f(p * 100)} 200"/>` : "");
     };
-    return { f, clamp, out3, n, b, age, pa, jit, circlePts, bursting, popOf, sunBurst, scribbleAround };
+    return { f, clamp, out3, n, b, age, pa, jit, circlePts, bursting, popOf, sunBurst, goalCircle };
   }
 
   // Top-tier confetti spans (relative to the card).
@@ -131,7 +145,7 @@
 
   function render(s, k) {
     const K = kit(s, k);
-    const { f, clamp, out3, b, age, pa, jit, circlePts, bursting, popOf, sunBurst, scribbleAround } = K;
+    const { f, clamp, out3, b, age, pa, jit, circlePts, bursting, popOf, sunBurst, goalCircle } = K;
     const esc = k.esc;
     const footA = b ? clamp((age - 120) / 480) : 1;
     const P = T.paperRGB;
@@ -161,7 +175,7 @@
       const percent = x.discount ? `${x.discount}%` : "";
       const wide = 1 + 0.12 * Math.max(0, (percent || "10%").length - 2);
       const blob = isC ? `<path d="${k.smooth(circlePts(0, 0, 27 * pop * wide, 13 * pop, 14, 0.06, 90 + id), true)}" fill="${T.acc}"/>` : "";
-      const scrib = isN ? `<path d="${scribbleAround(30 * wide, 15, 100 + id)}" fill="none" stroke="${T.acc}" stroke-width="2.2" stroke-linecap="round"/>` : "";
+      const scrib = isN ? goalCircle(i, 30 * wide, 15, 100 + id) : "";
       rows += `<div class="dwa-row" style="z-index:${bursting(i) ? 6 : 1}">
 <svg width="20" height="20" viewBox="0 0 20 20" style="flex:none;overflow:visible"><path d="${ring}" fill="none" stroke="${isN ? T.acc : `rgba(${P},0.6)`}" stroke-width="1.8"/><path d="${check}" fill="none" stroke="${T.acc}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <span style="${ts}">${esc(s.moneyShort(x.threshold))}</span>
@@ -174,7 +188,7 @@
     const now = `<span class="dwa-big">${esc(s.current ? s.current.label : "0%")}</span><span class="dwa-off">off</span>`;
     const foot = s.next
       ? `<span style="font-size:${T.foot[0]}px;font-weight:700;line-height:1">${esc(s.money(s.remaining))}</span><span style="font-size:${T.foot[1]}px;font-weight:700;line-height:1.1;white-space:nowrap">more for <span style="color:${T.footAcc}">${esc(s.next.label)} off!</span></span>`
-      : `<span style="font-size:${T.foot[2]}px;font-weight:700;line-height:1;color:${T.footAcc}">maxed out!</span><span style="font-size:${T.foot[3]}px;font-weight:700;line-height:1.1;white-space:nowrap">best price unlocked</span>`;
+      : `<span style="font-size:${T.foot[2]}px;font-weight:700;line-height:1;color:${T.footAcc}">Best unlocked!</span><span style="font-size:${T.foot[3]}px;font-weight:700;line-height:1.1;text-align:center">Add more ${/\d/.test(s.current.label) ? `at ${esc(s.current.label)}\u00a0off` : "with free\u00a0shipping"}.</span>`;
 
     return `<div class="dwa-card">
 <div class="dwa-confetti">${confettiAt(s, k, 20, 210, 30, 64)}</div>
@@ -187,9 +201,8 @@
 </div>`;
   }
 
-  // Closed badge: a wobbly red disc with one bar per tier (top tier on top),
-  // each filling as the cart nears its threshold; rays on a new tier and the
-  // current discount in a small pill.
+  // Closed badge: a wobbly red disc with the current discount inside the open
+  // card's goal circle; rays on a new tier.
   function mini(s, k) {
     const K = kit(s, k);
     const { f, clamp, out3, age, n, circlePts } = K;
@@ -197,17 +210,13 @@
     const bursting = (i) => !!(b && b.index === i && age < 1400);
     const hot = cur >= 0 && bursting(cur);
     const pop = hot ? (1 + 0.25 * Math.sin(Math.PI * clamp(age / 520))) * 0.5 + 0.5 : 1;
-    // The design's 7 bars sit at y 13.4..54.8 (6.9 apart); n bars share that band.
-    const step = 48.3 / n, bw = Math.min(4.4, step * 0.64);
-    let bars = "";
-    for (let j = 0; j < n; j++) {
-      const i = n - 1 - j, x = s.tiers[i], lo = i ? s.tiers[i - 1].threshold : 0;
-      const p = clamp((s.shown - lo) / (x.threshold - lo || 1));
-      const yy = 9.95 + (j + 0.5) * step, hw = Math.sqrt(900 - Math.pow(yy - 38, 2)) - 7, x0 = 38 - hw, x1 = 38 + hw;
-      const w = bursting(i) ? bw + 2.6 * Math.sin(Math.PI * clamp(age / 600)) : bw;
-      bars += `<path d="M${f(x0)} ${f(yy)} L${f(x1)} ${f(yy)}" fill="none" stroke="${T.paper}" stroke-opacity="0.32" stroke-width="${f(bw)}" stroke-linecap="round"/>`;
-      if (p > 0.02) bars += `<path d="M${f(x0)} ${f(yy)} L${f(x0 + (x1 - x0) * p)} ${f(yy)}" fill="none" stroke="${T.acc}" stroke-width="${f(w)}" stroke-linecap="round"/>`;
-    }
+    // Same circle as in the open card: how far the cart is to the next goal.
+    const i = s.next ? cur + 1 : n - 1, lo = i ? s.tiers[i - 1].threshold : 0;
+    const p = s.next ? clamp((s.shown - lo) / (s.tiers[i].threshold - lo || 1)) : 1;
+    const w = hot ? 4.5 + 2 * Math.sin(Math.PI * clamp(age / 600)) : 4.5;
+    const loop = `<path d="${k.smooth(circlePts(38, 38, 28.5, 28.5, 20, 0.02, 71, 1, -Math.PI / 2), true)}" fill="none" stroke-linecap="round"`;
+    const ring = `${loop} stroke="${T.paper}" stroke-opacity="0.28" stroke-width="4.5"/>` +
+      (p > 0.01 ? `${loop} stroke="${T.acc}" stroke-width="${f(w)}" pathLength="100" stroke-dasharray="${f(p * 100)} 200"/>` : "");
     let rays = "";
     if (hot) {
       for (let j = 0; j < 10; j++) {
@@ -215,9 +224,15 @@
         rays += `<path d="M${f(38 + Math.cos(a) * d0)} ${f(38 + Math.sin(a) * d0)} L${f(38 + Math.cos(a) * (d0 + L))} ${f(38 + Math.sin(a) * (d0 + L))}" stroke="${T.miniRays[j % 3]}" stroke-width="2" stroke-linecap="round" stroke-opacity="${(pr <= 0 ? 0 : 1 - pr).toFixed(2)}"/>`;
       }
     }
+    // "5%" over "off"; free shipping stays bare so the host draws a truck.
+    const raw = s.current ? s.current.label : "0%";
+    const pct = s.current || s.tiers.some((x) => x.discount) ? /^[\d.]+%/.exec(raw) : null;
+    const size = pct && pct[0].length > 3 ? 20 : 27;
+    const label = `<span class="dwa-mpct" style="font-size:${size}px">${k.esc(pct ? pct[0] : raw)}</span>` +
+      (pct ? '<span class="dwa-moff">off</span>' : "");
     return `<span class="dwa-mbadge" style="transform:scale(${pop.toFixed(3)})">
-<svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true"><path d="${k.smooth(circlePts(38, 38, 35, 35, 20, 0.02, 61), true)}" fill="${T.pill2.fill}" stroke="${T.ink}" stroke-width="3" stroke-linejoin="round"/>${bars}${rays}</svg>
-<span class="dwa-mlbl">${k.esc(s.current ? s.current.label : "0%")}</span>
+<svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true"><path d="${k.smooth(circlePts(38, 38, 35, 35, 20, 0.02, 61), true)}" fill="${T.pill2.fill}" stroke="${T.ink}" stroke-width="3" stroke-linejoin="round"/>${ring}${rays}</svg>
+<span class="dwa-mlbl">${label}</span>
 </span>`;
   }
 

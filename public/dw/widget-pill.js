@@ -27,17 +27,17 @@ window.DiscountThermometerPill = (function (existing) {
       circleBg.setAttribute("class", "dt-pill-ring-bg");
       circleBg.setAttribute("cx", "50");
       circleBg.setAttribute("cy", "50");
-      circleBg.setAttribute("r", "45");
+      circleBg.setAttribute("r", "42.5");
       svg.appendChild(circleBg);
 
       const circleProg = document.createElementNS(ns, "circle");
       circleProg.setAttribute("class", "dt-pill-ring-progress");
       circleProg.setAttribute("cx", "50");
       circleProg.setAttribute("cy", "50");
-      circleProg.setAttribute("r", "45");
-      // Circumference = 2 * PI * 45 ≈ 282.74
-      circleProg.setAttribute("stroke-dasharray", "282.74");
-      circleProg.setAttribute("stroke-dashoffset", "282.74"); // Start empty
+      circleProg.setAttribute("r", "42.5");
+      // Circumference = 2 * PI * 42.5 ≈ 267.04
+      circleProg.setAttribute("stroke-dasharray", "267.04");
+      circleProg.setAttribute("stroke-dashoffset", "267.04"); // Start empty
       svg.appendChild(circleProg);
 
       pill.appendChild(svg);
@@ -85,7 +85,12 @@ window.DiscountThermometerPill = (function (existing) {
 
     const labelEl =
       pill.querySelector(".discount-thermometer-minipill-label") || pill;
-    labelEl.innerHTML = label; // "10%", or a truck for free shipping
+    // "10%" with OFF under it, or a truck for free shipping
+    const isPercent = /%$/.test(label);
+    labelEl.classList.toggle("has-off", isPercent);
+    labelEl.innerHTML = isPercent
+      ? `${label}<span class="discount-thermometer-minipill-off">OFF</span>`
+      : label;
 
     if (colors.text) {
       pill.style.color = colors.text;
@@ -94,7 +99,7 @@ window.DiscountThermometerPill = (function (existing) {
     // Update Progress Ring
     const circleProg = pill.querySelector(".dt-pill-ring-progress");
     if (circleProg) {
-      const r = 45;
+      const r = 42.5;
       const c = 2 * Math.PI * r;
       const p = Math.max(0, Math.min(progress, 100));
       const offset = c - (p / 100) * c;

@@ -28,6 +28,9 @@
 .dwa-gn-honey .dwa-stage{position:relative;width:208px;height:204px;border-radius:6px;overflow:hidden;background:#FBF7EC}
 .dwa-gn-honey .dwa-stage>svg{position:absolute;left:0;top:0}
 .dwa-gn-honey .dwa-grain{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(70,50,20,.22) .6px,transparent .9px),radial-gradient(rgba(70,50,20,.14) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+/* "Remove background" takes the scene's paper, its grain and the glows too. */
+[data-dw-root][data-nobg] .dwa-gn-honey .dwa-stage{background:transparent}
+[data-dw-root][data-nobg] .dwa-gn-honey .dwa-glow,[data-dw-root][data-nobg] .dwa-gn-honey .dwa-grain{display:none}
 .dwa-gn-honey .dwa-next{position:absolute;left:139px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10.5px;line-height:16px;font-weight:700;color:${INK};background:#F7D774;box-shadow:0 1px 0 rgba(120,80,10,.25);white-space:nowrap}
 .dwa-gn-honey .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-gn-honey .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1}
@@ -38,8 +41,8 @@
 `;
 
   // The still parts of the scene: glows, ground, flowers, branch and leaves.
-  const BACKDROP = `<circle cx="98" cy="58" r="56" fill="#F9E7AE" fill-opacity="0.55"/>
-<circle cx="130" cy="150" r="46" fill="#DCEBE2" fill-opacity="0.6"/>
+  const BACKDROP = `<g class="dwa-glow"><circle cx="98" cy="58" r="56" fill="#F9E7AE" fill-opacity="0.55"/>
+<circle cx="130" cy="150" r="46" fill="#DCEBE2" fill-opacity="0.6"/></g>
 <path d="M0 196 C40 188 150 188 208 195 L208 204 L0 204 Z" fill="#EADFBF"/>
 <path d="M26 200 C27 186 22 176 25 164 M25 182 C19 178 16 174 15 169 M26 174 C31 171 34 167 35 162" fill="none" stroke="#4F8062" stroke-width="1.5" stroke-linecap="round"/>
 <circle cx="25" cy="161" r="4.2" fill="#C77DB5"/><circle cx="15" cy="167" r="3" fill="#E58FA6"/><circle cx="36" cy="160" r="3.2" fill="#E58FA6"/>

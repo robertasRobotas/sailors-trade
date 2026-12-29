@@ -26,6 +26,8 @@
 .dwa-gn-coaster .dwa-x:hover{opacity:.7}
 .dwa-gn-coaster .dwa-stage{position:relative;width:208px;height:184px;border-radius:6px;overflow:hidden;background:#62B8B3}
 .dwa-gn-coaster .dwa-stage>svg{position:absolute;left:0;top:0}
+/* "Remove background": the cream pennants need an outline on a white page. */
+[data-dw-root][data-nobg] .dwa-gn-coaster .dwa-pennant{stroke:#2C6F6C;stroke-width:.6}
 .dwa-gn-coaster .dwa-grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(20,60,60,.22) .6px,transparent .9px),radial-gradient(rgba(20,60,60,.14) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
 .dwa-gn-coaster .dwa-next{position:absolute;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10.5px;line-height:16px;font-weight:700;color:${INK};background:#F7D774;box-shadow:0 1px 0 rgba(20,60,60,.35);white-space:nowrap}
 .dwa-gn-coaster .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
@@ -165,10 +167,10 @@
       const q = T.posAt(HEAD + x.y), last = i === n - 1, wv = Math.sin(t * 0.005 + i) * 1.2;
       if (last) {
         const top = q.y - 17;
-        flags += `<path d="M${f(q.x)} ${f(q.y - 1)} L${f(q.x)} ${f(top)}" fill="none" stroke="#FDF6E3" stroke-width="0.9" stroke-linecap="round"/><path d="M${f(q.x)} ${f(top)} L${f(q.x + 10)} ${f(top + 3 + wv * 0.6)} L${f(q.x)} ${f(top + 6.4)} Z" fill="${x.reached ? RED : "#F7D774"}"/>`;
+        flags += `<path class="dwa-pale" d="M${f(q.x)} ${f(q.y - 1)} L${f(q.x)} ${f(top)}" fill="none" stroke="#FDF6E3" stroke-width="0.9" stroke-linecap="round"/><path d="M${f(q.x)} ${f(top)} L${f(q.x + 10)} ${f(top + 3 + wv * 0.6)} L${f(q.x)} ${f(top + 6.4)} Z" fill="${x.reached ? RED : "#F7D774"}"/>`;
       } else {
         const L = x.next ? 9 : 6.5;
-        flags += `<path d="M${f(q.x + 2)} ${f(q.y - 2.6)} L${f(q.x + 2 + L)} ${f(q.y)} L${f(q.x + 2)} ${f(q.y + 2.6)} Z" fill="${x.reached ? RED : x.next ? "#F7D774" : "#FDF6E3"}"/>`;
+        flags += `<path class="dwa-pennant" d="M${f(q.x + 2)} ${f(q.y - 2.6)} L${f(q.x + 2 + L)} ${f(q.y)} L${f(q.x + 2)} ${f(q.y + 2.6)} Z" fill="${x.reached ? RED : x.next ? "#F7D774" : "#FDF6E3"}"/>`;
       }
       if (x.next && s.next) nextLbl = `<span class="dwa-next" style="left:${f(last ? q.x + 12 : q.x + 13)}px;top:${f(last ? q.y - 22 : q.y - 8)}px">${esc(s.next.label)}</span>`;
     });
@@ -184,13 +186,13 @@
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage">
+<div class="dwa-stage dwa-clear">
   <svg width="208" height="184" viewBox="0 0 208 184" aria-hidden="true">
-${WASH}
-<g transform="translate(${f(104 + cs)} 26) scale(0.9)"><path d="${CLOUD}" fill="#F6EBC8"/></g>
-<g transform="translate(${f(18 - cs)} 66) scale(0.6)"><path d="${CLOUD}" fill="#F6EBC8"/></g>
+<g class="dwa-bg">${WASH}</g>
+<g transform="translate(${f(104 + cs)} 26) scale(0.9)"><path class="dwa-cloud" d="${CLOUD}" fill="#F6EBC8"/></g>
+<g transform="translate(${f(18 - cs)} 66) scale(0.6)"><path class="dwa-cloud" d="${CLOUD}" fill="#F6EBC8"/></g>
 <path d="M-6 176 C4 150 26 152 34 164 C44 154 58 160 60 176 Z M150 176 C154 158 172 156 180 166 C190 156 210 160 214 176 Z" fill="#F6EBC8" fill-opacity="0.9"/>
-<path d="${T.supD}" fill="none" stroke="#FDF6E3" stroke-opacity="0.92" stroke-width="0.9" stroke-linecap="round"/>
+<path class="dwa-pale" d="${T.supD}" fill="none" stroke="#FDF6E3" stroke-opacity="0.92" stroke-width="0.9" stroke-linecap="round"/>
 <path d="M0 172 C50 169 150 170 208 172 L208 184 L0 184 Z" fill="#3F8F8B"/>
 <path d="M0 178 C60 175 150 177 208 176 L208 184 L0 184 Z" fill="#35807C"/>
 <path d="${T.trackD}" fill="none" stroke="#2C6F6C" stroke-opacity="0.55" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>

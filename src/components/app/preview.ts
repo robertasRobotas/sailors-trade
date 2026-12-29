@@ -77,6 +77,8 @@ const harness = (cart: number, currency: string) => `
   var onScreen = true, onScreenSince = 0;
   function reportBox() {
     if (!onScreen || performance.now() - onScreenSince < 700) { prevBox = ""; return; }
+    // A dragged widget goes back to its place, so the crop must not follow it.
+    if (document.querySelector(".dw-dragging")) { prevBox = ""; return; }
     var x1 = 1e9, y1 = 1e9, x2 = 0, y2 = 0;
     var vw = window.innerWidth, vh = window.innerHeight;
     var all = document.body ? document.body.querySelectorAll("*") : [];

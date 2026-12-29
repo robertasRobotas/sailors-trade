@@ -136,7 +136,7 @@
     const balTf = `translate(${f(AX + drift * fr)} ${f(yB)}) rotate(${f(tilt * (0.3 + 0.7 * fr))}) scale(${finalPop.toFixed(4)}) translate(0 -57)`;
     let clouds = "";
     [[44 + cs, 58 + 40 * fr, 1], [122 - cs, 94 + 46 * fr, 0.8], [92 + cs * 0.6, 30 + 34 * fr, 0.62]].forEach((q) => {
-      clouds += `<g transform="translate(${f(q[0])} ${f(q[1])}) scale(${q[2]})"><path d="${CLOUD}" fill="#FFFFFF" fill-opacity="0.95"/><path d="M-12 4 C-4 2 4 2 10 4 Z" fill="#B9CFE2" fill-opacity="0.5"/></g>`;
+      clouds += `<g transform="translate(${f(q[0])} ${f(q[1])}) scale(${q[2]})"><path class="dwa-cloud" d="${CLOUD}" fill="#FFFFFF" fill-opacity="0.95"/><path d="M-12 4 C-4 2 4 2 10 4 Z" fill="#B9CFE2" fill-opacity="0.5"/></g>`;
     });
     const farTf = `translate(${f(30 + Math.sin(t * 0.0006) * 2)} ${f(118 - 22 * fr + Math.sin(t * 0.0015) * 1.2)})`;
     const bo = clamp((fr - 0.55) / 0.2);
@@ -167,11 +167,11 @@
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage">
+<div class="dwa-stage dwa-clear">
   <svg width="208" height="204" viewBox="0 0 208 204" aria-hidden="true">
-<path d="M8 210 L8 86 C8 34 44 10 84 10 C124 10 160 34 160 86 L160 210 Z" fill="#D2E6F2"/>
+<g class="dwa-bg"><path d="M8 210 L8 86 C8 34 44 10 84 10 C124 10 160 34 160 86 L160 210 Z" fill="#D2E6F2"/>
 ${WASH}
-<path d="M9 204 L9 86 C9 35 45 11 84 11 C123 11 159 35 159 86 L159 204" fill="none" stroke="#86B2D6" stroke-opacity="0.4" stroke-width="1.3"/>
+<path d="M9 204 L9 86 C9 35 45 11 84 11 C123 11 159 35 159 86 L159 204" fill="none" stroke="#86B2D6" stroke-opacity="0.4" stroke-width="1.3"/></g>
 <circle cx="124" cy="50" r="9" fill="#FBE3A0" fill-opacity="0.9"/><circle cx="124" cy="50" r="13" fill="#FBE3A0" fill-opacity="0.3"/>
 ${clouds}
 <g transform="${farTf}"><ellipse cx="0" cy="0" rx="4.4" ry="5" fill="#E9B44C"/><path d="M-4.2 -1 Q0 1 4.2 -1 L3.9 1.2 Q0 3 -3.9 1.2 Z" fill="#C7553B"/><path d="M-1.6 4.6 L-1 7.4 M1.6 4.6 L1 7.4" stroke="#7A5A3A" stroke-width="0.4"/><rect x="-1.2" y="7.2" width="2.4" height="2" fill="#8A5A2B"/></g>

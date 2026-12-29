@@ -138,7 +138,7 @@ ${between || ""}
   <div><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1F2A18" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage">
+<div class="dwa-stage dwa-clear">
   <svg width="208" height="224" viewBox="0 0 208 224" aria-hidden="true">${zipper(s, k, PANEL, marks)}</svg>
   <div class="dwa-grain"></div>
   ${nextPill}

@@ -56,7 +56,7 @@
     });
     return d + " Z";
   };
-  const BACK = `<path d="${blob(120, 60, 70, 46, 51)}" fill="#E4EEF8" fill-opacity="0.9"/><path d="${blob(70, 150, 76, 44, 52)}" fill="#EAF1DF" fill-opacity="0.9"/><path d="${blob(30, 60, 30, 26, 53)}" fill="#FBE9DC" fill-opacity="0.7"/><path d="M0 200 C50 197 150 198 208 200 L208 208 L0 208 Z" fill="#D7E2C4"/>`;
+  const BACK = `<g class="dwa-bg"><path d="${blob(120, 60, 70, 46, 51)}" fill="#E4EEF8" fill-opacity="0.9"/><path d="${blob(70, 150, 76, 44, 52)}" fill="#EAF1DF" fill-opacity="0.9"/><path d="${blob(30, 60, 30, 26, 53)}" fill="#FBE9DC" fill-opacity="0.7"/></g><path d="M0 200 C50 197 150 198 208 200 L208 208 L0 208 Z" fill="#D7E2C4"/>`;
 
   // Ground y, the gauge spike (x, full height) and the fixed stems:
   // [x, height, lean, start, speed, leaves [[at, side, length]]].
@@ -170,7 +170,7 @@
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage">
+<div class="dwa-stage dwa-clear">
   <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true">${BACK}${ticks}${meadow(s, k)}${fly}</svg>
   <div class="dwa-paper"></div>
   ${nextTxt}

@@ -6,12 +6,12 @@
   flex: none;
   margin: 0;
   padding: 0;
-  width: 40px;
-  min-width: 40px;
-  max-width: 40px;
-  height: 40px;
-  min-height: 40px;
-  max-height: 40px;
+  width: 42px;
+  min-width: 42px;
+  max-width: 42px;
+  height: 42px;
+  min-height: 42px;
+  max-height: 42px;
   background: #fff;
   border: none;
   cursor: pointer;
@@ -42,13 +42,13 @@
 .dt-pill-ring-bg {
   fill: none;
   stroke: rgba(0, 0, 0, 0.1);
-  stroke-width: 8;
+  stroke-width: 13;
 }
 
 .dt-pill-ring-progress {
   fill: none;
   stroke: currentColor; /* Will inherit from pill color or set by JS */
-  stroke-width: 8;
+  stroke-width: 13;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.5s ease-out;
 }
@@ -56,6 +56,22 @@
 .discount-thermometer-minipill-label {
   position: relative;
   z-index: 2; /* Ensure label is on top of the main gradient and the texture */
+}
+/* "10%" over "OFF", sized to fit inside the ring. */
+.discount-thermometer-minipill-label.has-off {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.discount-thermometer-minipill-off {
+  margin-top: 1px;
+  font-size: 6px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.04em;
 }
 
 .discount-thermometer-widget.is-minimized .discount-thermometer-minipill {
@@ -137,16 +153,16 @@
 /* Small x on the closed badge: hides the widget for the rest of the visit. */
 .discount-thermometer-widget .dw-dismiss {
   position: absolute;
-  top: -10px;
-  right: -10px;
+  top: -8px;
+  right: -8px;
   z-index: 5;
   box-sizing: border-box;
-  width: 20px;
-  min-width: 20px;
-  max-width: 20px;
-  height: 20px;
-  min-height: 20px;
-  max-height: 20px;
+  width: 16px;
+  min-width: 16px;
+  max-width: 16px;
+  height: 16px;
+  min-height: 16px;
+  max-height: 16px;
   margin: 0;
   padding: 0;
   border: 0;
@@ -158,7 +174,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  opacity: 0.6;
+  opacity: 0.4;
   transition: opacity 0.2s ease;
 }
 .discount-thermometer-widget .dw-dismiss:hover,
@@ -167,25 +183,25 @@
 }
 /* On the left, drawn badges have their text on the right: keep the x on the badge. */
 .dwa .dw-dismiss {
-  right: -4px;
+  right: -2px;
 }
 .dwa.dw-left .dw-dismiss {
   right: auto;
-  left: -4px;
+  left: -2px;
 }
 /* Larger touch area, growing away from the badge. */
 .discount-thermometer-widget .dw-dismiss::after {
   content: "";
   position: absolute;
-  inset: -8px -8px 0 0;
+  inset: -12px -12px 0 0;
 }
 .dwa.dw-left .dw-dismiss::after {
-  inset: -8px 0 0 -8px;
+  inset: -12px 0 0 -12px;
 }
 .discount-thermometer-widget .dw-dismiss svg {
   flex: none;
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 .discount-thermometer-widget .dw-dismiss:focus-visible {
   outline: 2px solid #005bd3;

@@ -250,6 +250,16 @@
     let sy = 0;
     let st = 0;
     let sl = 0;
+    // Previews (admin, landing page): a dragged widget glides back when let go.
+    // .dw-dragging tells the preview frame not to measure it meanwhile.
+    const preview = !!el.closest("[data-dw-preview]");
+    let home = null;
+    let homeTimer = 0;
+    const settle = () => {
+      home = null;
+      el.style.top = el.style.left = el.style.bottom = el.style.right = el.style.transition = "";
+      el.classList.remove("dw-dragging");
+    };
 
     const point = (e) => (e.touches && e.touches[0]) || e;
     const move = (e) => {
@@ -260,6 +270,7 @@
         if (dx * dx + dy * dy < 25) return;
         dragging = true;
         el.__dtDraggingWidget = true;
+        if (preview) el.classList.add("dw-dragging");
       }
       if (e.cancelable) e.preventDefault();
       const r = el.getBoundingClientRect();
@@ -267,11 +278,19 @@
       el.style.left = Math.max(0, Math.min(window.innerWidth - r.width, sl + dx)) + "px";
     };
     const up = () => {
+      if (preview && home) {
+        el.style.transition = "top .3s ease, left .3s ease";
+        el.style.top = home.top + "px";
+        el.style.left = home.left + "px";
+        clearTimeout(homeTimer);
+        homeTimer = setTimeout(settle, 320);
+      }
       dragging = false;
       document.removeEventListener("mousemove", move);
       document.removeEventListener("mouseup", up);
       document.removeEventListener("touchmove", move);
       document.removeEventListener("touchend", up);
+      document.removeEventListener("touchcancel", up);
     };
     const down = (e) => {
       if (opts.canStart && !opts.canStart(e)) return;
@@ -279,6 +298,9 @@
       el.__dtDraggingWidget = false;
       el.style.transition = "none";
       const r = el.getBoundingClientRect();
+      // Grabbed again on its way back: the first position is still home.
+      clearTimeout(homeTimer);
+      if (preview && !home) home = { top: r.top, left: r.left };
       const p = point(e);
       sx = p.clientX;
       sy = p.clientY;
@@ -292,6 +314,7 @@
       document.addEventListener("mouseup", up);
       document.addEventListener("touchmove", move, { passive: false });
       document.addEventListener("touchend", up);
+      document.addEventListener("touchcancel", up);
     };
     el.classList.add("draggable");
     el.addEventListener("mousedown", down);
@@ -319,6 +342,12 @@
       '<svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg>';
     x.addEventListener("click", (e) => {
       e.stopPropagation();
+      // Previews (admin, landing page) only show what it does: the badge comes back.
+      if (root.hasAttribute("data-dw-preview")) {
+        root.style.display = "none";
+        setTimeout(() => (root.style.display = ""), 1200);
+        return;
+      }
       try {
         window.sessionStorage.setItem(DISMISS_KEY, "1");
       } catch (_e) {
@@ -369,10 +398,7 @@
       storage,
       loadScript,
       makeDraggable,
-      // Previews (admin, landing page) keep the badge: nothing would bring it back.
-      addDismiss: (el) => {
-        if (!root.hasAttribute("data-dw-preview")) addDismiss(root, el);
-      },
+      addDismiss: (el) => addDismiss(root, el),
       progressFor: (total) => progressFor(tiers, total),
       onCart(cb) {
         cartListeners.add(cb);
@@ -472,9 +498,17 @@
       ".dwa-kbclose{position:absolute;top:0;right:0;opacity:0;width:1px;height:1px;padding:0;border:0}" +
       ".dwa-kbclose:focus{opacity:1;width:auto;height:auto;padding:4px 8px;font:600 12px system-ui;background:#fff;color:#111;border-radius:6px;z-index:30}" +
       "[data-dwa-close]{cursor:pointer}" +
+      // Every open card is shown 15% smaller than it is drawn. The closed badge is not.
+      ".dwa .dwa-card{zoom:.85}" +
       // Merchant option "Remove background": only the drawing and text stay.
       "[data-dw-root][data-nobg] .dwa-card{background:transparent!important;box-shadow:none!important;border-color:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}" +
       "[data-dw-root][data-nobg] .dwa-card::before,[data-dw-root][data-nobg] .dwa-card::after{display:none!important}" +
+      // A drawing in its own box opts in with .dwa-clear: the box, its paper grain and
+      // .dwa-bg shapes go; white marks and clouds are tinted to show on a white page.
+      "[data-dw-root][data-nobg] .dwa-clear{background:transparent!important}" +
+      "[data-dw-root][data-nobg] .dwa-clear :is(.dwa-bg,.dwa-grain,.dwa-paper){display:none}" +
+      "[data-dw-root][data-nobg] .dwa-clear .dwa-pale{stroke:#A3A39B}" +
+      "[data-dw-root][data-nobg] .dwa-clear .dwa-cloud{fill:#C5DAF1}" +
       ".dwa.is-minimized>:not(.discount-thermometer-minipill):not(.dwa-mini):not(.dwa-sr):not(.dw-dismiss){display:none!important}" +
       ".dwa:not(.is-minimized) .dwa-mini{display:none!important}" +
       ".dwa-mini{position:relative;display:flex;align-items:center;gap:8px;border:0;padding:0;margin:0;background:transparent;cursor:pointer;font:inherit;color:inherit;text-align:left}" +
@@ -674,6 +708,9 @@
         if (!reduce) el.classList.add("dwa-anim");
       }
       let miniHtml = "";
+      // Redrawing the badge mid-press replaces the pressed element, and the
+      // browser then drops the click. So it holds still until the release.
+      let miniPressed = false;
       root.innerHTML = "";
       root.appendChild(el);
 
@@ -721,7 +758,7 @@
         const s = state(now);
         if (miniEl && el.classList.contains("is-minimized")) {
           const m = ctx.reward(tint(d.mini(s, k)));
-          if (m !== miniHtml) {
+          if (m !== miniHtml && !miniPressed) {
             miniEl.innerHTML = m;
             miniHtml = m;
           }
@@ -817,6 +854,10 @@
       });
       kb.addEventListener("click", close);
       if (miniEl) {
+        miniEl.addEventListener("pointerdown", () => (miniPressed = true));
+        const release = () => setTimeout(() => (miniPressed = false), 0);
+        window.addEventListener("pointerup", release);
+        window.addEventListener("pointercancel", release);
         miniEl.addEventListener("click", (e) => {
           e.stopPropagation();
           open();

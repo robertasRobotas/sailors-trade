@@ -119,7 +119,7 @@
     let ticks = "";
     s.tiers.forEach((x) => {
       const ty = f(GY - x.y);
-      ticks += `<path d="M150 ${ty} L${x.next ? 162 : 158} ${ty}" fill="none" stroke="${x.reached ? ACC : x.next ? NAVY : "#FFFFFF"}" stroke-width="${x.reached ? 2.4 : x.next ? 2.2 : 1.6}" stroke-linecap="round"/>`;
+      ticks += `<path ${x.reached || x.next ? "" : 'class="dwa-pale" '}d="M150 ${ty} L${x.next ? 162 : 158} ${ty}" fill="none" stroke="${x.reached ? ACC : x.next ? NAVY : "#FFFFFF"}" stroke-width="${x.reached ? 2.4 : x.next ? 2.2 : 1.6}" stroke-linecap="round"/>`;
     });
     const nt = s.tiers.find((x) => x.next);
     const nextPill = s.next && nt ? `<span class="dwa-next" style="top:${f(GY - nt.y - 8)}px">${esc(s.next.label)}</span>` : "";
@@ -138,19 +138,19 @@
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage">
+<div class="dwa-stage dwa-clear">
   <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true">
-    ${WASH}
-    <path d="${CLOUD}" fill="#FFFFFF" fill-opacity="0.75" transform="translate(${f(46 + Math.sin(t * 0.0003) * 8)} ${f(30 + fr * 26)}) scale(1.1)"/>
-    <path d="${CLOUD}" fill="#FFFFFF" fill-opacity="0.6" transform="translate(${f(168 + Math.sin(t * 0.00024 + 2) * 8)} ${f(58 + fr * 40)}) scale(0.8)"/>
+    <g class="dwa-bg">${WASH}</g>
+    <path class="dwa-cloud" d="${CLOUD}" fill="#FFFFFF" fill-opacity="0.75" transform="translate(${f(46 + Math.sin(t * 0.0003) * 8)} ${f(30 + fr * 26)}) scale(1.1)"/>
+    <path class="dwa-cloud" d="${CLOUD}" fill="#FFFFFF" fill-opacity="0.6" transform="translate(${f(168 + Math.sin(t * 0.00024 + 2) * 8)} ${f(58 + fr * 40)}) scale(0.8)"/>
     <path d="M0 198 Q50 182 110 193 Q160 202 208 188 L208 208 L0 208 Z" fill="#8DB580"/>
     <path d="M0 204 Q60 192 120 201 Q170 207 208 198 L208 208 L0 208 Z" fill="#6E9A63"/>
-    <path d="M44 191 L44 181 M50 190 L50 180 M56 190 L56 180 M62 189 L62 179 M41 185 L65 184" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
+    <path class="dwa-pale" d="M44 191 L44 181 M50 190 L50 180 M56 190 L56 180 M62 189 L62 179 M41 185 L65 184" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"/>
     <path d="M22 192 L22 178" fill="none" stroke="#6B4E37" stroke-width="2" stroke-linecap="round"/>
     <circle cx="22" cy="172" r="9" fill="#5E8F5A"/><circle cx="27" cy="176" r="6" fill="#76A86B"/>
     <ellipse cx="96" cy="194" rx="${f(22 - 12 * fr)}" ry="3" fill="#3F5F3C" opacity="${(0.4 - 0.28 * fr).toFixed(2)}"/>
     ${stars}
-    <path d="M150 132 L150 194" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1 4"/>
+    <path class="dwa-pale" d="M150 132 L150 194" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="1 4"/>
     ${ticks}
     <path d="M-5 -4 L0 0 L-5 4 Z" fill="${ACC}" transform="translate(146 ${f(yH)})"/>
     ${K.fly(`translate(${f(96 + K.sway)} ${f(yH + K.bob)}) scale(${K.finalPop.toFixed(4)})`)}

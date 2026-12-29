@@ -132,10 +132,10 @@
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage">
+<div class="dwa-stage dwa-clear">
   <svg width="208" height="208" viewBox="0 0 208 208">
-    <path d="${WASH[0]}" fill="#F8F2E4" fill-opacity="0.9"/>
-    <path d="${WASH[1]}" fill="#E6DCC4" fill-opacity="0.6"/>
+    <g class="dwa-bg"><path d="${WASH[0]}" fill="#F8F2E4" fill-opacity="0.9"/>
+    <path d="${WASH[1]}" fill="#E6DCC4" fill-opacity="0.6"/></g>
     <path d="${CLOUD}" fill="#C9D6DB" fill-opacity="0.8" transform="translate(${f(52 + Math.sin(t * 0.0003) * 8)} ${f(44 + fr * 30)})"/>
     <path d="${CLOUD}" fill="#D8C9C0" fill-opacity="0.7" transform="translate(${f(104 + Math.sin(t * 0.00025 + 2) * 8)} ${f(112 + fr * 30)}) scale(0.8)"/>
     <path d="${BIRD}" fill="none" stroke="${NAVY}" stroke-width="1.3" stroke-linecap="round" transform="translate(${f(150 + Math.sin(t * 0.0004) * 10)} ${f(26 + Math.sin(t * 0.001) * 2)}) rotate(-8)"/>

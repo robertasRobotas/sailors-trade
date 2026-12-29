@@ -55,7 +55,7 @@
     });
     return d + " Z";
   };
-  const BACK = `<path d="${blob(92, 86, 74, 70, 41)}" fill="#EFF4DC" fill-opacity="0.9"/><path d="${blob(150, 170, 44, 30, 42)}" fill="#FBE6D4" fill-opacity="0.7"/><path d="M14 203 C60 198 150 199 196 204 L196 208 L14 208 Z" fill="#E7C9A2" fill-opacity="0.8"/><path d="M24 40 h0.100 M40 22 h0.100 M172 34 h0.100 M184 150 h0.100 M30 120 h0.100 M18 170 h0.100 M166 96 h0.100 M46 60 h0.100 M190 70 h0.100 M158 186 h0.100" fill="none" stroke="#C9603A" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/><path d="M32 82 h0.100 M178 118 h0.100 M22 144 h0.100 M162 20 h0.100 M52 30 h0.100" fill="none" stroke="#6CA653" stroke-opacity="0.55" stroke-width="2.400" stroke-linecap="round"/>`;
+  const BACK = `<g class="dwa-bg"><path d="${blob(92, 86, 74, 70, 41)}" fill="#EFF4DC" fill-opacity="0.9"/><path d="${blob(150, 170, 44, 30, 42)}" fill="#FBE6D4" fill-opacity="0.7"/><path d="M24 40 h0.100 M40 22 h0.100 M172 34 h0.100 M184 150 h0.100 M30 120 h0.100 M18 170 h0.100 M166 96 h0.100 M46 60 h0.100 M190 70 h0.100 M158 186 h0.100" fill="none" stroke="#C9603A" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/><path d="M32 82 h0.100 M178 118 h0.100 M22 144 h0.100 M162 20 h0.100 M52 30 h0.100" fill="none" stroke="#6CA653" stroke-opacity="0.55" stroke-width="2.400" stroke-linecap="round"/></g><path d="M14 203 C60 198 150 199 196 204 L196 208 L14 208 Z" fill="#E7C9A2" fill-opacity="0.8"/>`;
 
   // Tomatoes [x, y, r], stem points, branch and truss attach points.
   const TOM = [[66, 150, 7.5], [79, 137, 6.5], [117, 135, 7.2], [60, 115, 7], [74, 105, 6], [122, 102, 6.6], [108, 84, 6], [70, 76, 5.6], [84, 58, 5]];
@@ -161,7 +161,7 @@
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage">
+<div class="dwa-stage dwa-clear">
   <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true">${BACK}<g transform="translate(92 200) scale(${pop.toFixed(4)}) translate(-92 -200)">${plant(s, k, pop)}</g></svg>
   <div class="dwa-paper"></div>
   ${nextTxt}
