@@ -184,7 +184,7 @@
   ${stars}
 </svg>
 <svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true" style="pointer-events:none">${rays}</svg>
-<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")}</span>
+<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")} off</span>
 </span>`;
   }
 

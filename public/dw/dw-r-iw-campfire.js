@@ -175,7 +175,7 @@
     return `<span class="dwa-mbadge" style="transform:scale(${pop.toFixed(3)})">
 <svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true"><g transform="translate(38 34) scale(0.37) translate(-106 -88)">${MDEFS}<g filter="url(#${ID}mo)"><g filter="url(#${ID}mc)">${A.fg}</g></g></g>${rays}</svg>
 <span class="dwa-mconf">${confettiAt(s, k, 14, 48, 20, 26, MINI_COLS)}</span>
-<span class="dwa-mlbl" style="transform:translateX(-50%) scale(${G.headScale})">${esc(s.current ? s.current.label : "0%")}</span>
+<span class="dwa-mlbl" style="transform:translateX(-50%) scale(${G.headScale})">${esc(s.current ? s.current.label : "0%")} off</span>
 </span>`;
   }
 

@@ -236,7 +236,7 @@
 ${rays}
 </svg>
 <span class="dwa-mconf">${conf}</span>
-<span class="dwa-mlbl" style="transform:translateX(-50%) scale(${head.toFixed(3)})">${label}</span>
+<span class="dwa-mlbl" style="transform:translateX(-50%) scale(${head.toFixed(3)})">${label} off</span>
 </span>`;
   }
 

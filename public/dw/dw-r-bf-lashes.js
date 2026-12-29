@@ -28,7 +28,8 @@
 .dwa-bf-lashes .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-bf-lashes .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
 .dwa-bf-lashes .dwa-small{font-size:12px;line-height:1.4}
-.dwa-bf-lashes .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;display:block;color:${INK}}
+/* The eye is wide, so the badge is drawn at 84px and shown 20% smaller. */
+.dwa-bf-lashes .dwa-mbadge{zoom:.8;position:relative;width:84px;height:84px;flex:none;display:block;color:${INK}}
 .dwa-bf-lashes .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-bf-lashes .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;font-family:${SERIF};font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG};white-space:nowrap}
 `;
@@ -199,7 +200,7 @@
     return `<span class="dwa-mbadge">
 <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><g transform="translate(42 40) scale(${(0.5 * pop).toFixed(4)}) translate(-104 -100)">${eye(s, k, true)}</g>${stars}</svg>
 <svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true" style="pointer-events:none">${rays}</svg>
-<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")}</span>
+<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")} off</span>
 </span>`;
   }
 

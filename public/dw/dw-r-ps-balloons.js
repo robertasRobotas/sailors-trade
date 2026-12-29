@@ -185,7 +185,7 @@
     return `<span class="dwa-mbadge">
 <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">${K.fly(`translate(${f(42 + K.sway * 0.4)} ${f(80 - 12 * K.fr + K.bob * 0.5)}) scale(${(0.52 * K.finalPop).toFixed(4)})`)}${stars}</svg>
 <svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true" style="pointer-events:none">${rays}</svg>
-<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")}</span>
+<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")} off</span>
 </span>`;
   }
 

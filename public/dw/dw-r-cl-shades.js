@@ -194,7 +194,7 @@ ${glintD ? `<path d="${glintD}" fill="#FFFFFF" fill-opacity="0.55"/>` : ""}
         rays += `<path d="M${f(38 + Math.cos(a) * d0)} ${f(38 + Math.sin(a) * d0)} L${f(38 + Math.cos(a) * (d0 + L))} ${f(38 + Math.sin(a) * (d0 + L))}" stroke="${cols[j % 3]}" stroke-width="2" stroke-linecap="round" stroke-opacity="${(pr <= 0 ? 0 : 1 - pr).toFixed(2)}"/>`;
       }
     }
-    return `<span class="dwa-mbadge"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><g transform="translate(42 38) scale(${(0.5 * pop).toFixed(4)}) translate(-84 -82)">${shades(s, k, "dwa-cl-shades-mshl")}</g></svg><svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true" style="pointer-events:none">${rays}</svg><span class="dwa-mpill">${esc(s.current ? s.current.label : "0%")}</span></span>`;
+    return `<span class="dwa-mbadge"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><g transform="translate(42 38) scale(${(0.5 * pop).toFixed(4)}) translate(-84 -82)">${shades(s, k, "dwa-cl-shades-mshl")}</g></svg><svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true" style="pointer-events:none">${rays}</svg><span class="dwa-mpill">${esc(s.current ? s.current.label : "0%")} off</span></span>`;
   }
 
   function mount(root, ctx) {

@@ -160,7 +160,7 @@ ${between || ""}
         rays += `<path d="M${f(38 + Math.cos(a) * d0)} ${f(38 + Math.sin(a) * d0)} L${f(38 + Math.cos(a) * (d0 + L))} ${f(38 + Math.sin(a) * (d0 + L))}" stroke="${cols[j % 3]}" stroke-width="2" stroke-linecap="round" stroke-opacity="${(pr <= 0 ? 0 : 1 - pr).toFixed(2)}"/>`;
       }
     }
-    return `<span class="dwa-mbadge"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><g transform="translate(-4 -3) scale(0.5 0.34)">${zipper(s, k, "#FFFFFF")}</g></svg><svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true" style="pointer-events:none">${rays}</svg><span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")}</span></span>`;
+    return `<span class="dwa-mbadge"><svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><g transform="translate(-4 -3) scale(0.5 0.34)">${zipper(s, k, "#FFFFFF")}</g></svg><svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true" style="pointer-events:none">${rays}</svg><span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")} off</span></span>`;
   }
 
   function mount(root, ctx) {

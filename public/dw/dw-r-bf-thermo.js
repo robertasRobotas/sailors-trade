@@ -29,7 +29,8 @@
 .dwa-bf-thermo .dwa-next{position:absolute;left:140px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10.5px;line-height:16px;font-weight:700;color:#FFFFFF;background:${DARK};white-space:nowrap}
 .dwa-bf-thermo .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-bf-thermo .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
-.dwa-bf-thermo .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;font-family:'Work Sans',system-ui,sans-serif}
+/* The badge is drawn at 84px and shown 5% smaller. */
+.dwa-bf-thermo .dwa-mbadge{zoom:.95;position:relative;width:84px;height:84px;flex:none;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-bf-thermo .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-bf-thermo .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;font-family:${SERIF};font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${PAPER};white-space:nowrap}
 `;
@@ -205,7 +206,7 @@
     return `<span class="dwa-mbadge">
 <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">${lipstick(s, k, K, `translate(42 70) scale(${(0.38 * K.finalPop).toFixed(4)}) translate(-98 -204)`)}${stars}</svg>
 <svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true" style="pointer-events:none">${rays}</svg>
-<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")}</span>
+<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")} off</span>
 </span>`;
   }
 

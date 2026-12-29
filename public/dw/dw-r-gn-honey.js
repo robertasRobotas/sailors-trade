@@ -222,7 +222,7 @@ ${stream}${hive}${K.jar}${bees}
     return `<span class="dwa-mbadge">
 <svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true"><g transform="translate(-27.1 -70.6) scale(0.72)">${stream}${K.jar}</g>${bees}</svg>
 <svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true" style="pointer-events:none">${rays}</svg>
-<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")}</span>
+<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")} off</span>
 </span>`;
   }
 

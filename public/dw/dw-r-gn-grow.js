@@ -216,7 +216,7 @@
 <g transform="translate(-17.33 -17.11) scale(0.522)">${scene(s, k, leads(s, k))}</g>
 ${rays}
 </svg>
-<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")}</span>
+<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")} off</span>
 </span>`;
   }
 

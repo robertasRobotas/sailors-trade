@@ -189,7 +189,7 @@
     return `<span class="dwa-mbadge">
 <svg class="dwa-mround" width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">${K.hands(`translate(42 42) scale(${(0.58 * K.finalPop).toFixed(4)}) translate(-100 -103)`, K.mRightTf)}${stars}</svg>
 <svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true" style="pointer-events:none">${rays}</svg>
-<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")}</span>
+<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")} off</span>
 </span>`;
   }
 

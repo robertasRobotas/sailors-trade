@@ -193,7 +193,7 @@
   ${rays}
 </svg>
 <span class="dwa-mconf">${confettiAt(s, k, 47, 48, 20, 26, [ACC, "#E8B04A", "#F0A8B8", "#7FB3C8"])}</span>
-<span class="dwa-mlbl" style="transform:translateX(-50%) scale(${headScale(s)})">${esc(s.current ? s.current.label : "0%")}</span>
+<span class="dwa-mlbl" style="transform:translateX(-50%) scale(${headScale(s)})">${esc(s.current ? s.current.label : "0%")} off</span>
 </span>`;
   }
 
