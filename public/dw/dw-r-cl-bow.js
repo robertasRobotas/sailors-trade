@@ -1,7 +1,7 @@
 /*
   Renderer: cl-bow ("The velvet bow", fashion and gifts).
   A velvet ribbon ties itself into a bow as the cart fills, and sways a little
-  when the top tier is reached. Closed, the ribbon alone is the badge.
+  when the top tier is reached. Closed, the badge is the ribbon with the discount below.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
 */
 (function () {
@@ -20,8 +20,10 @@
 .dwa-cl-bow .dwa-tier.is-reached{color:${RED}}
 .dwa-cl-bow .dwa-tier.is-current{font-weight:500}
 .dwa-cl-bow .dwa-tier.is-current span{border-bottom:1px solid ${RED}}
+.dwa-cl-bow .dwa-badge{position:relative;display:block;width:88px;height:63px}
 .dwa-cl-bow .dwa-ribbon{display:block;width:88px;height:48px}
 .dwa-cl-bow .dwa-ribbon>svg{display:block;width:100%;height:100%;overflow:visible}
+.dwa-cl-bow .dwa-mlbl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);min-width:34px;padding:2px 8px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${FONT};font-weight:500;font-size:12.5px;line-height:15px;box-shadow:0 0 0 2px #FFFFFF}
 `;
 
   // ---------- the ribbon ----------
@@ -112,8 +114,8 @@
 </div>`;
   }
 
-  const mini = (s) =>
-    `<span class="dwa-ribbon"><svg viewBox="8 6 244 126" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${bow(s.progress, swayTime(s), 1.35)}</svg></span>`;
+  const mini = (s, k) =>
+    `<span class="dwa-badge"><span class="dwa-ribbon"><svg viewBox="8 6 244 126" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${bow(s.progress, swayTime(s), 1.35)}</svg></span><span class="dwa-mlbl">${s.current ? k.esc(s.current.label) : "0%"} off</span></span>`;
 
   function mount(root, ctx) {
     window.DiscountWidgets.art.mount(root, ctx, {

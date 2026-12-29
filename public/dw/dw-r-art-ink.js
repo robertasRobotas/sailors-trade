@@ -8,6 +8,7 @@
   const INK = "#111111";
   const CARD = "#EFC93D";
   const HEAT = [[0, [74, 140, 255]], [0.35, [150, 96, 240]], [0.65, [240, 80, 138]], [0.85, [240, 80, 50]], [1, [226, 46, 34]]];
+  const SPAN = 133; // height of the tier marks above the empty level
   const TUBE = "M86 28 a10 10 0 0 1 20 0 L106 158 a21 21 0 1 1 -20 0 Z";
 
   const CSS = `
@@ -24,13 +25,11 @@
 .dwa-ink .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-ink .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-ink .dwa-confetti span{position:absolute}
-.dwa-ink .dwa-mchip{white-space:nowrap;padding:6px 10px;border-radius:14px;background:${CARD};box-shadow:0 6px 16px rgba(0,0,0,.12);font-size:12px;line-height:1.25;text-align:right;color:${INK};font-family:'DM Sans',system-ui,sans-serif}
-.dwa-ink .dwa-mbig{font-family:'Rubik Dirt',Impact,sans-serif;font-weight:400}
 .dwa-ink .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-ink .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-ink .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
 .dwa-ink .dwa-mconf span{position:absolute}
-.dwa-ink .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${INK};color:${CARD};text-align:center;font-family:'Rubik Dirt',Impact,sans-serif;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${CARD};white-space:nowrap}
+.dwa-ink .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;transform:translateX(-50%);box-sizing:border-box;border-radius:10px;background:${INK};color:${CARD};text-align:center;font-family:'Rubik Dirt',Impact,sans-serif;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${CARD};white-space:nowrap}
 `;
 
   // Burst helpers shared by the card and the closed badge (s.tiers indexes).
@@ -172,69 +171,107 @@
 </div>`;
   }
 
-  // Closed badge: the chip plus a round stamp; an ink blot in the heat colour
-  // whose spikes (grouped per tier) splay out as each tier fills, with ink
-  // specks flicked around the ring for every reached tier.
+  // Closed badge (no chip): a scalloped rubber-stamp seal with a small tilted
+  // copy of the card's thermometer. The dashed ring inks in with the cart, and
+  // each tier adds bulb lashes and ink specks. Reaching a tier slams the seal
+  // down like a stamp and flicks ink off its edge.
   // The host wraps it in the dwa-mini button and animates it in.
+  const SEAL = (() => {
+    let d = "";
+    for (let i = 0; i <= 144; i++) {
+      const a = (i / 144) * Math.PI * 2, r = 35.6 + 1.5 * Math.cos(a * 24);
+      d += (i ? "L" : "M") + (38 + r * Math.cos(a)).toFixed(1) + " " + (38 + r * Math.sin(a)).toFixed(1) + " ";
+    }
+    return d + "Z";
+  })();
+  const MTUBE = "M32 15.5 a6 6 0 0 1 12 0 L44 39 a10.5 10.5 0 1 1 -12 0 Z"; // bulb centre 38, 47.6
+
   function mini(s, k) {
     const { f, clamp, out3, esc } = k;
-    const { bursting, popOf } = burstKit(s, k);
-    const b = s.burst, age = b ? b.age : 1e9, n = s.tiers.length;
-    const cur = s.index, hot = cur >= 0 && bursting(cur);
-    const r3 = (i, j) => { const v = Math.sin(i * 91.7 + j * 47.3) * 9973.1; return v - Math.floor(v); };
-    const PT = (a, R) => [38 + R * Math.cos((a * Math.PI) / 180), 38 + R * Math.sin((a * Math.PI) / 180)];
-    const P = (j) => {
-      const lo = j ? s.tiers[j - 1].threshold : 0, hi = s.tiers[j].threshold;
-      return clamp((s.shown - lo) / (hi - lo || 1));
-    };
-    const sm2 = (p) => p * p * (3 - 2 * p);
-    // Blot spikes: the design's 7 (one per tier), here an equal group per tier, at least 5 in all.
-    const per = Math.ceil(5 / n), S = n * per;
-    const ex = (i) => { const j = Math.floor(i / per); return sm2(P(j)) * 12 + (bursting(j) ? 3 * Math.sin(Math.PI * clamp(age / 500)) : 0); };
-    const r0 = 7 + 6 * s.progress;
-    const ps = Array.from({ length: 2 * S }, (_, i) => PT(-90 + (i * 180) / S, i % 2 ? r0 - 1.5 + r3(i, 2) * 2 : r0 + 2 + ex(i / 2)));
-    let blot = "";
-    ps.forEach((p, i) => {
-      const q = ps[(i + 1) % ps.length], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
-      blot += (i ? " Q" + f(p[0]) + " " + f(p[1]) + " " : "M") + f(mx) + " " + f(my);
-    });
-    blot += " Q" + f(ps[0][0]) + " " + f(ps[0][1]) + " " + f((ps[0][0] + ps[1][0]) / 2) + " " + f((ps[0][1] + ps[1][1]) / 2) + " Z";
-    // Specks: the design's 4 per reached tier in a 30deg band; fewer tiers get wider bands and more specks.
-    const band = Math.min(30 * 7 / n, 200), cnt = Math.round(4 * Math.min(7 / n, 5));
-    let dots = "";
-    s.tiers.forEach((x, j) => {
-      if (P(j) < 1) return;
-      for (let q = 0; q < cnt; q++) {
-        const p = PT(-90 + (j * 360) / n + (r3(j, q) - 0.5) * band, 22 + r3(j, q + 5) * 8), r = 0.5 + r3(j, q + 9) * 1.3;
-        dots += "M" + f(p[0] - r) + " " + f(p[1]) + " a" + f(r) + " " + f(r) + " 0 1 0 " + f(2 * r) + " 0 a" + f(r) + " " + f(r) + " 0 1 0 " + f(-2 * r) + " 0 Z ";
-      }
-    });
+    const { bursting } = burstKit(s, k);
+    const r2 = (i, j) => k.rnd(i, j);
+    const t = s.t, b = s.burst, age = b ? b.age : 1e9, n = s.tiers.length;
+    const hot = s.index >= 0 && bursting(s.index);
+    const p = clamp(s.y(s.shown) / SPAN), heat = k.mix(HEAT, s.progress);
+    const dot = (x, y, r) => `M${f(x - r)} ${f(y)} a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0 a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0 `;
+    const at = (a, r) => f(38 + r * Math.cos(a)) + " " + f(38 + r * Math.sin(a));
+
+    // Ring: 36 stamped dashes, clockwise from the top.
+    const M = 36, on = Math.round(p * M);
+    let inked = "", blank = "";
+    for (let i = 0; i < M; i++) {
+      const a = -Math.PI / 2 + ((i + 0.5) / M) * Math.PI * 2, w = 0.058;
+      const d = `M${at(a - w, 31)} L${at(a + w, 31)} `;
+      if (i < on) inked += d;
+      else blank += d;
+    }
+
+    // Thermometer, on the card's tier positions.
+    const Y = (y) => 38 - (y / SPAN) * 23.5;
+    const fy = Y(s.y(s.shown));
+    let liquid = "M24 62 L24 " + f(fy);
+    for (let x = 30; x <= 46; x += 2) liquid += ` L${x} ${f(fy + Math.sin(t * 0.004 + x * 0.9) * 0.7)}`;
+    liquid += " L52 62 Z";
     let hatch = "";
-    for (let x = -20; x <= 72; x += 4) hatch += `M${x} 70 L${x + 26} 6 `;
-    let rays = "";
+    for (let y = fy + 3; y < 62; y += 3.2) hatch += `M39.5 ${f(y + 4)} L50 ${f(y - 3)} `;
+    let marks = "";
+    s.tiers.forEach((x) => {
+      const y = f(Y(x.y));
+      marks += `<path d="M47.6 ${y} L${x.reached ? 53 : 50.6} ${y}" stroke="${INK}" stroke-width="${x.reached ? 2.4 : 1.2}" stroke-opacity="${x.reached ? 1 : 0.5}" stroke-linecap="round"/>`;
+    });
+    // Lashes round the bulb: up to 5 a side, more of them with each tier.
+    const nL = s.current ? Math.max(1, Math.round(((s.index + 1) / n) * 5)) : 0;
+    let lashes = "";
+    for (let j = 0; j < nL * 2; j++) {
+      const q = Math.floor(j / 2), a = j % 2 ? -0.25 + q * 0.36 : Math.PI + 0.25 - q * 0.36;
+      const L = 3.6 + r2(j, 12) * 1.6 + (s.maxed ? 0.9 * Math.sin(t * 0.01 + j) : 0);
+      lashes += `M${f(38 + Math.cos(a) * 13.6)} ${f(47.6 + Math.sin(a) * 13.6)} l${f(Math.cos(a) * L)} ${f(Math.sin(a) * L)} `;
+    }
+    // Ink specks beside the tube: a few at the start, more as it fills.
+    let specks = "";
+    for (let j = 0; j < 6 + Math.round(p * 12); j++) {
+      // Left of the tube, and low on the right: the tier marks are above there.
+      const right = j % 3 === 2;
+      specks += dot(right ? 55 + r2(j, 3) * 7 : 16 + r2(j, 3) * 13, right ? 42 + r2(j, 5) * 9 : 18 + r2(j, 5) * 22, 0.4 + Math.pow(r2(j, 7), 2) * 1.1);
+    }
+    // Worn spots, so the outline looks stamped.
+    let worn = "";
+    for (let j = 0; j < 9; j++) worn += dot((j % 2 ? 44 : 32) + (r2(j, 4) - 0.5) * 2, 16 + j * 2.6, 0.4 + r2(j, 6) * 0.4);
+    for (let j = 0; j < 8; j++) worn += dot(38 + Math.cos(j * 0.4) * 10.6, 47.6 + Math.sin(j * 0.4) * 10.6, 0.35 + r2(j, 9) * 0.5);
+
+    // The slam: drops from above, squashes a touch, settles.
+    let slam = "", drops = "";
     if (hot) {
-      const cols = [INK, "#E8B04A", "#F0A8B8"];
-      for (let j = 0; j < 10; j++) {
-        const pr = clamp((age - (j % 2) * 50) / 600), a = (j / 10) * Math.PI * 2, d0 = 36 + 10 * out3(pr), L = 6 * (1 - pr) + 1;
-        rays += `<path d="M${f(38 + Math.cos(a) * d0)} ${f(38 + Math.sin(a) * d0)} L${f(38 + Math.cos(a) * (d0 + L))} ${f(38 + Math.sin(a) * (d0 + L))}" stroke="${cols[j % 3]}" stroke-width="2" stroke-linecap="round" stroke-opacity="${(pr <= 0 ? 0 : 1 - pr).toFixed(2)}"/>`;
+      const q = clamp(age / 200), settle = age > 200 ? 0.07 * Math.sin(Math.PI * clamp((age - 200) / 260)) : 0;
+      slam = `transform:scale(${(1 + 0.5 * (1 - q * q) - settle).toFixed(3)}) rotate(${(-12 * (1 - q)).toFixed(1)}deg)`;
+      if (age > 200) {
+        const pr = clamp((age - 200) / 700);
+        let d = "";
+        for (let j = 0; j < 16; j++) {
+          const a = (j / 16) * Math.PI * 2 + (r2(j, 1) - 0.5) * 0.3, r = 37 + (5 + r2(j, 2) * 9) * out3(pr);
+          d += dot(38 + Math.cos(a) * r, 38 + Math.sin(a) * r, (0.9 + r2(j, 3) * 1.7) * (1 - pr * 0.6));
+        }
+        drops = `<path d="${d}" fill="${heat}" fill-opacity="${(1 - pr * pr).toFixed(2)}"/>`;
       }
     }
     const conf = confettiAt(s, k, 14, 48, 20, 26, [INK, "#E8B04A", "#F0A8B8", "#7FB3C8"]);
-    const pop = hot ? popOf(cur) * 0.5 + 0.5 : 1;
-    const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
-    const label = esc(s.current ? s.current.label : "0%");
-    const chip = s.next
-      ? `<b class="dwa-mbig" style="font-size:15px">${esc(s.moneyShort(s.remaining))}</b><br><span style="opacity:.75">to <b style="color:${INK}">${esc(s.next.label)}</b> off</span>`
-      : `<b class="dwa-mbig" style="color:${INK}">${label} off</b><br><span style="opacity:.75">unlocked</span>`;
-    return `<span class="dwa-mchip">${chip}</span><span class="dwa-mbadge" style="transform:scale(${pop.toFixed(3)})">
+    return `<span class="dwa-mbadge" style="${slam}">
 <svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true">
-<circle cx="38" cy="38" r="36" fill="${CARD}" stroke="${INK}" stroke-opacity=".12" stroke-width="1"/>
-<clipPath id="dwa-ink-mcc"><circle cx="38" cy="38" r="35"/></clipPath>
-<g clip-path="url(#dwa-ink-mcc)"><circle cx="38" cy="38" r="32" fill="none" stroke="${INK}" stroke-width="2.2" stroke-dasharray="3.4 1.3"/><circle cx="38" cy="38" r="28.4" fill="none" stroke="${INK}" stroke-width="0.9"/>${dots ? `<path d="${dots}" fill="${INK}"/>` : ""}<clipPath id="dwa-ink-mtc"><path d="${blot}"/></clipPath><path d="${blot}" fill="${k.mix(HEAT, s.progress)}"/><g clip-path="url(#dwa-ink-mtc)"><path d="${hatch}" stroke="${INK}" stroke-width="0.9" stroke-opacity="0.5"/></g><path d="${blot}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/></g>
-${rays}
+${drops}
+<path d="${SEAL}" fill="${CARD}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="${blank}" fill="none" stroke="${INK}" stroke-opacity="0.22" stroke-width="3"/>
+<path d="${inked}" fill="none" stroke="${heat}" stroke-width="3.4"/>
+<path d="${specks}" fill="${INK}"/>
+<g transform="rotate(12 38 38)">
+<clipPath id="dwa-ink-mtube"><path d="${MTUBE}"/></clipPath>
+<g clip-path="url(#dwa-ink-mtube)"><path d="${liquid}" fill="${heat}"/><path d="${hatch}" stroke="${INK}" stroke-width="0.9" stroke-opacity="0.5"/></g>
+<path d="${MTUBE}" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="${worn}" fill="${CARD}"/>
+<path d="${lashes}" fill="none" stroke="${INK}" stroke-width="1.8" stroke-linecap="round"/>
+${marks}</g>
 </svg>
 <span class="dwa-mconf">${conf}</span>
-<span class="dwa-mlbl" style="transform:translateX(-50%) scale(${head.toFixed(3)})">${label}</span>
+<span class="dwa-mlbl">${esc(s.current ? s.current.label : "0%")} off</span>
 </span>`;
   }
 
@@ -244,7 +281,7 @@ ${rays}
       css: CSS,
       fonts: "https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=DM+Sans:wght@500;700&display=swap",
       base: 0,
-      span: 133,
+      span: SPAN,
       minGap: 19,
       idleMs: 120,
       render,

@@ -494,7 +494,7 @@
   //     fonts: "https://fonts.googleapis.com/css2?...",
   //     base: 34, span: 206,       // tube: px from bulb to first/top mark
   //     minGap: 24,                // min px between tier marks
-  //     step: (shown, target, dt, max) => shown, // optional: its own pace for cart changes
+  //     step: (shown, target, dt, max) => shown, // optional: its own pace for cart changes (default: slowStep)
   //     idleMs: 120,               // redraw interval when nothing moves (0 = stop)
   //     busy: () => boolean,       // optional: true while something of its own still moves
   //     render(s, k) { return "<div>...</div>"; },
@@ -664,6 +664,14 @@
       },
     };
 
+    // How every widget follows a cart change, unless it has its own `step`: about
+    // 6s from an empty cart to the top tier, with a soft landing.
+    const slowStep = (shown, target, dt, max) => {
+      const cap = (max * dt) / 4500;
+      const v = shown + Math.max(-cap, Math.min(cap, (target - shown) * Math.min(1, dt / 600)));
+      return Math.abs(target - v) < 0.002 * max ? target : v;
+    };
+
     function mount(root, ctx, d) {
       style("kit", KIT_CSS);
       const tint = recolor(Number(ctx.options.hue) || 0, ctx.options.sat == null ? null : Number(ctx.options.sat));
@@ -813,11 +821,7 @@
         lastFrame = now;
         if (reduce) shown = target;
         // A design can move the cart along at its own pace.
-        else if (d.step) shown = d.step(shown, target, dt, max);
-        else {
-          shown += (target - shown) * Math.min(1, dt / 220);
-          if (Math.abs(target - shown) < 0.002 * max) shown = target;
-        }
+        else shown = (d.step || slowStep)(shown, target, dt, max);
         const idx = ctx.progressFor(shown).index;
         if (lastIdx !== null && idx > lastIdx && !reduce) {
           burst = { index: idx, start: now };
@@ -912,7 +916,7 @@
       });
     }
 
-    return { mount, k };
+    return { mount, k, slowStep };
   })();
 
   window.DiscountWidgets = {

@@ -2,7 +2,7 @@
   Renderer: cl-fit ("The perfect fit", fashion).
   A woman on a bench holds out her foot. The high heel floats towards it as the
   cart fills and slides on at the top tier. Tier labels run along the bottom.
-  Closed, a ring of tier segments with the heel inside becomes the badge.
+  Closed, the badge is a close-up of the foot and heel in a ring of tier segments.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
 */
 (function () {
@@ -26,7 +26,7 @@
 .dwa-cl-fit .dwa-mini{color:${INK}}
 .dwa-cl-fit .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-cl-fit .dwa-mbadge>svg{position:absolute;left:0;top:0}
-.dwa-cl-fit .dwa-mnum{position:absolute;left:0;right:0;top:41px;text-align:center;font-family:${HEAD};font-weight:700;font-size:21px;line-height:1}
+.dwa-cl-fit .dwa-mlbl{position:absolute;left:50%;top:69px;transform:translateX(-50%);min-width:34px;padding:2px 7px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${HEAD};font-weight:700;font-size:12px;line-height:15px;box-shadow:0 0 0 2px #FBF8F3}
 `;
 
   // Eased 0..1.
@@ -52,14 +52,14 @@
     return after === undefined ? k.esc(label) : `${k.esc(n)}<span class="dwa-pc">%</span>${after}`;
   };
 
-  // Where the heel, leg and head are for this cart. The heel starts 63px away
+  // Where the heel, leg and head are for this cart. The heel starts `START` px away
   // from the foot; `rem` is the distance left.
-  function pose(s, k) {
+  function pose(s, k, START = 63) {
     const f = k.f, t = s.reduceMotion ? 0 : s.t, fu = s.progress;
-    const START = 63, KX = 80, KY = 99;
+    const KX = 80, KY = 99;
     const rem = START * (1 - fu), on = ez((fu - 0.985) / 0.015);
     const q = (x, y) => f(KX + x) + " " + f(KY + y);
-    const kick = Math.sin(t * 0.004) * 2.5 * on;
+    const kick = Math.sin(t * 0.0025) * 2.5 * on;
     // The foot points down to let the heel on, then relaxes.
     const ptS = 9 * ez(rem / 13), ptF = ptS * (1 - ez((rem - 17) / 20));
     const legAt = (p) => "rotate(" + f(-12 - p * 0.5) + " 92 106)";
@@ -84,14 +84,19 @@
     };
   }
 
-  const scene = (p) => `<defs>
+  const DEFS = `<defs>
 <linearGradient id="dwa-cl-fit-Shoe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A5240"/><stop offset="0.5" stop-color="#4A3024"/><stop offset="1" stop-color="#26160F"/></linearGradient>
 <linearGradient id="dwa-cl-fit-Gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6E3A8"/><stop offset="0.5" stop-color="#C9A25A"/><stop offset="1" stop-color="#8F6B2E"/></linearGradient>
 <linearGradient id="dwa-cl-fit-Skin" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DDB394"/><stop offset="0.45" stop-color="#F3D6BF"/><stop offset="1" stop-color="#E9C2A5"/></linearGradient>
 <radialGradient id="dwa-cl-fit-Shadow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#2A1A10" stop-opacity="0.32"/><stop offset="1" stop-color="#2A1A10" stop-opacity="0"/></radialGradient>
 <radialGradient id="dwa-cl-fit-Glow" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#F6DFA0" stop-opacity="0.9"/><stop offset="1" stop-color="#F6DFA0" stop-opacity="0"/></radialGradient>
 <linearGradient id="dwa-cl-fit-Tr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A3A3F"/><stop offset="1" stop-color="#2E2327"/></linearGradient>
-</defs>
+</defs>`;
+  // The flying heel: the part behind the foot and the part over it.
+  const SHOE_BACK = `<path d="M-15.6 -8.4 L-14.7 0 L-12.7 0 L-9.8 -7.3 C-11.5 -6.8 -13.6 -7 -15.6 -8.4 Z" fill="url(#dwa-cl-fit-Gold)" stroke="#1A1A1A" stroke-width="0.4" stroke-linejoin="round"/><path d="M6 -7.6 C2 -5.6 -4.5 -5.8 -8.5 -8.6 C-4 -9.3 2 -8.8 6 -7.6 Z" fill="#EBD3B8" stroke="#1A1A1A" stroke-width="0.35" stroke-linejoin="round"/>`;
+  const SHOE_FRONT = `<path d="M-15 -15.5 C-16.3 -12.5 -16.2 -10 -15.6 -8.2 C-13.5 -7 -11.5 -7 -10 -7.4 C-6 -6 -2 -1.6 3 -1.3 L15.2 -1.3 C17.4 -1.3 18.2 -2 17.2 -2.9 C13.5 -5 10 -6.8 6 -7.6 C2 -5.6 -4.5 -5.8 -8.5 -8.6 C-11.5 -10.6 -13 -13.6 -15 -15.5 Z" fill="url(#dwa-cl-fit-Shoe)" stroke="#1A1A1A" stroke-width="0.45" stroke-linejoin="round"/><path d="M-10 -6.9 C-6 -5.4 -2 -0.8 3 -0.5 L15.6 -0.5" fill="none" stroke="url(#dwa-cl-fit-Gold)" stroke-width="0.9" stroke-linecap="round"/><path d="M-14.6 -13.4 C-15.3 -11.6 -15.2 -10 -14.8 -8.8 M9.5 -4.8 Q13 -3.6 15.8 -2.6" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="0.6" stroke-linecap="round"/><path d="M8 -6.2 L5 -8.6 L5.4 -4.6 Z M8 -6.2 L11 -8.2 L10.4 -4.4 Z" fill="url(#dwa-cl-fit-Gold)" stroke="#1A1A1A" stroke-width="0.3" stroke-linejoin="round"/><circle cx="8" cy="-6.2" r="0.8" fill="#8F6B2E"/>`;
+
+  const scene = (p) => `${DEFS}
 <ellipse cx="56" cy="167" rx="62" ry="5" fill="url(#dwa-cl-fit-Shadow)"/>
 <ellipse cx="${p.flyX}" cy="167.5" rx="24" ry="3" fill="url(#dwa-cl-fit-Shadow)" opacity="0.6"/>
 <ellipse cx="142" cy="124" rx="42" ry="32" fill="url(#dwa-cl-fit-Glow)" opacity="${p.fitO}"/>
@@ -100,7 +105,7 @@
 <g transform="translate(76 166) scale(1.1)"><path d="M-15.6 -8.4 L-14.7 0 L-12.7 0 L-9.8 -7.3 C-11.5 -6.8 -13.6 -7 -15.6 -8.4 Z" fill="url(#dwa-cl-fit-Gold)" stroke="#1A1A1A" stroke-width="0.4" stroke-linejoin="round"/><path d="M6 -7.6 C2 -5.6 -4.5 -5.8 -8.5 -8.6 C-4 -9.3 2 -8.8 6 -7.6 Z" fill="#EBD3B8" stroke="#1A1A1A" stroke-width="0.35" stroke-linejoin="round"/><path d="M-13 -22.6 C-12.9 -18 -14.8 -15 -14.8 -12 C-14.8 -9 -12.5 -8.2 -10 -7.8 C-6 -6.4 -2 -2.1 3 -1.8 L13.5 -1.8 C16 -1.8 16.5 -3.1 15 -3.9 C12 -5.3 9 -6.7 6 -8.4 C1 -11.2 -4.6 -15.4 -7.6 -21.6 Z" fill="#DDB596"/><path d="M-15 -15.5 C-16.3 -12.5 -16.2 -10 -15.6 -8.2 C-13.5 -7 -11.5 -7 -10 -7.4 C-6 -6 -2 -1.6 3 -1.3 L15.2 -1.3 C17.4 -1.3 18.2 -2 17.2 -2.9 C13.5 -5 10 -6.8 6 -7.6 C2 -5.6 -4.5 -5.8 -8.5 -8.6 C-11.5 -10.6 -13 -13.6 -15 -15.5 Z" fill="url(#dwa-cl-fit-Shoe)" stroke="#1A1A1A" stroke-width="0.45" stroke-linejoin="round"/><path d="M-10 -6.9 C-6 -5.4 -2 -0.8 3 -0.5 L15.6 -0.5" fill="none" stroke="url(#dwa-cl-fit-Gold)" stroke-width="0.9" stroke-linecap="round"/><path d="M-14.6 -13.4 C-15.3 -11.6 -15.2 -10 -14.8 -8.8 M9.5 -4.8 Q13 -3.6 15.8 -2.6" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="0.6" stroke-linecap="round"/><path d="M8 -6.2 L5 -8.6 L5.4 -4.6 Z M8 -6.2 L11 -8.2 L10.4 -4.4 Z" fill="url(#dwa-cl-fit-Gold)" stroke="#1A1A1A" stroke-width="0.3" stroke-linejoin="round"/><circle cx="8" cy="-6.2" r="0.8" fill="#8F6B2E"/></g>
 <path d="M56 98 L82 94 C86 98 85 106 79.4 123.6 L63.4 119.4 C65 112 63 108 56 106 Z" fill="#2A1F23"/>
 <rect x="2" y="106" width="58" height="7.5" rx="3.7" fill="#D9A35F" stroke="#9A672F" stroke-width="0.8"/><path d="M7 108.3 L54 108.3" stroke="#F3D2A0" stroke-width="1.3" stroke-linecap="round"/>
-<g transform="${p.flyTf}"><path d="M-15.6 -8.4 L-14.7 0 L-12.7 0 L-9.8 -7.3 C-11.5 -6.8 -13.6 -7 -15.6 -8.4 Z" fill="url(#dwa-cl-fit-Gold)" stroke="#1A1A1A" stroke-width="0.4" stroke-linejoin="round"/><path d="M6 -7.6 C2 -5.6 -4.5 -5.8 -8.5 -8.6 C-4 -9.3 2 -8.8 6 -7.6 Z" fill="#EBD3B8" stroke="#1A1A1A" stroke-width="0.35" stroke-linejoin="round"/></g>
+<g transform="${p.flyTf}">${SHOE_BACK}</g>
 <g transform="${p.legTf}"><path d="${p.legD}" fill="#EFCDB2"/><g transform="${p.footTf}"><path d="M14.2 -3.8 C15.4 -3.6 16 -2.9 15.8 -2.4 C15 -2.5 14.4 -3 14.2 -3.8 Z" fill="#9E2F3A"/></g></g>
 <path d="M29.5 24 L38.5 27 C38 32 38.6 36 41 39 L26 41 C29 36 30 31 29.5 24 Z" fill="#E2B999"/>
 <path d="M28 37 C21 39 17 47 17 57 C17 68 21 77 18 92 L46 92 C45 84 42 78 42.6 72 C43.2 67 46.4 63 46.4 57 C46.4 49 43 40 38.6 37 C35 39.4 31 39.4 28 37 Z" fill="#F1E7D8" stroke="#BFAE95" stroke-width="0.8" stroke-linejoin="round"/>
@@ -114,7 +119,7 @@
 <path d="M45.6 9 C48 6 52 5 55.6 5.6" fill="none" stroke="#8A6049" stroke-width="1.1" stroke-linecap="round"/>
 <path d="M58.6 16 C59.6 16.8 60.8 16.8 61.6 16.2" fill="none" stroke="#3A251B" stroke-width="0.9" stroke-linecap="round"/><path d="M60.6 21.8 L62.6 21.6" stroke="#B4473F" stroke-width="1.1" stroke-linecap="round"/><circle cx="52.4" cy="20.6" r="1.1" fill="#D9B877" stroke="#8F6B2E" stroke-width="0.4"/>
 </g>
-<g transform="${p.flyTf}"><path d="M-15 -15.5 C-16.3 -12.5 -16.2 -10 -15.6 -8.2 C-13.5 -7 -11.5 -7 -10 -7.4 C-6 -6 -2 -1.6 3 -1.3 L15.2 -1.3 C17.4 -1.3 18.2 -2 17.2 -2.9 C13.5 -5 10 -6.8 6 -7.6 C2 -5.6 -4.5 -5.8 -8.5 -8.6 C-11.5 -10.6 -13 -13.6 -15 -15.5 Z" fill="url(#dwa-cl-fit-Shoe)" stroke="#1A1A1A" stroke-width="0.45" stroke-linejoin="round"/><path d="M-10 -6.9 C-6 -5.4 -2 -0.8 3 -0.5 L15.6 -0.5" fill="none" stroke="url(#dwa-cl-fit-Gold)" stroke-width="0.9" stroke-linecap="round"/><path d="M-14.6 -13.4 C-15.3 -11.6 -15.2 -10 -14.8 -8.8 M9.5 -4.8 Q13 -3.6 15.8 -2.6" fill="none" stroke="#FFFFFF" stroke-opacity="0.5" stroke-width="0.6" stroke-linecap="round"/><path d="M8 -6.2 L5 -8.6 L5.4 -4.6 Z M8 -6.2 L11 -8.2 L10.4 -4.4 Z" fill="url(#dwa-cl-fit-Gold)" stroke="#1A1A1A" stroke-width="0.3" stroke-linejoin="round"/><circle cx="8" cy="-6.2" r="0.8" fill="#8F6B2E"/></g>`;
+<g transform="${p.flyTf}">${SHOE_FRONT}</g>`;
 
   // Top-tier confetti, launched across the card.
   function confetti(s, k) {
@@ -166,31 +171,59 @@ ${tiers}
 </div>`;
   }
 
-  // Closed: a ring with one segment per tier, the heel, and the current discount.
+  // Closed: a close-up of the card. The foot reaches out, the heel floats in
+  // with the cart and slides on at the top tier, trailing gold sparkles. The
+  // rim is a ring with one segment per tier.
+  const STAR = "M0 -4 Q0.5 -0.5 4 0 Q0.5 0.5 0 4 Q-0.5 0.5 -4 0 Q-0.5 -0.5 0 -4 Z";
+  const M_DEFS = DEFS.replace(/dwa-cl-fit-/g, "dwa-cl-fit-m"), M_BACK = SHOE_BACK.replace(/dwa-cl-fit-/g, "dwa-cl-fit-m"), M_FRONT = SHOE_FRONT.replace(/dwa-cl-fit-/g, "dwa-cl-fit-m");
+
   function mini(s, k) {
-    const { f, clamp } = k, t = s.reduceMotion ? 0 : s.t, n = s.tiers.length, R = 29;
-    const full = 360 / n, pad = Math.min(5, full / 6);
+    const { f, clamp, out3, esc } = k, t = s.reduceMotion ? 0 : s.t, n = s.tiers.length, R = 36;
+    const full = 360 / n, pad = n > 1 ? Math.min(4, full / 6) : 0;
+    const age = s.burst ? s.burst.age : 1e9;
     const at = (deg) => [38 + R * Math.cos((deg * Math.PI) / 180), 38 + R * Math.sin((deg * Math.PI) / 180)];
     const arc = (a0, a1) => {
+      a1 = Math.min(a1, a0 + 359.9);
       const [x0, y0] = at(a0), [x1, y1] = at(a1);
       return `M${f(x0)} ${f(y0)} A${R} ${R} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${f(x1)} ${f(y1)}`;
     };
-    let ring = "", dot = "";
+    let ring = "";
     s.tiers.forEach((x, i) => {
       const from = i ? s.tiers[i - 1].threshold : 0;
       const p = clamp((s.shown - from) / (x.threshold - from || 1));
-      const a0 = -90 + i * full + pad, a1 = a0 + full - 2 * pad, end = a0 + (a1 - a0) * p;
-      const hit = s.burst && s.burst.index === i ? 2.4 * Math.sin(Math.PI * clamp(s.burst.age / 600)) : 0;
-      ring += `<path d="${arc(a0, a1)}" stroke="#F0EAE1" stroke-width="2.6"/>`;
-      if (p > 0.01) ring += `<path d="${arc(a0, end)}" stroke="${GOLD}" stroke-width="${f(2.6 + hit)}"/>`;
-      if (x.next && s.shown > 0) {
-        const [x0, y0] = at(end), beat = Math.sin(t * 0.007);
-        dot = `<circle cx="${f(x0)}" cy="${f(y0)}" r="${f(4 + 1.6 * beat)}" fill="${GOLD}" opacity="${(0.22 + 0.12 * beat).toFixed(2)}"/><circle cx="${f(x0)}" cy="${f(y0)}" r="2.3" fill="#FFFFFF" stroke="${GOLD}" stroke-width="1.4"/>`;
-      }
+      const a0 = -90 + i * full + pad, a1 = a0 + full - 2 * pad;
+      const hit = s.burst && s.burst.index === i ? 1.6 * Math.sin(Math.PI * clamp(age / 600)) : 0;
+      ring += `<path d="${arc(a0, a1)}" stroke="#E2D5C6" stroke-width="3.4"/>`;
+      if (p > 0.01) ring += `<path d="${arc(a0, a0 + (a1 - a0) * p)}" stroke="${GOLD}" stroke-width="${f(3.4 + hit)}"/>`;
     });
-    const air = 1 - s.progress, pop = s.burst ? popOf(s, k, s.burst.index) * 0.5 + 0.5 : 1;
-    const heel = `translate(38.5 ${f(29.5 + Math.sin(t * 0.0045) * 1.2 * air)}) rotate(${f(-14 * air)}) scale(0.68)`;
-    return `<span class="dwa-mbadge" style="transform:scale(${pop.toFixed(3)})"><svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="36" fill="#FBF8F3" stroke="#E4DACB"/><g fill="none" stroke-linecap="round">${ring}</g>${dot}<g transform="${heel}"><path d="M-15.6 -8.4 L-14.7 0 L-12.7 0 L-9.8 -7.3 Z" fill="${INK}"/><path d="M-15 -15.5 C-16.3 -12.5 -16.2 -10 -15.6 -8.2 C-13.5 -7 -11.5 -7 -10 -7.4 C-6 -6 -2 -1.6 3 -1.3 L15.2 -1.3 C17.4 -1.3 18.2 -2 17.2 -2.9 C13.5 -5 10 -6.8 6 -7.6 C2 -5.6 -4.5 -5.8 -8.5 -8.6 C-11.5 -10.6 -13 -13.6 -15 -15.5 Z" fill="#4A3024" stroke="${INK}"/></g></svg><span class="dwa-mnum">${number(s, k)}</span></span>`;
+
+    const p = pose(s, k, 30), rem = 30 * (1 - s.progress);
+    const star = (x, y, r, o) => `<path d="${STAR}" transform="translate(${f(x)} ${f(y)}) scale(${r.toFixed(2)})" fill="#C9A25A" fill-opacity="${o.toFixed(2)}"/>`;
+    const tw = (i) => 0.5 + 0.5 * Math.sin(t * 0.004 + i * 2.1);
+    let stars = "";
+    // Sparkles over the heel, and around the foot once it is on.
+    [[168, 122, 1.2], [180, 131, 0.8], [158, 113, 0.75]].forEach((q, i) => (stars += star(q[0] + rem * 0.55, q[1], q[2] * (0.6 + 0.5 * tw(i)), 0.45 + 0.55 * tw(i))));
+    if (s.maxed) [[126, 158, 1.1], [176, 154, 1.2], [140, 106, 1]].forEach((q, i) => (stars += star(q[0], q[1], q[2] * (0.6 + 0.6 * tw(i + 4)), 0.5 + 0.5 * tw(i + 4))));
+    if (age < 900) {
+      const pr = out3(age / 900);
+      for (let j = 0; j < 9; j++) {
+        const a = (j / 9) * Math.PI * 2 + 0.3, r = 14 + 26 * pr;
+        stars += star(152 + rem + Math.cos(a) * r, 140 + Math.sin(a) * r, 1.3 * (1 - pr) + 0.3, 1 - pr);
+      }
+    }
+    const pop = s.burst ? popOf(s, k, s.burst.index) * 0.4 + 0.6 : 1;
+    return `<span class="dwa-mbadge" style="transform:scale(${pop.toFixed(3)})"><svg width="84" height="84" viewBox="0 0 76 76" aria-hidden="true">${M_DEFS}
+<clipPath id="dwa-cl-fit-mclip"><circle cx="38" cy="38" r="35"/></clipPath>
+<radialGradient id="dwa-cl-fit-mbg" cx="0.5" cy="0.45" r="0.55"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#F3E8DD"/></radialGradient>
+<circle cx="38" cy="38" r="36" fill="url(#dwa-cl-fit-mbg)"/>
+<g clip-path="url(#dwa-cl-fit-mclip)"><g transform="translate(38 34) scale(0.82) translate(${f(-139 - rem * 0.42)} -129)">
+<ellipse cx="146" cy="136" rx="40" ry="34" fill="url(#dwa-cl-fit-mGlow)" opacity="${p.fitO}"/>
+<g transform="${p.flyTf}">${M_BACK}</g>
+<g transform="${p.legTf}"><path d="${p.legD}" fill="#EFCDB2" stroke="#C99F80" stroke-width="0.9" stroke-linejoin="round"/></g>
+<path d="${p.thighD}" fill="url(#dwa-cl-fit-mTr)"/>
+<g transform="${p.flyTf}">${M_FRONT}</g>
+${stars}</g></g>
+<g fill="none" stroke-linecap="round">${ring}</g></svg><span class="dwa-mlbl">${s.current ? esc(s.current.label) : "0%"} off</span></span>`;
   }
 
   function mount(root, ctx) {

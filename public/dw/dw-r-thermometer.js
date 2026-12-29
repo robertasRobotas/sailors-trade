@@ -319,8 +319,7 @@
     function tick(now) {
       const dt = lastFrame ? Math.min(64, now - lastFrame) : 16;
       lastFrame = now;
-      shown += (target - shown) * Math.min(1, dt / 220);
-      if (Math.abs(target - shown) < 0.005 * maxThreshold) shown = target;
+      shown = window.DiscountWidgets.art.slowStep(shown, target, dt, maxThreshold);
       draw(true);
       if (shown !== target) raf = requestAnimationFrame(tick);
       else {

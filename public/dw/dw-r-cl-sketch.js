@@ -1,7 +1,7 @@
 /*
   Renderer: cl-sketch ("The fashion sketch", shoes and fashion).
   A pencil draws a high heel, line by line, as the cart fills. Closed, a small
-  tile with the heel and a progress line is the badge.
+  tile with the heel, a progress line and the discount is the badge.
   Drawn by the shared art host in dw-core.js (DiscountWidgets.art).
 */
 (function () {
@@ -20,7 +20,9 @@
 .dwa-cl-sketch .dwa-tier.is-reached{color:${RED}}
 .dwa-cl-sketch .dwa-tier.is-current{font-weight:500}
 .dwa-cl-sketch .dwa-tier.is-current span{border-bottom:1px solid ${RED}}
-.dwa-cl-sketch .dwa-tile{box-sizing:border-box;width:64px;height:64px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;background:#FFFFFF;border:1px solid #E8E4DF;box-shadow:0 2px 14px rgba(0,0,0,.07)}
+.dwa-cl-sketch .dwa-badge{position:relative;display:block;width:68px;height:77px}
+.dwa-cl-sketch .dwa-mlbl{position:absolute;left:50%;bottom:0;transform:translateX(-50%);min-width:34px;padding:2px 8px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${FONT};font-weight:500;font-size:12.5px;line-height:15px;box-shadow:0 0 0 2px #FFFFFF}
+.dwa-cl-sketch .dwa-tile{box-sizing:border-box;padding-bottom:7px;width:68px;height:68px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;background:#FFFFFF;border:1px solid #E8E4DF;box-shadow:0 2px 14px rgba(0,0,0,.07)}
 .dwa-cl-sketch .dwa-bar{display:block;width:36px;height:1px;background:#DDD8D2}
 .dwa-cl-sketch .dwa-bar>span{display:block;height:1px;background:${RED}}
 `;
@@ -82,8 +84,8 @@
 </div>`;
   }
 
-  const mini = (s) =>
-    `<span class="dwa-tile"><svg width="36" height="29" viewBox="0 0 32 26" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3 C9 11 15 15 21 16 C25 17 28 19 28.5 22 C23 23.4 18 22.4 15 19 C12 15.6 10 13 7 11.6 M4 3 C3.2 6 3.8 9 5 11 L6 23 L7.5 23 C7.5 19 8 16 10 14"/></svg><span class="dwa-bar"><span style="width:${(s.progress * 100).toFixed(1)}%"></span></span></span>`;
+  const mini = (s, k) =>
+    `<span class="dwa-badge"><span class="dwa-tile"><svg width="36" height="29" viewBox="0 0 32 26" fill="none" stroke="${INK}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3 C9 11 15 15 21 16 C25 17 28 19 28.5 22 C23 23.4 18 22.4 15 19 C12 15.6 10 13 7 11.6 M4 3 C3.2 6 3.8 9 5 11 L6 23 L7.5 23 C7.5 19 8 16 10 14"/></svg><span class="dwa-bar"><span style="width:${(s.progress * 100).toFixed(1)}%"></span></span></span><span class="dwa-mlbl">${s.current ? k.esc(s.current.label) : "0%"} off</span></span>`;
 
   function mount(root, ctx) {
     window.DiscountWidgets.art.mount(root, ctx, {

@@ -140,7 +140,7 @@ export default function WidgetPreview({
   useEffect(() => {
     if (!cycleKey || !visible) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => setStep((n) => n + 1), 1600);
+    const id = window.setInterval(() => setStep((n) => n + 1), 3200);
     return () => window.clearInterval(id);
   }, [cycleKey, visible]);
 
