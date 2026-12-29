@@ -38,23 +38,27 @@
   const TAG = '<ellipse cx="-6.5" cy="-6" rx="3.9" ry="4.3"/><ellipse cx="6.5" cy="6.2" rx="3.9" ry="4.3"/><path d="M8 -10.5 Q1 0 -8 10.5" stroke-linecap="round"/>';
 
   const CSS = `
-.dwa-${NAME} .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:18px;background:${BG};box-shadow:0 2px 0 rgba(75,69,53,.06),0 22px 44px rgba(75,69,53,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif}
-.dwa-${NAME} .dwa-tex{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:18px;pointer-events:none}
-[data-nobg] .dwa-${NAME} .dwa-tex{display:none}
+.dwa-${NAME} .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:24px;box-shadow:0 2px 0 rgba(75,69,53,.06),0 22px 44px rgba(75,69,53,.16);color:${BG};font-family:'DM Sans',system-ui,sans-serif}
 .dwa-${NAME} .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-${NAME} .dwa-confetti span{position:absolute}
-.dwa-${NAME} .dwa-head{position:relative;display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0}
-.dwa-${NAME} .dwa-now{font-family:${FR};font-weight:700;line-height:1.08;color:${INK};transform-origin:left center;white-space:nowrap}
+.dwa-${NAME} .dwa-head{position:relative;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0}
+.dwa-${NAME} .dwa-now{font-family:${FR};font-weight:700;line-height:1.08;transform-origin:left center;white-space:nowrap}
 .dwa-${NAME} .dwa-sub{margin-top:3px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:.75}
 .dwa-${NAME} .dwa-x{width:26px;height:26px;margin:-2px -2px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-${NAME} .dwa-x:hover{opacity:.7}
 .dwa-${NAME} .dwa-stage{position:relative;width:212px;height:206px}
 .dwa-${NAME} .dwa-stage>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-${NAME} .dwa-lbl{position:absolute;top:180px;min-width:30px;padding:0 2px;box-sizing:border-box;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px;color:${INK};transform-origin:center}
+/* Background off: the land is cut to the drawing's own box, not the card. */
+[data-dw-root][data-nobg] .dwa-${NAME} .dwa-land{clip-path:url(#dwa-${NAME}-land)}
+/* Text on the painted card; without it, dark. */
+.dwa-${NAME} .dwa-foot :is(b,.dwa-max){color:#FFE08A}
+[data-dw-root][data-nobg] .dwa-${NAME} :is(.dwa-card,.dwa-lbl:not(.is-cur),.dwa-foot){color:${INK}}
+[data-dw-root][data-nobg] .dwa-${NAME} .dwa-foot :is(b,.dwa-max){color:${ACC}}
+.dwa-${NAME} .dwa-lbl{position:absolute;top:180px;min-width:30px;padding:0 2px;box-sizing:border-box;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px;transform-origin:center}
 .dwa-${NAME} .dwa-lbl.is-cur{color:${BG};background:${ACC};border-radius:9px}
 .dwa-${NAME} .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-${NAME} .dwa-big{font-family:${FR};font-weight:700;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-${NAME} .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1;color:${ACC}}
+.dwa-${NAME} .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1}
 .dwa-${NAME} .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;color:${INK}}
 .dwa-${NAME} .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-${NAME} .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
@@ -62,15 +66,17 @@
 .dwa-${NAME} .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${ACC};color:${BG};text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${BG}}
 `;
 
-  // Static filters: chalky print edge (cc), grain (cg), pale wash (cw), paper (pn).
-  const DEFS = `<defs><clipPath id="${ID}ck"><rect x="6" y="2" width="200" height="166" rx="30"/></clipPath>
+  // Static filters: chalky print edge (cc), grain (cg), pale light (cl).
+  const DEFS = `<defs><clipPath id="${ID}land"><rect x="6" y="2" width="200" height="166" rx="30"/></clipPath><radialGradient id="${ID}cl"><stop offset="0" stop-color="#FFF" stop-opacity=".16"/><stop offset="1" stop-color="#FFF" stop-opacity="0"/></radialGradient>
 <filter id="${ID}cc" filterUnits="userSpaceOnUse" x="-10" y="-20" width="232" height="200"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.4" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="s"/><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="4" result="w"/><feDisplacementMap in="s" in2="w" scale="2.6"/></filter>
-<filter id="${ID}cg" filterUnits="userSpaceOnUse" x="6" y="2" width="200" height="166"><feTurbulence type="fractalNoise" baseFrequency="1.0" numOctaves="3" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 -0.3"/></filter>
-<filter id="${ID}cw" filterUnits="userSpaceOnUse" x="6" y="2" width="200" height="166"><feTurbulence type="fractalNoise" baseFrequency="0.016" numOctaves="3" seed="2"/><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.5 -0.18"/></filter></defs>`;
+<filter id="${ID}cg" filterUnits="userSpaceOnUse" x="-36" y="-100" width="284" height="384"><feTurbulence type="fractalNoise" baseFrequency="1.0" numOctaves="3" seed="11"/><feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.6 -0.3"/></filter></defs>`;
   const MDEFS = `<defs><clipPath id="${ID}mq"><circle cx="106" cy="84" r="84"/></clipPath>
 <filter id="${ID}mc" filterUnits="userSpaceOnUse" x="-10" y="-20" width="232" height="220"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.1 1.4" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
 <filter id="${ID}mo" filterUnits="userSpaceOnUse" x="-20" y="-30" width="252" height="240"><feGaussianBlur in="SourceAlpha" stdDeviation="2.6" result="bl"/><feColorMatrix in="bl" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 16 -2.2" result="d"/><feFlood flood-color="${INK}"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
-  const TEX = `<svg class="dwa-tex" aria-hidden="true"><filter id="${ID}pn" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.38  0 0 0 0 0.25  0 0 0 0.16 0"/></filter><rect width="100%" height="100%" filter="url(#${ID}pn)"/></svg>`;
+
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -136 284 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
 
   // Falling confetti spans for a top-tier burst.
   function confettiAt(s, k, x0a, x0w, y0, n, cols) {
@@ -137,7 +143,7 @@
       const lx = 106 + (j - (m - 1) / 2) * gap;
       let pop = 1;
       if (hot && b.index === i) { const q = clamp(age / 520); pop = 1 + 0.4 * Math.sin(Math.PI * q) * (1 - 0.35 * q); }
-      const op = i === cur || x.reached ? "" : `;opacity:${x.next ? (0.75 + 0.25 * pa).toFixed(2) : 0.55}`;
+      const op = i === cur || x.reached ? "" : `;opacity:${x.next ? (0.75 + 0.25 * pa).toFixed(2) : 0.72}`;
       const fs = String(x.label).length > 3 ? ";font-size:10.5px" : "";
       labels += `<span class="dwa-lbl${i === cur ? " is-cur" : ""}" style="left:${f(lx)}px;transform:translateX(-50%) scale(${pop.toFixed(3)})${fs}${op}">${esc(x.label)}</span>`;
     }
@@ -145,22 +151,19 @@
     const headScale = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
     const headText = s.current ? s.current.label + " off" : "Unlock " + s.tiers[0].label + " off";
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">${VERB} at <b style="color:${ACC}">${esc(s.next.label)}</b></span>`
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">${VERB} at <b>${esc(s.next.label)}</b></span>`
       : `<span class="dwa-max">${MAXTXT}</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">${TEX}
+    return `<div class="dwa-card dwa-clear">${layer(`${DEFS}<g class="dwa-land"><rect x="-40" y="-190" width="292" height="500" fill="${SKY}"/>
+<ellipse cx="30" cy="20" rx="110" ry="70" fill="url(#${ID}cl)"/><ellipse cx="190" cy="120" rx="90" ry="80" fill="url(#${ID}cl)"/><ellipse cx="40" cy="220" rx="120" ry="60" fill="url(#${ID}cl)"/><g class="dwa-bg" fill="#F3E6C8"><circle cx="150" cy="-36" r="1.4"/><circle cx="176" cy="-16" r="1.1"/><circle cx="160" cy="-6" r="1"/><circle cx="-6" cy="44" r="1.3"/><circle cx="-9" cy="92" r="1"/><circle cx="219" cy="46" r="1.2"/><circle cx="216" cy="98" r="1.5"/><circle cx="222" cy="8" r="1"/></g><rect x="-40" y="153" width="292" height="160" fill="#3F5E34"/>
+<g filter="url(#${ID}cc)">${art(s, k, p, done, age, false)}</g><path class="dwa-bg" d="M8 168 l-3 -7 M10 168 v-8 M12 168 l3 -7 M196 172 l-3 -7 M198 172 v-8 M200 172 l3 -7 M206 240 l-3 -7 M208 240 v-8 M210 240 l3 -7" fill="none" stroke="#6E9157" stroke-width="1.8" stroke-linecap="round"/><rect x="-36" y="-100" width="284" height="384" filter="url(#${ID}cg)" style="mix-blend-mode:multiply"/></g>`)}
 <div class="dwa-confetti">${confettiAt(s, k, 10, 224, 60, 55, [ACC, "#FFC93C", INK, "#7FC8F8", "#F0508A"])}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column"><span class="dwa-now" style="font-size:${s.current ? 30 : 18.6}px;transform:scale(${headScale.toFixed(3)})">${esc(headText)}</span><span class="dwa-sub">${SUB}</span></div>
-  <span class="dwa-x" data-dwa-close><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
+  <span class="dwa-x" data-dwa-close><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
 <div class="dwa-stage">
-  <svg width="212" height="206" viewBox="0 0 212 206" aria-hidden="true">${DEFS}
-    <g clip-path="url(#${ID}ck)"><rect x="6" y="2" width="200" height="166" fill="${SKY}"/><rect x="6" y="2" width="200" height="166" filter="url(#${ID}cw)"/>
-    <g filter="url(#${ID}cc)">${art(s, k, p, done, age, false)}</g>
-    <rect x="6" y="2" width="200" height="166" filter="url(#${ID}cg)" style="mix-blend-mode:multiply"/></g>
-    ${rays}
-  </svg>
+  <svg width="212" height="206" viewBox="0 0 212 206" aria-hidden="true">${rays}</svg>
   ${labels}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

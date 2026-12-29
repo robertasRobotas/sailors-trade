@@ -20,29 +20,39 @@
   const FR = "'Fraunces',Georgia,serif";
 
   const CSS = `
-.dwa-iw-vinyl .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:18px;background-color:${BG};background-image:radial-gradient(rgba(115,97,64,.16) .6px,transparent .9px),radial-gradient(rgba(115,97,64,.1) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px;box-shadow:0 2px 0 rgba(75,69,53,.06),0 22px 44px rgba(75,69,53,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif}
+.dwa-iw-vinyl .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:24px;box-shadow:0 2px 0 rgba(75,69,53,.06),0 22px 44px rgba(75,69,53,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif}
 .dwa-iw-vinyl .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-iw-vinyl .dwa-confetti span{position:absolute}
-.dwa-iw-vinyl .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0}
-.dwa-iw-vinyl .dwa-now{font-family:${FR};font-weight:700;font-size:30px;line-height:1.08;color:${INK};transform-origin:left center;white-space:nowrap}
+.dwa-iw-vinyl .dwa-head{position:relative;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0}
+.dwa-iw-vinyl .dwa-now{font-family:${FR};font-weight:700;font-size:30px;line-height:1.08;transform-origin:left center;white-space:nowrap}
 .dwa-iw-vinyl .dwa-sub{margin-top:3px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:.75;white-space:nowrap}
 .dwa-iw-vinyl .dwa-x{width:26px;height:26px;margin:-2px -2px 0 0;display:flex;align-items:center;justify-content:center;flex:none}
 .dwa-iw-vinyl .dwa-x:hover{opacity:.7}
 .dwa-iw-vinyl .dwa-stage{position:relative;width:212px;height:206px}
 .dwa-iw-vinyl .dwa-stage>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-iw-vinyl .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
+.dwa-iw-vinyl .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-iw-vinyl .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-iw-vinyl .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
 .dwa-iw-vinyl .dwa-mconf span{position:absolute}
 .dwa-iw-vinyl .dwa-now.is-zero{font-size:18.6px}
-.dwa-iw-vinyl .dwa-lbl{position:absolute;top:180px;min-width:30px;padding:0 3px;box-sizing:border-box;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px;border-radius:9px;color:${INK};transform-origin:center}
+/* Background off: the land is cut to the drawing's own box, not the card. */
+[data-dw-root][data-nobg] .dwa-iw-vinyl .dwa-land{clip-path:url(#dwa-iw-vinyl-land)}
+/* Text on the painted card; without it, dark. */
+.dwa-iw-vinyl .dwa-foot :is(b,.dwa-max){color:#96300A}
+[data-dw-root][data-nobg] .dwa-iw-vinyl :is(.dwa-card,.dwa-lbl:not(.is-cur),.dwa-foot){color:${INK}}
+[data-dw-root][data-nobg] .dwa-iw-vinyl .dwa-foot :is(b,.dwa-max){color:${ACC}}
+.dwa-iw-vinyl .dwa-lbl{position:absolute;top:180px;min-width:30px;padding:0 3px;box-sizing:border-box;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px;border-radius:9px;transform-origin:center}
 .dwa-iw-vinyl .dwa-lbl.is-sm{font-size:10px;min-width:22px;padding:0 2px}
 .dwa-iw-vinyl .dwa-lbl.is-cur{color:${BG};background:${ACC}}
 .dwa-iw-vinyl .dwa-big{font-family:${FR};font-weight:700;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-iw-vinyl .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1;color:${ACC}}
+.dwa-iw-vinyl .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1}
 .dwa-iw-vinyl .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-iw-vinyl .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${ACC};color:${BG};text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${BG}}
 `;
+
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -136 284 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
 
   // Falling confetti spans for a top-tier burst.
   function confettiAt(s, k, x0a, x0w, y0, n, cols) {
@@ -118,6 +128,9 @@ ${grooves}
 <circle cx="192" cy="20" r="10" fill="${BLK}"/><circle cx="192" cy="20" r="4" fill="${CRM}"/>`;
   }
 
+  // Rings of warm colour around the record, out to the card's edges.
+  const SCENE = layer(`<g class="dwa-bg"><rect x="-40" y="-190" width="292" height="500" fill="#EFB765"/><circle cx="92" cy="88" r="152" fill="#F3C67F"/><circle cx="92" cy="88" r="124" fill="#F6D499"/><circle cx="92" cy="88" r="98" fill="#F9E2B6"/></g>`);
+
   const popOf = (s, k, i) => {
     const b = s.burst;
     if (b && b.index === i && b.age < 1300) { const p = k.clamp(b.age / 520); return 1 + 0.4 * Math.sin(Math.PI * p) * (1 - 0.35 * p); }
@@ -144,20 +157,20 @@ ${grooves}
       }
       // Labels spread evenly over the design's row (x 22..190).
       const lx = n === 1 ? 106 : 22 + (i * (n > 5 ? 164 : 168)) / (n - 1);
-      const op = x.reached ? "" : `;opacity:${x.next ? (0.75 + 0.25 * pa).toFixed(2) : 0.55}`;
+      const op = x.reached ? "" : `;opacity:${x.next ? (0.75 + 0.25 * pa).toFixed(2) : 0.72}`;
       labels += `<span class="dwa-lbl${sm}${x.current ? " is-cur" : ""}" style="left:${f(lx)}px;transform:translateX(-50%) scale(${popOf(s, k, i).toFixed(3)})${op}">${esc(x.label)}</span>`;
     });
 
     const headText = s.current ? `${s.current.label} off` : `Unlock ${s.tiers[0].label} off`;
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">next track at <b style="color:${ACC}">${esc(s.next.label)}</b></span>`
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">next track at <b>${esc(s.next.label)}</b></span>`
       : `<span class="dwa-max">Last track! Best price</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confettiAt(s, k, 10, 224, 60, 55, [ACC, "#FFC93C", INK, "#7FC8F8", "#F0508A"])}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column"><span class="dwa-now${s.current ? "" : " is-zero"}" style="transform:scale(${headScale(s)})">${esc(headText)}</span><span class="dwa-sub">Next track per tier</span></div>
-  <span class="dwa-x" data-dwa-close><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
+  <span class="dwa-x" data-dwa-close><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
 <div class="dwa-stage">
   <svg width="212" height="206" viewBox="0 0 212 206" aria-hidden="true">

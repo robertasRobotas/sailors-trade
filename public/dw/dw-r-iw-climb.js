@@ -16,29 +16,40 @@
   const FR = "'Fraunces',Georgia,serif";
 
   const CSS = `
-.dwa-iw-climb .dwa-card{position:relative;box-sizing:border-box;width:180px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:18px;background-color:${BG};background-image:radial-gradient(rgba(115,97,64,.16) .6px,transparent .9px),radial-gradient(rgba(115,97,64,.1) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px;box-shadow:0 2px 0 rgba(75,69,53,.06),0 22px 44px rgba(75,69,53,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif}
+.dwa-iw-climb .dwa-card{position:relative;box-sizing:border-box;width:180px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:24px;box-shadow:0 2px 0 rgba(75,69,53,.06),0 22px 44px rgba(75,69,53,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif}
 .dwa-iw-climb .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-iw-climb .dwa-confetti span{position:absolute}
-.dwa-iw-climb .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0}
-.dwa-iw-climb .dwa-now{font-family:${FR};font-weight:700;font-size:30px;line-height:1.08;color:${INK};transform-origin:left center;white-space:nowrap}
+.dwa-iw-climb .dwa-head{position:relative;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0}
+.dwa-iw-climb .dwa-now{font-family:${FR};font-weight:700;font-size:30px;line-height:1.08;transform-origin:left center;white-space:nowrap}
 .dwa-iw-climb .dwa-sub{margin-top:3px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:.75;white-space:nowrap}
 .dwa-iw-climb .dwa-x{width:26px;height:26px;margin:-2px -2px 0 0;display:flex;align-items:center;justify-content:center;flex:none}
 .dwa-iw-climb .dwa-x:hover{opacity:.7}
 .dwa-iw-climb .dwa-stage{position:relative;width:152px;height:206px}
 .dwa-iw-climb .dwa-stage>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-iw-climb .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
+.dwa-iw-climb .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-iw-climb .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-iw-climb .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
 .dwa-iw-climb .dwa-mconf span{position:absolute}
 .dwa-iw-climb .dwa-now.is-zero{font-size:15px}
 .dwa-iw-climb .dwa-now.is-long{font-size:25px;line-height:1.3}
-.dwa-iw-climb .dwa-lbl{position:absolute;left:82px;min-width:30px;padding:0 3px;box-sizing:border-box;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px;border-radius:9px;color:${CRM};transform-origin:center}
+/* Background off: the land is cut to the drawing's own box, not the card. */
+[data-dw-root][data-nobg] .dwa-iw-climb .dwa-land{clip-path:url(#dwa-iw-climb-land)}
+/* Text on the painted card; without it, dark. */
+.dwa-iw-climb .dwa-foot :is(b,.dwa-max){color:${BLK}}
+[data-dw-root][data-nobg] .dwa-iw-climb :is(.dwa-card,.dwa-foot){color:${INK}}
+[data-dw-root][data-nobg] .dwa-iw-climb .dwa-foot :is(b,.dwa-max){color:${BLK}}
+.dwa-iw-climb .dwa-sub{opacity:.9}
+.dwa-iw-climb .dwa-lbl{position:absolute;left:82px;min-width:30px;padding:0 3px;box-sizing:border-box;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px;border-radius:9px;transform-origin:center}
 .dwa-iw-climb .dwa-lbl.is-cur{color:${BG};background:${BLK}}
 .dwa-iw-climb .dwa-big{font-family:${FR};font-weight:700;font-size:16px;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
-.dwa-iw-climb .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1;color:${BLK}}
+.dwa-iw-climb .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1}
 .dwa-iw-climb .dwa-mbadge{position:relative;width:84px;height:136px;flex:none}
 .dwa-iw-climb .dwa-mlbl{position:absolute;left:50%;top:120px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${BLK};color:${BG};text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${BG}}
 `;
+
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -136 224 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
 
   // Falling confetti spans for a top-tier burst.
   function confettiAt(s, k, x0a, x0w, y0, n, cols) {
@@ -121,31 +132,25 @@ ${knots}
           rays += `<path d="M${f(52 + Math.cos(a) * d0)} ${f(ky + Math.sin(a) * d0)} L${f(52 + Math.cos(a) * (d0 + L))} ${f(ky + Math.sin(a) * (d0 + L))}" stroke="${cols[j % 3]}" stroke-width="2" stroke-linecap="round" fill="none" stroke-opacity="${(pr <= 0 ? 0 : 1 - pr).toFixed(3)}"/>`;
         }
       }
-      const op = x.reached ? "" : `;opacity:${x.next ? (0.75 + 0.25 * pa).toFixed(2) : 0.55}`;
+      const op = x.reached ? "" : `;opacity:${x.next ? (0.75 + 0.25 * pa).toFixed(2) : 0.8}`;
       labels += `<span class="dwa-lbl${x.current ? " is-cur" : ""}" style="top:${f(ky - 9)}px;transform:scale(${popOf(s, k, i).toFixed(3)})${op}">${esc(x.label)}</span>`;
     });
 
     const headText = s.current ? `${s.current.label} off` : `Unlock ${s.tiers[0].label} off`;
     const headCls = s.current ? (String(s.current.label).length > 3 ? " is-long" : "") : " is-zero";
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">next knot at <b style="color:${BLK}">${esc(s.next.label)}</b></span>`
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">next knot at <b>${esc(s.next.label)}</b></span>`
       : `<span class="dwa-max">At the top!</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${layer(`<defs><clipPath id="dwa-iw-climb-land"><rect x="0" y="0" width="152" height="206" rx="22"/></clipPath></defs><g class="dwa-land"><rect x="-40" y="-190" width="232" height="500" fill="#E5615A"/><g class="dwa-bg"><path d="M-40 190 C10 186 100 186 192 190 V310 H-40 Z" fill="#F08D82"/></g>
+${scene(s, k, CRM, 2.4, 0.85)}</g>`)}
 <div class="dwa-confetti">${confettiAt(s, k, 10, 164, 60, 45, [BLK, "#FFC93C", INK, "#7FC8F8", "#F0508A"])}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column"><span class="dwa-now${headCls}" style="transform:scale(${headScale(s)})">${esc(headText)}</span><span class="dwa-sub">Higher per tier</span></div>
-  <span class="dwa-x" data-dwa-close><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
+  <span class="dwa-x" data-dwa-close><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
 <div class="dwa-stage">
-  <svg width="152" height="206" viewBox="0 0 152 206" aria-hidden="true">
-    <defs><clipPath id="dwa-iw-climb-cc"><rect x="0" y="0" width="152" height="206" rx="22"/></clipPath></defs>
-    <g clip-path="url(#dwa-iw-climb-cc)">
-      <rect x="0" y="0" width="152" height="206" fill="#E5615A"/>
-      ${scene(s, k, CRM, 2.4, 0.85)}
-    </g>
-    ${rays}
-  </svg>
+  <svg width="152" height="206" viewBox="0 0 152 206" aria-hidden="true">${rays}</svg>
   ${labels}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>
