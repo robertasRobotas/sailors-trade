@@ -336,6 +336,18 @@
       "themes": []
     },
     {
+      "id": "bf-razor",
+      "name": "Razor and foam",
+      "renderer": "bf-razor",
+      "css": false,
+      "tags": [
+        "beauty-fitness"
+      ],
+      "free": false,
+      "keepBackground": false,
+      "themes": []
+    },
+    {
       "id": "fd-thermo",
       "name": "Hot sauce bottle",
       "renderer": "fd-thermo",
