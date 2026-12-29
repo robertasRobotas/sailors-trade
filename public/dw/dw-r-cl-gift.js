@@ -175,21 +175,28 @@ ${wind("#CDBEB0", 1)}${wind(RED, up)}
       return Math.min(amount(g, x), Math.max(shown, target));
     }
 
-    // How far a box has opened or the van has risen, from 0 to 1.
-    const since = []; // when the ribbon got to each tier
-    function opened(s, i) {
-      if (!s.tiers[i].reached) {
-        since[i] = null;
-        return 0;
-      }
-      if (s.burst && s.burst.index === i) since[i] = s.t - s.burst.age;
-      return since[i] == null || s.reduceMotion ? 1 : smooth(clamp((s.t - since[i]) / 1500));
+    // How far each box has opened or the van has risen, from 0 to 1. It moves
+    // both ways, so taking things out of the cart closes them again. The last
+    // entry is the ribbon's end: the roll comes back quicker than a box closes.
+    const OPEN_MS = 1500, CLOSE_MS = 900, ROLL_BACK_MS = 300;
+    let levels = null, drawnAt = 0, busy = false;
+    function move(s) {
+      const goals = [...s.tiers.map((t) => t.reached), s.maxed].map(Number);
+      const dt = clamp(s.t - drawnAt, 0, 64);
+      drawnAt = s.t;
+      levels = !levels || s.reduceMotion
+        ? goals
+        : levels.map((v, i) => goals[i]
+          ? Math.min(1, v + dt / OPEN_MS)
+          : Math.max(0, v - dt / (i > last ? ROLL_BACK_MS : CLOSE_MS)));
+      busy = levels.some((v, i) => v !== goals[i]);
+      return levels.map(smooth);
     }
 
     function scene(s, k, g, small) {
       const f = k.f, px = (left, top, w, h) => `left:${f(left)}px;top:${f(top)}px;width:${f(w)}px;height:${f(h)}px`;
       const shadow = (rgb) => `background:radial-gradient(closest-side,rgba(${rgb},.4),rgba(${rgb},0))`;
-      const open = g.stops.map((o, i) => opened(s, i)), done = open[last];
+      const open = move(s), done = open[last + 1];
       const x = place(g, s.shown);
       const r = Math.sqrt(Math.max(0, g.r0 * g.r0 - ((g.r0 * g.r0 - g.r1 * g.r1) * (x - g.x0)) / (g.end - g.x0)));
       // At the end the roll is used up: it fades and the ribbon's end shows.
@@ -285,6 +292,7 @@ ${scene(s, k, scenes.big, false)}
       fonts: "https://fonts.googleapis.com/css2?family=Jost:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap",
       render, // nothing moves between cart changes, so no idleMs
       step,
+      busy: () => busy,
       pill: () => ({ fill: RED, text: INK }),
       mini: (s, k) => scene(s, k, scenes.mini, true),
     });

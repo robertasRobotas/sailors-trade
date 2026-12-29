@@ -447,6 +447,7 @@
   //     minGap: 24,                // min px between tier marks
   //     step: (shown, target, dt, max) => shown, // optional: its own pace for cart changes
   //     idleMs: 120,               // redraw interval when nothing moves (0 = stop)
+  //     busy: () => boolean,       // optional: true while something of its own still moves
   //     render(s, k) { return "<div>...</div>"; },
   //     pill(s) { return { fill, text }; },
   //     mini(s, k) { return "<span>chip</span><span>badge</span>"; }, // optional
@@ -768,7 +769,8 @@
           draw(now);
           lastDraw = now;
         }
-        if (wait && !reduce) raf = requestAnimationFrame(frame);
+        // A design can ask for more frames, like for a box that is still closing.
+        if ((wait || (d.busy && d.busy())) && !reduce) raf = requestAnimationFrame(frame);
         else lastFrame = 0;
       }
       const wake = () => {
