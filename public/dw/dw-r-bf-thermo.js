@@ -1,6 +1,6 @@
 /*
   Renderer: bf-thermo ("Lipstick thermometer" theme of the Beauty widget).
-  One lipstick on a pink swatch card: the bullet twists up out of the tube as
+  One lipstick on a pink dressing table painted to the card edges: the bullet twists up out of the tube as
   the cart grows, a lipstick swatch stroke rises beside it and each tier is a
   tick next to the bullet (the next one carries its label). At the top tier a
   star burst sits behind the bullet and confetti flies.
@@ -16,18 +16,16 @@
   const STAR = "M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7 Z";
 
   const CSS = `
-.dwa-bf-thermo .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${PAPER};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-bf-thermo .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-bf-thermo .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-bf-thermo .dwa-confetti span{position:absolute}
 .dwa-bf-thermo .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-bf-thermo .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-bf-thermo .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-bf-thermo .dwa-x:hover{opacity:.7}
-.dwa-bf-thermo .dwa-stage{position:relative;width:208px;height:208px;border-radius:6px;overflow:hidden;background:#F4B1AD}
-.dwa-bf-thermo .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-bf-thermo .dwa-grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(120,30,40,.14) .6px,transparent .9px),radial-gradient(rgba(120,30,40,.09) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+.dwa-bf-thermo .dwa-stage{position:relative;width:208px;height:208px;margin:0 -2px}
 .dwa-bf-thermo .dwa-next{position:absolute;left:140px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10.5px;line-height:16px;font-weight:700;color:#FFFFFF;background:${DARK};white-space:nowrap}
-.dwa-bf-thermo .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-bf-thermo .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-bf-thermo .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
 /* The badge is drawn at 84px and shown 5% smaller. */
 .dwa-bf-thermo .dwa-mbadge{zoom:.95;position:relative;width:84px;height:84px;flex:none;font-family:'Work Sans',system-ui,sans-serif}
@@ -37,16 +35,12 @@
 
   const ez = (c) => c * c * (3 - 2 * c);
 
-  // Static paper washes behind the lipstick.
-  function blob(k, cx, cy, rx, ry, j) {
-    const n = 12, pts = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2, w = 1 + (k.rnd(i, j) - 0.5) * 0.22;
-      pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
-    }
-    return k.smooth(pts, true);
-  }
-  let WASH = "";
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -132 280 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  // A pink dressing table: a round mirror on the wall and the table top.
+  const WALL = `<defs><linearGradient id="dwaLipWall" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="200"><stop offset="0" stop-color="#F3A9A6"/><stop offset="1" stop-color="#F7C0BA"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaLipWall)"/><g class="dwa-bg"><circle cx="106" cy="92" r="88" fill="#FAD3CD"/><circle cx="106" cy="92" r="88" fill="none" stroke="#FFF1EA" stroke-width="3"/><path d="M46 62 Q58 34 84 22 M54 74 Q58 62 64 54" fill="none" stroke="#FFF1EA" stroke-width="4" stroke-linecap="round" stroke-opacity=".8"/></g>`;
+  const TABLE = `<g class="dwa-bg"><rect x="-40" y="198" width="292" height="120" fill="#FCE3DB"/><path d="M-40 198 H252" stroke="#E39A94" stroke-width="2"/><path d="M150 252 q28 -3 56 0" fill="none" stroke="#F3C4BA" stroke-width="1.500" stroke-linecap="round"/></g>`;
 
   // The top-tier pop and star burst, shared by the card and the badge.
   function kit(s, k) {
@@ -157,26 +151,20 @@
     const nt = s.tiers.find((x) => x.next);
     const nextPill = s.next && nt ? `<span class="dwa-next" style="top:${f(Y0 - nt.y - 8)}px">${esc(s.next.label)}</span>` : "";
 
-    if (!WASH) WASH = `<path d="${blob(k, 110, 96, 82, 74, 81)}" fill="#F8C9C4" fill-opacity="0.9"/><path d="${blob(k, 178, 176, 46, 38, 82)}" fill="#EC938F" fill-opacity="0.5"/>`;
-
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const confetti = confettiAt(s, k, 10, 216, 90, 60, ["#E2453C", "#F4B1AD", "#FFFFFF", DARK, "#F6C61E", PAPER]);
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#C7352F">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#C7352F">All the way up. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#B02A26">${esc(s.next.label)} off</b></span>`
+      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#B02A26">All the way up. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${layer(`    ${WALL}${swatch}${TABLE}${stars}${ticks}
+    ${lipstick(s, k, K, `translate(98 204) scale(${K.finalPop.toFixed(4)}) translate(-98 -204)`)}`)}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage dwa-clear">
-  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true">
-    <g class="dwa-bg">${WASH}</g>${swatch}${stars}${ticks}
-    ${lipstick(s, k, K, `translate(98 204) scale(${K.finalPop.toFixed(4)}) translate(-98 -204)`)}
-  </svg>
-  <div class="dwa-grain"></div>
+<div class="dwa-stage">
   ${nextPill}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

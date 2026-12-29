@@ -19,22 +19,22 @@
   const HD = 38; // how far each hand starts from the middle
   const RY = 132; // rail y
   const STAR = "M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7 Z";
-  const LEFT = '<path d="M-14 114 Q24 104 58 96 L60 114 Q24 132 -14 150 Z" fill="#D6A077" stroke="#8E5A3C" stroke-width="1.6" stroke-linejoin="round"/><path d="M-14 150 Q24 132 60 114 L59 108 Q22 124 -14 138 Z" fill="#B97F58"/><path d="M4 118 Q24 110 44 106" fill="none" stroke="#E9BC95" stroke-width="3" stroke-linecap="round"/><path d="M72 108 Q80 113 80 120" fill="none" stroke="#8E5A3C" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 108 Q80 113 80 120" fill="none" stroke="#D6A077" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 105 Q86 110 87 118" fill="none" stroke="#8E5A3C" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 105 Q86 110 87 118" fill="none" stroke="#D6A077" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 101 Q90 104 93 112" fill="none" stroke="#8E5A3C" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 101 Q90 104 93 112" fill="none" stroke="#D6A077" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 105 L78 101" fill="none" stroke="#8E5A3C" stroke-width="19.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 105 L78 101" fill="none" stroke="#D6A077" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 111 Q71 117 76 115" fill="none" stroke="#8E5A3C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 111 Q71 117 76 115" fill="none" stroke="#D6A077" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 96.5 Q90 94.5 99 100" fill="none" stroke="#8E5A3C" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 96.5 Q90 94.5 99 100" fill="none" stroke="#D6A077" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 99 Q68 96 76 95" fill="none" stroke="#E9BC95" stroke-width="2.6" stroke-linecap="round"/><path d="M80 99 Q86 100 90 102" fill="none" stroke="#B97F58" stroke-width="1.2" stroke-linecap="round"/>';
+  const LEFT = '<path d="M-64 126 Q-38 120 -14 114 Q24 104 58 96 L60 114 Q24 132 -14 150 Q-38 160 -64 168 Z" fill="#D6A077" stroke="#8E5A3C" stroke-width="1.6" stroke-linejoin="round"/><path d="M-64 168 Q-38 160 -14 150 Q24 132 60 114 L59 108 Q22 124 -14 138 Q-38 148 -64 156 Z" fill="#B97F58"/><path d="M4 118 Q24 110 44 106" fill="none" stroke="#E9BC95" stroke-width="3" stroke-linecap="round"/><path d="M72 108 Q80 113 80 120" fill="none" stroke="#8E5A3C" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M72 108 Q80 113 80 120" fill="none" stroke="#D6A077" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 105 Q86 110 87 118" fill="none" stroke="#8E5A3C" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M76 105 Q86 110 87 118" fill="none" stroke="#D6A077" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 101 Q90 104 93 112" fill="none" stroke="#8E5A3C" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 101 Q90 104 93 112" fill="none" stroke="#D6A077" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 105 L78 101" fill="none" stroke="#8E5A3C" stroke-width="19.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 105 L78 101" fill="none" stroke="#D6A077" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 111 Q71 117 76 115" fill="none" stroke="#8E5A3C" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 111 Q71 117 76 115" fill="none" stroke="#D6A077" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 96.5 Q90 94.5 99 100" fill="none" stroke="#8E5A3C" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M78 96.5 Q90 94.5 99 100" fill="none" stroke="#D6A077" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 99 Q68 96 76 95" fill="none" stroke="#E9BC95" stroke-width="2.6" stroke-linecap="round"/><path d="M80 99 Q86 100 90 102" fill="none" stroke="#B97F58" stroke-width="1.2" stroke-linecap="round"/>';
   const RIGHT = '<path d="M236 56 Q250 70 240 98 L206 92 L204 70 Z" fill="#D9C9D8" stroke="#9A869C" stroke-width="1.4" stroke-linejoin="round"/><path d="M146 89 Q186 80 232 62 L236 92 Q188 100 147 107 Z" fill="#E6B994" stroke="#9C6B4C" stroke-width="1.6" stroke-linejoin="round"/><path d="M147 107 Q188 100 236 92 L235 85 Q188 95 147 101 Z" fill="#C99573"/><path d="M160 90 Q184 85 206 77" fill="none" stroke="#F4D5B5" stroke-width="3" stroke-linecap="round"/><path d="M132 107 Q127 113 125 117" fill="none" stroke="#9C6B4C" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M132 107 Q127 113 125 117" fill="none" stroke="#E6B994" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 105 Q121 110 117 115" fill="none" stroke="#9C6B4C" stroke-width="8.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M128 105 Q121 110 117 115" fill="none" stroke="#E6B994" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 101 Q117 104 111 109" fill="none" stroke="#9C6B4C" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 101 Q117 104 111 109" fill="none" stroke="#E6B994" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 98 L127 100" fill="none" stroke="#9C6B4C" stroke-width="19.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 98 L127 100" fill="none" stroke="#E6B994" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 96.5 Q114 96.5 101 100" fill="none" stroke="#9C6B4C" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M126 96.5 Q114 96.5 101 100" fill="none" stroke="#E6B994" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M143 91 Q137 87 131 89.5" fill="none" stroke="#9C6B4C" stroke-width="8.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M143 91 Q137 87 131 89.5" fill="none" stroke="#E6B994" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 94 Q137 93 144 91" fill="none" stroke="#F4D5B5" stroke-width="2.6" stroke-linecap="round"/><path d="M122 99 Q116 99.5 110 101" fill="none" stroke="#C99573" stroke-width="1.2" stroke-linecap="round"/>';
 
   const CSS = `
-.dwa-ps-handshake .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${PAPER};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-ps-handshake .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-ps-handshake .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-ps-handshake .dwa-confetti span{position:absolute}
 .dwa-ps-handshake .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-ps-handshake .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-ps-handshake .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-ps-handshake .dwa-x:hover{opacity:.7}
-.dwa-ps-handshake .dwa-stage{position:relative;width:208px;height:208px;border-radius:6px;overflow:hidden;background:#E2D9C6}
-.dwa-ps-handshake .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-ps-handshake .dwa-grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(90,70,40,.16) .6px,transparent .9px),radial-gradient(rgba(90,70,40,.1) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+.dwa-ps-handshake .dwa-stage{position:relative;width:208px;height:208px;margin:0 -2px}
+/* Background off: the land is cut to the drawing's own box, not the card. */
+[data-dw-root][data-nobg] .dwa-ps-handshake .dwa-land{clip-path:url(#dwa-ps-handshake-land)}
 .dwa-ps-handshake .dwa-next{position:absolute;top:${RY + 15}px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10.5px;line-height:16px;font-weight:700;color:#FFFFFF;background:${DARK};white-space:nowrap}
-.dwa-ps-handshake .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-ps-handshake .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-ps-handshake .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
 .dwa-ps-handshake .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-ps-handshake .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
@@ -44,17 +44,9 @@
 
   const ez = (c) => c * c * (3 - 2 * c);
 
-  // Static paper washes.
-  function blob(k, cx, cy, rx, ry, j) {
-    const n = 12, pts = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2, w = 1 + (k.rnd(i, j) - 0.5) * 0.22;
-      pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
-    }
-    return k.smooth(pts, true);
-  }
-  let WASH = "";
-
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -132 280 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
   // Values shared by the card and the badge.
   function kit(s, k) {
     const { f, clamp } = k;
@@ -130,36 +122,31 @@
     const nt = s.tiers.find((x) => x.next);
     const nextPill = s.next && nt ? `<span class="dwa-next" style="left:${f(Math.max(4, Math.min(174, xR(nt.y) - 15)))}px">${esc(s.next.label)}</span>` : "";
 
-    if (!WASH) WASH = `<path d="${blob(k, 70, 60, 80, 50, 101)}" fill="#EDE6D6" fill-opacity="0.9"/><path d="${blob(k, 150, 170, 70, 40, 102)}" fill="#D3C8B2" fill-opacity="0.6"/>`;
-
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const confetti = confettiAt(s, k, 10, 216, 90, 60, [ACC, GOLD, "#FFFFFF", DARK, "#7F8BB0", PAPER]);
     const foot = s.next
       ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:${ACC}">${esc(s.next.label)} off</b></span>`
       : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${ACC}">Deal sealed. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
-<div class="dwa-confetti">${confetti}</div>
-<div class="dwa-head">
-  <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
-  <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
-</div>
-<div class="dwa-stage">
-  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true">
-    ${WASH}
-    <path d="M52 0 L49 18 L55 34 L50 52 L53 70 M118 0 L121 14 L116 30 L119 44 M150 150 L156 166 L152 184 L158 208 M20 60 L28 66 L34 78" fill="none" stroke="#B9AD96" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M0 132 Q30 120 62 140 Q100 166 132 208 L0 208 Z" fill="#7F8BB0"/>
-    <path d="M0 150 Q28 140 54 156 Q84 176 104 208 L0 208 Z" fill="#6F8A5E"/>
-    <path d="M0 170 Q24 164 44 178 Q62 190 72 208 L0 208 Z" fill="#4F5A44" fill-opacity="0.55"/>
+    return `<div class="dwa-card dwa-clear">${layer(`<defs><clipPath id="dwa-ps-handshake-land"><rect x="0" y="0" width="208" height="208" rx="6"/></clipPath></defs><g class="dwa-land"><rect x="-40" y="-190" width="292" height="500" fill="#E2D9C6"/><ellipse cx="66" cy="54" rx="96" ry="62" fill="#EEE7D8" fill-opacity=".8"/><ellipse cx="176" cy="182" rx="84" ry="44" fill="#D3C8B2" fill-opacity=".5"/>
+    <path d="M55 -13 L52 0 L49 18 L55 34 L50 52 L53 70 M112 -44 L116 -26 L113 -12 L118 0 L121 14 L116 30 L119 44 M150 150 L156 166 L152 184 L158 208 M20 60 L28 66 L34 78" fill="none" stroke="#B9AD96" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-40 152 Q-20 140 0 132 Q30 120 62 140 Q100 166 132 208 L160 250 L-40 250 Z" fill="#7F8BB0"/>
+    <path d="M-40 168 Q-20 157 0 150 Q28 140 54 156 Q84 176 104 208 L128 250 L-40 250 Z" fill="#6F8A5E"/>
+    <path d="M-40 182 Q-20 175 0 170 Q24 164 44 178 Q62 190 72 208 L92 250 L-40 250 Z" fill="#4F5A44" fill-opacity="0.55"/>
     <g transform="${K.rightTf}"><path d="M168 40 Q196 14 250 20 L250 170 Q204 168 176 138 Q150 104 168 40 Z" fill="#9A4A50"/><path d="M184 52 Q204 34 250 36 L250 152 Q212 150 192 128 Q172 100 184 52 Z" fill="#7C363E"/></g>
     ${stars}
     <path d="M${99 - HD} ${RY} L${101 + HD} ${RY}" fill="none" stroke="#B9AD96" stroke-width="2" stroke-linecap="round"/>
     ${railFill}${ticks}
     <path d="M0 -5 L4 0 L0 5 L-4 0 Z" fill="${ACC}" transform="translate(${f(xR(K.reach))} ${RY})"/>
     <path d="M0 -5 L4 0 L0 5 L-4 0 Z" fill="${ACC}" transform="translate(${f(xL(K.reach))} ${RY})"/>
-    ${K.hands(`translate(100 100) scale(${K.finalPop.toFixed(4)}) translate(-100 -100)`, K.rightTf)}
-  </svg>
-  <div class="dwa-grain"></div>
+    ${K.hands(`translate(100 100) scale(${K.finalPop.toFixed(4)}) translate(-100 -100)`, K.rightTf)}</g>
+<path class="dwa-bg" d="M-40 214 C20 204 80 208 130 210 C176 212 214 208 248 204 V310 H-40 Z" fill="#F4EDDD"/><path class="dwa-bg" d="M-40 214 C20 204 80 208 130 210 C176 212 214 208 248 204" fill="none" stroke="#B9AD96" stroke-width="1.200"/>`)}
+<div class="dwa-confetti">${confetti}</div>
+<div class="dwa-head">
+  <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
+  <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
+</div>
+<div class="dwa-stage">
   ${nextPill}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

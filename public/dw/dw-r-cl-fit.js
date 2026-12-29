@@ -11,10 +11,9 @@
   const HEAD = "'Jost',system-ui,sans-serif";
 
   const CSS = `
-.dwa-cl-fit{--dwa-edge:#F6F4F0}
-.dwa-cl-fit .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px;border-radius:16px;background:radial-gradient(90% 60% at 50% 40%,#FFFFFF 0%,#F6F4F0 62%);box-shadow:0 18px 40px rgba(30,22,10,.22);color:${INK};display:flex;flex-direction:column;gap:4px;font-family:'DM Sans',system-ui,sans-serif}
+.dwa-cl-fit .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px;border-radius:24px;box-shadow:0 18px 40px rgba(30,22,10,.22);color:${INK};display:flex;flex-direction:column;gap:4px;font-family:'DM Sans',system-ui,sans-serif}
 .dwa-cl-fit .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
-.dwa-cl-fit .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 6px}
+.dwa-cl-fit .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 6px;position:relative;z-index:2}
 .dwa-cl-fit .dwa-now{font-family:${HEAD};font-weight:700;font-size:24px;line-height:1;transform-origin:left center;white-space:nowrap}
 .dwa-cl-fit .dwa-pc{font-size:.68em;margin-left:.04em}
 .dwa-cl-fit .dwa-x{width:28px;height:28px;margin:-4px -4px -4px 0;display:flex;align-items:center;justify-content:center;flex:none}
@@ -22,13 +21,22 @@
 .dwa-cl-fit .dwa-view{position:relative;width:212px;height:206px}
 .dwa-cl-fit .dwa-view>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-cl-fit .dwa-tier{position:absolute;top:178px;box-sizing:border-box;text-align:center;white-space:nowrap;font-family:${HEAD};font-weight:600;line-height:20px;border-radius:10px}
-.dwa-cl-fit .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
+.dwa-cl-fit .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-cl-fit .dwa-big{font-family:${HEAD};font-weight:700;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
 .dwa-cl-fit .dwa-mini{color:${INK}}
 .dwa-cl-fit .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-cl-fit .dwa-mbadge>svg{position:absolute;left:0;top:0}
 .dwa-cl-fit .dwa-mlbl{position:absolute;left:50%;top:69px;transform:translateX(-50%);min-width:34px;padding:2px 7px;box-sizing:border-box;border-radius:10px;background:${INK};color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${HEAD};font-weight:700;font-size:12px;line-height:15px;box-shadow:0 0 0 2px #FBF8F3}
 `;
+
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -136 284 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  // A small shoe shop: a sage wall with a lit shelf, and a pale wooden floor.
+  const SCENE = layer(`<defs><linearGradient id="dwaFitWall" gradientUnits="userSpaceOnUse" x1="0" y1="-55" x2="0" y2="156"><stop offset="0" stop-color="#CDDAD0"/><stop offset="1" stop-color="#E3EADF"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaFitWall)"/><g class="dwa-bg"><path d="M112 156 V44 A44 44 0 0 1 200 44 V156 Z" fill="#F1F3E9"/><path d="M112 156 V44 A44 44 0 0 1 200 44 V156" fill="none" stroke="#B9C8BB" stroke-width="1.400"/>
+<path d="M113 52 H199 M113 88 H199" stroke="#C6A880" stroke-width="2.600"/><path transform="translate(134 50.5) scale(1 1)" d="M-9 -9 C-10 -5 -9.500 -3 -8.500 0 H-7.500 L-6 -4 C-2 -3.500 0 0 4 0 H10 C11 -1 10 -2 8 -2.600 C3 -4 -4 -5 -9 -9 Z" fill="#C98E7E"/><path transform="translate(158 50.5) scale(1 1)" d="M-9 -9 C-10 -5 -9.500 -3 -8.500 0 H-7.500 L-6 -4 C-2 -3.500 0 0 4 0 H10 C11 -1 10 -2 8 -2.600 C3 -4 -4 -5 -9 -9 Z" fill="#A9B9A8"/><path transform="translate(181 50.5) scale(1 1)" d="M-9 -9 C-10 -5 -9.500 -3 -8.500 0 H-7.500 L-6 -4 C-2 -3.500 0 0 4 0 H10 C11 -1 10 -2 8 -2.600 C3 -4 -4 -5 -9 -9 Z" fill="#CDA66B"/><rect x="122" y="74" width="20" height="12.5" rx="1" fill="#E6CDB9"/><rect x="121" y="74" width="22" height="4" rx="1" fill="#D8B79F"/><rect x="146" y="78" width="18" height="8.5" rx="1" fill="#CBD7C8"/><rect x="145" y="78" width="20" height="4" rx="1" fill="#B4C5B3"/><rect x="170" y="70" width="18" height="16.5" rx="1" fill="#EBD9B4"/><rect x="169" y="70" width="20" height="4" rx="1" fill="#DBC38F"/>
+<rect x="-40" y="150" width="292" height="8" fill="#F4F5EC"/><rect x="-40" y="158" width="292" height="140" fill="#EFDDC5"/><path d="M-40 158 H252" stroke="#CBAE88" stroke-width="1.400"/>
+<path d="M-40 174 H252 M-40 204 H252 M84 158 V174 M172 158 V174" stroke="#DFC7A6" stroke-width="1"/></g>`);
 
   // Eased 0..1.
   const ez = (v) => {
@@ -148,7 +156,7 @@
     const size = Math.min(12, (w - 6) / (longest * 0.55));
     const tiers = s.tiers.map((x, i) => {
       const cx = n > 1 ? 22 + step * i : 190;
-      const look = x.current ? `color:#FFFFFF;background:${INK}` : x.reached ? "color:#7A5A26" : `opacity:${x.next ? 0.75 : 0.4}`;
+      const look = x.current ? `color:#FFFFFF;background:${INK}` : x.reached ? "color:#6E4E1C" : `opacity:${x.next ? 0.8 : 0.55}`;
       return `<span class="dwa-tier" style="left:${f(cx - w / 2)}px;width:${f(w)}px;font-size:${f(size)}px;transform:scale(${popOf(s, k, i).toFixed(3)});${look}">${esc(x.label)}</span>`;
     }).join("");
 
@@ -156,7 +164,7 @@
       ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">flies the shoe to <b>${esc(s.next.label)} off</b></span>`
       : `<span class="dwa-big" style="font-size:17px">Perfect fit. ${esc(s.current ? s.current.label : "")} off</span><span style="font-size:11px;line-height:1.4">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti(s, k)}</div>
 <div class="dwa-head">
   <span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${number(s, k)} off</span>

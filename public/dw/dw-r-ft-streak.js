@@ -14,25 +14,34 @@
   const TK = "Teko,system-ui,sans-serif";
 
   const CSS = `
-.dwa-ft-streak .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:18px;background:${PAPER};box-shadow:0 18px 40px rgba(0,0,0,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif}
+.dwa-ft-streak .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif}
 .dwa-ft-streak .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-ft-streak .dwa-confetti span{position:absolute}
-.dwa-ft-streak .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0}
+.dwa-ft-streak .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0;position:relative;z-index:2}
 .dwa-ft-streak .dwa-now{font-family:${TK};font-weight:700;font-size:30px;line-height:1.08;color:${INK};transform-origin:left center;white-space:nowrap}
 .dwa-ft-streak .dwa-sub{margin-top:3px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:.75}
 .dwa-ft-streak .dwa-x{width:26px;height:26px;margin:-2px -2px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-ft-streak .dwa-x:hover{opacity:.7}
 .dwa-ft-streak .dwa-stage{position:relative;width:212px;height:206px}
 .dwa-ft-streak .dwa-stage>svg{position:absolute;left:0;top:0;overflow:visible}
-.dwa-ft-streak .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
+.dwa-ft-streak .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-ft-streak .dwa-big{font-family:${TK};font-size:19px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-ft-streak .dwa-max{font-family:${TK};font-size:16px;font-weight:700;line-height:1.1;color:${ACC}}
+.dwa-ft-streak .dwa-max{font-family:${TK};font-size:16px;font-weight:700;line-height:1.1;color:#1A57B0}
 .dwa-ft-streak .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-ft-streak .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-ft-streak .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
 .dwa-ft-streak .dwa-mconf span{position:absolute}
 .dwa-ft-streak .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${ACC};color:${PAPER};text-align:center;white-space:nowrap;font-family:${TK};font-weight:700;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${PAPER}}
 `;
+
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -136 284 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  // A light gym: a tall window, a rubber floor, a dumbbell and a kettlebell.
+  const SCENE = layer(`<defs><linearGradient id="dwaGymWall" gradientUnits="userSpaceOnUse" x1="0" y1="-70" x2="0" y2="160"><stop offset="0" stop-color="#C9DDF4"/><stop offset="1" stop-color="#EAF2FB"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaGymWall)"/><g class="dwa-bg"><circle cx="106" cy="104" r="88" fill="#FFFFFF" fill-opacity=".55"/>
+<rect x="-40" y="158" width="292" height="150" fill="#D3E0EF"/><path d="M-40 158 H252" stroke="#A9BFD8" stroke-width="2"/><path d="M-40 204 H252" stroke="#BFD0E3" stroke-width="1.200"/>
+<g fill="#7F9ABB"><rect x="-4" y="160" width="40" height="4" rx="2"/><rect x="-2" y="150" width="7" height="24" rx="2.500"/><rect x="-8" y="154" width="6" height="16" rx="2"/><rect x="27" y="150" width="7" height="24" rx="2.500"/><rect x="34" y="154" width="6" height="16" rx="2"/></g>
+<path d="M182 156 Q180 138 192 138 Q204 138 202 156" fill="none" stroke="#7F9ABB" stroke-width="5"/><circle cx="192" cy="163" r="13" fill="#7F9ABB"/><circle cx="192" cy="163" r="6" fill="#EAF2FB"/></g>`);
 
   // Falling confetti spans for a top-tier burst (positions relative to the parent).
   function confettiAt(s, k, x0a, x0w, y0, n, cols) {
@@ -76,10 +85,10 @@
     const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
     const headText = s.current ? `${esc(s.current.label)} off` : `Unlock ${esc(s.tiers[0].label)} off`;
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">next at <b style="color:${ACC}">${esc(s.next.label)}</b></span>`
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">next at <b style="color:#1A57B0">${esc(s.next.label)}</b></span>`
       : `<span class="dwa-max">On fire! Max discount</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column"><span class="dwa-now" style="font-size:${s.current ? 30 : f(30 * 0.62)}px;transform:scale(${head.toFixed(3)})">${headText}</span><span class="dwa-sub">Spend more, burn hotter</span></div>

@@ -1,6 +1,6 @@
 /*
   Renderer: cl-shades ("Sunglasses" theme of the Fashion widget).
-  A pair of round shades on a sunny paper card. The lenses hold a beach scene
+  A pair of round shades on a sunny beach painted to the card edges. The lenses hold a beach scene
   under a pale veil; the colour line rises with the cart until the whole view
   is in full colour. Tier ticks sit beside the right lens, with a pill on the
   next one. Closed, the same shades become the badge.
@@ -14,25 +14,34 @@
   const LB = 116.5, LT = 47.5; // colour line: empty and full (lens units)
 
   const CSS = `
-.dwa-cl-shades .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${PAPER};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-cl-shades .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-cl-shades .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-cl-shades .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-cl-shades .dwa-head>div{display:flex;flex-direction:column;gap:2px}
 .dwa-cl-shades .dwa-now{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-cl-shades .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center;flex:none}
 .dwa-cl-shades .dwa-x:hover{opacity:.7}
-.dwa-cl-shades .dwa-view{position:relative;width:208px;height:150px;border-radius:6px;overflow:hidden;background:#FBE3A1}
-.dwa-cl-shades .dwa-view>svg{position:absolute;left:0;top:0}
-.dwa-cl-shades .dwa-grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(90,60,10,.2) .6px,transparent .9px),radial-gradient(rgba(90,60,10,.12) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+.dwa-cl-shades .dwa-view{position:relative;width:208px;height:150px;margin:0 -2px}
 .dwa-cl-shades .dwa-next{position:absolute;right:4px;min-width:28px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;text-align:center;white-space:nowrap;font-size:10px;line-height:16px;font-weight:700;color:${PAPER};background:${NAVY}}
-.dwa-cl-shades .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-cl-shades .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-cl-shades .dwa-big{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
-.dwa-cl-shades .dwa-max{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:17px;line-height:1.05;color:#C24F3A}
+.dwa-cl-shades .dwa-max{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:17px;line-height:1.05;color:#A63A26}
 .dwa-cl-shades .dwa-mini{color:${INK};font-family:'Work Sans',system-ui,sans-serif}
 .dwa-cl-shades .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-cl-shades .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-cl-shades .dwa-mpill{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${NAVY};color:#FFFFFF;text-align:center;white-space:nowrap;font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${PAPER}}
 `;
+
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -190 280 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  // A sunny beach: warm sky with a big pale sun, and the sand the shades lie on.
+  const SCENE = `<defs><linearGradient id="dwaShadesSky" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="110"><stop offset="0" stop-color="#FCEBBB"/><stop offset="1" stop-color="#F9D182"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaShadesSky)"/><g class="dwa-bg"><circle cx="176" cy="20" r="62" fill="#FFF3CF" fill-opacity=".55"/><circle cx="176" cy="20" r="40" fill="#FFF6DC" fill-opacity=".8"/>
+<path d="M88 2 q5 -6 10 0 q5 -6 10 0 M78 16 q4 -5 8 0 q4 -5 8 0" fill="none" stroke="#B98A3E" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M-40 102 C0 90 50 96 96 101 C146 106 200 98 248 90 V280 H-40 Z" fill="#F4DDAC"/><path d="M-40 142 C10 132 70 138 122 144 C172 149 214 144 248 137 V280 H-40 Z" fill="#F8E8C6"/>
+<path d="M-8 118 q14 -4 28 0 M176 112 q16 -4 34 -1 M130 160 q24 -4 52 0 M96 196 q26 -4 56 0" fill="none" stroke="#DDBE85" stroke-width="1.6" stroke-linecap="round"/>
+<path transform="translate(198 128) rotate(14)" d="M0 -9 L2.6 -3 L9 -2.6 L4 1.6 L5.6 8 L0 4.4 L-5.6 8 L-4 1.6 L-9 -2.6 L-2.6 -3 Z" fill="#E58B62" stroke="#E58B62" stroke-width="2.4" stroke-linejoin="round"/>
+<g transform="translate(206 158) rotate(-14)"><path d="M0 7 L-8 -2 Q-6 -8 0 -8 Q6 -8 8 -2 Z" fill="#FFF8E8" stroke="#D9A97C" stroke-width="1"/><path d="M0 6 L-4.400 -6 M0 6 V-7.500 M0 6 L4.400 -6" stroke="#D9A97C" stroke-width=".8"/></g></g>`;
 
   // The top-tier moment: the only one-off animation in this design.
   function finale(s, k) {
@@ -123,20 +132,6 @@ ${glintD ? `<path d="${glintD}" fill="#FFFFFF" fill-opacity="0.55"/>` : ""}
     return o;
   }
 
-  // Soft static paint blob behind the shades.
-  function blob(k, cx, cy, rx, ry, seed) {
-    const f = k.f, n = 12, pts = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2, w = 1 + (k.rnd(i, seed) - 0.5) * 0.22;
-      pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
-    }
-    const m = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-    const s0 = m(pts[n - 1], pts[0]);
-    let d = "M" + f(s0[0]) + " " + f(s0[1]);
-    pts.forEach((p, i) => { const q = m(p, pts[(i + 1) % n]); d += " Q" + f(p[0]) + " " + f(p[1]) + " " + f(q[0]) + " " + f(q[1]); });
-    return d + " Z";
-  }
-
   function render(s, k) {
     const { f, clamp, out3, esc } = k;
     const { b, age, isFinal, pop } = finale(s, k);
@@ -147,7 +142,7 @@ ${glintD ? `<path d="${glintD}" fill="#FFFFFF" fill-opacity="0.55"/>` : ""}
     let ticks = "";
     s.tiers.forEach((x) => {
       const ty = lvl(x.threshold);
-      ticks += `<path d="M${x.next ? 166 : 168.5} ${f(ty)} L174 ${f(ty)}" fill="none" stroke="${x.reached ? CORAL : x.next ? INK : "#C9A85E"}" stroke-width="${x.next ? 1.8 : 1.3}" stroke-linecap="round"/>`;
+      ticks += `<path d="M${x.next ? 166 : 168.5} ${f(ty)} L174 ${f(ty)}" fill="none" stroke="${x.reached ? CORAL : x.next ? INK : "#A07C34"}" stroke-width="${x.next ? 1.8 : 1.3}" stroke-linecap="round"/>`;
     });
     // Long labels ("100%") get a tighter pill so it stays clear of the ticks.
     const long = s.next && String(s.next.label).length > 3;
@@ -157,25 +152,19 @@ ${glintD ? `<path d="${glintD}" fill="#FFFFFF" fill-opacity="0.55"/>` : ""}
 
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#C24F3A">${esc(s.next.label)} off</b></span>`
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#A63A26">${esc(s.next.label)} off</b></span>`
       : `<span class="dwa-max">Full colour. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${layer(`${SCENE}<ellipse cx="46" cy="124" rx="34" ry="5" fill="#E9A66A" fill-opacity="0.45"/>
+    <ellipse cx="126" cy="124" rx="34" ry="5" fill="#E9A66A" fill-opacity="0.45"/>
+    <g transform="${glTf}">${shades(s, k, "dwa-cl-shades-shl")}</g>
+    ${ticks}`)}
 <div class="dwa-confetti">${confettiAt(s, k, 10, 216, 90, 60, [CORAL, "#F6C36A", "#7FB7D6", NAVY, "#3F8F6B", PAPER])}</div>
 <div class="dwa-head">
   <div><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-view dwa-clear">
-  <svg width="208" height="150" viewBox="0 0 208 150" aria-hidden="true">
-    <g class="dwa-bg"><path d="${blob(k, 70, 40, 80, 34, 31)}" fill="#FDEFC4" fill-opacity="0.8"/>
-    <path d="${blob(k, 160, 120, 60, 34, 32)}" fill="#F6CF7C" fill-opacity="0.45"/></g>
-    <ellipse cx="46" cy="124" rx="34" ry="5" fill="#E9A66A" fill-opacity="0.45"/>
-    <ellipse cx="126" cy="124" rx="34" ry="5" fill="#E9A66A" fill-opacity="0.45"/>
-    <g transform="${glTf}">${shades(s, k, "dwa-cl-shades-shl")}</g>
-    ${ticks}
-  </svg>
-  <div class="dwa-grain"></div>
+<div class="dwa-view">
   ${nextPill}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

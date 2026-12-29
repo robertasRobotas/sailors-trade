@@ -1,6 +1,6 @@
 /*
   Renderer: cl-thermo ("Zipper thermometer" theme of the Fashion widget).
-  One black zipper on a pale fabric panel. The slider climbs with the cart:
+  One black zipper on a pale jacket painted to the card edges. The slider climbs with the cart:
   teeth below it are locked, teeth and tapes above it splay open, and the
   pull tab sways (and swings hard on the top tier). Tier ticks sit beside the
   zipper, with a dashed guide and a yellow pill on the next one. Closed, the
@@ -14,18 +14,16 @@
   const CX = 92, Y0 = 188, Y1 = 40; // zipper track: x, slider y at $0 and at the top tier
 
   const CSS = `
-.dwa-cl-thermo .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:#F6F4EC;box-shadow:0 18px 40px rgba(30,30,30,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-cl-thermo .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(30,30,30,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-cl-thermo .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-cl-thermo .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-cl-thermo .dwa-head>div{display:flex;flex-direction:column;gap:2px}
 .dwa-cl-thermo .dwa-now{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-cl-thermo .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center;flex:none}
 .dwa-cl-thermo .dwa-x:hover{opacity:.7}
-.dwa-cl-thermo .dwa-stage{position:relative;width:208px;height:224px;border-radius:6px;overflow:hidden;background:${PANEL}}
-.dwa-cl-thermo .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-cl-thermo .dwa-grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(40,40,30,.16) .6px,transparent .9px),radial-gradient(rgba(40,40,30,.1) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+.dwa-cl-thermo .dwa-stage{position:relative;width:208px;height:224px;margin:0 -2px}
 .dwa-cl-thermo .dwa-next{position:absolute;left:166px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;white-space:nowrap;font-size:10.5px;line-height:16px;font-weight:700;color:${INK};background:${ACC}}
-.dwa-cl-thermo .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-cl-thermo .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-cl-thermo .dwa-big{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
 .dwa-cl-thermo .dwa-max{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:17px;line-height:1.05;color:${INK}}
 .dwa-cl-thermo .dwa-mini{color:#1F2A18;font-family:'Work Sans',system-ui,sans-serif}
@@ -33,6 +31,16 @@
 .dwa-cl-thermo .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-cl-thermo .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${ACC};color:${INK};text-align:center;white-space:nowrap;font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px #FBF5E6}
 `;
+
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -116 280 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  // A jacket: woven cloth all over, a stitched collar behind the discount and a hem
+  // behind the last lines. The zipper runs between the two.
+  const CLOTH = `<defs><clipPath id="dwa-cl-thermo-run"><rect x="-40" y="0" width="292" height="224"/></clipPath><pattern id="dwaZipWeave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1 H4 M1 0 V4" stroke="#CFCBBB" stroke-opacity=".4" stroke-width=".7"/></pattern></defs>
+<g class="dwa-bg"><rect x="-40" y="-190" width="292" height="500" fill="${PANEL}"/><rect x="-40" y="-190" width="292" height="500" fill="url(#dwaZipWeave)"/></g>`;
+  const TRIM = `<g class="dwa-bg"><path d="M-40 -190 H252 V0 H-40 Z" fill="#F7F5EE"/><path d="M-40 0 H252" stroke="#C4C0B2" stroke-width="1.200"/><path d="M-40 -4 H252" stroke="#B5B1A3" stroke-width="1" stroke-dasharray="4 3"/>
+<path d="M-40 226 H252 V310 H-40 Z" fill="#F7F5EE"/><path d="M-40 226 H252" stroke="#C4C0B2" stroke-width="1.200"/><path d="M-40 230 H252" stroke="#B5B1A3" stroke-width="1" stroke-dasharray="4 3"/></g>`;
 
   // The top-tier moment: the only one-off animation in this design.
   function finale(s, k) {
@@ -119,7 +127,7 @@ ${between || ""}
     let marks = "";
     s.tiers.forEach((x) => {
       const ty = sy(x.threshold);
-      marks += `<path d="M${x.next ? 150 : 154} ${f(ty)} L162 ${f(ty)}" fill="none" stroke="${x.reached || x.next ? INK : "#B5B1A3"}" stroke-width="${x.reached ? 2.6 : x.next ? 1.8 : 1.3}" stroke-linecap="round"/>`;
+      marks += `<path d="M${x.next ? 150 : 154} ${f(ty)} L162 ${f(ty)}" fill="none" stroke="${x.reached || x.next ? INK : "#98937F"}" stroke-width="${x.reached ? 2.6 : x.next ? 1.8 : 1.3}" stroke-linecap="round"/>`;
     });
     if (s.next) {
       const ny = f(sy(s.next.threshold));
@@ -132,15 +140,13 @@ ${between || ""}
       ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to zip up to <b style="color:${INK};background:${ACC};padding:0 4px;border-radius:4px">${esc(s.next.label)} off</b></span>`
       : `<span class="dwa-max">All zipped up. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${layer(`${CLOTH}<g clip-path="url(#dwa-cl-thermo-run)">${zipper(s, k, PANEL, marks)}</g>${TRIM}`)}
 <div class="dwa-confetti">${confettiAt(s, k, 10, 216, 90, 60, [INK, ACC, PANEL, INK, ACC, "#FBF5E6"])}</div>
 <div class="dwa-head">
   <div><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#1F2A18" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage dwa-clear">
-  <svg width="208" height="224" viewBox="0 0 208 224" aria-hidden="true">${zipper(s, k, PANEL, marks)}</svg>
-  <div class="dwa-grain"></div>
+<div class="dwa-stage">
   ${nextPill}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

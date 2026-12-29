@@ -14,25 +14,25 @@
   const FR = "'Fraunces',Georgia,serif";
   const BONE_D = "M103 62 Q100 50 93 44 Q85 36 91 28 Q98 20 108 27 Q112 30 115 25 Q124 16 133 25 Q140 34 131 45 Q123 51 121 62 L121 150 Q123 160 131 166 Q140 174 133 183 Q126 191 116 185 Q112 182 109 186 Q100 192 92 184 Q85 175 94 166 Q101 160 103 150 Z";
   const PAW = '<ellipse cx="0" cy="2" rx="4.5" ry="3.6"/><circle cx="-5" cy="-3" r="1.8"/><circle cx="-1.7" cy="-5.5" r="1.8"/><circle cx="2" cy="-5.5" r="1.8"/><circle cx="5.3" cy="-3" r="1.8"/>';
-  const PAWS = [["30 34", -20, ""], ["52 66", 15, " scale(0.8)"], ["184 178", 25, " scale(0.9)"], ["176 28", -12, " scale(0.7)"]]
+  const PAWS = [["30 34", -20, ""], ["52 66", 15, " scale(0.8)"], ["184 178", 25, " scale(0.9)"], ["176 28", -12, " scale(0.7)"], ["-6 118", 18, " scale(0.9)"], ["212 92", -20, ""], ["34 150", -8, " scale(0.7)"], ["150 -14", 14, " scale(0.8)"]]
     .map((p) => `<g transform="translate(${p[0]}) rotate(${p[1]})${p[2]}" fill="#FFFFFF" fill-opacity="0.45">${PAW}</g>`).join("");
   const STAR = "M0 -7 Q1 -1 7 0 Q1 1 0 7 Q-1 1 -7 0 Q-1 -1 0 -7 Z";
 
   const CSS = `
-.dwa-pa-thermo .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${BG};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-pa-thermo .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-pa-thermo .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-pa-thermo .dwa-confetti span{position:absolute}
 .dwa-pa-thermo .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-pa-thermo .dwa-now{font-family:${FR};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-pa-thermo .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-pa-thermo .dwa-x:hover{opacity:.7}
-.dwa-pa-thermo .dwa-stage{position:relative;width:208px;height:208px;border-radius:6px;overflow:hidden;background:#9FD0C7}
-.dwa-pa-thermo .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-pa-thermo .dwa-grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(30,80,70,.14) .6px,transparent .9px),radial-gradient(rgba(30,80,70,.09) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+.dwa-pa-thermo .dwa-stage{position:relative;width:208px;height:208px;margin:0 -2px}
+/* Background off: the land is cut to the drawing's own box, not the card. */
+[data-dw-root][data-nobg] .dwa-pa-thermo .dwa-land{clip-path:url(#dwa-pa-thermo-land)}
 .dwa-pa-thermo .dwa-next{position:absolute;left:150px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;white-space:nowrap;font-size:10.5px;line-height:16px;font-weight:700;color:#FFFFFF;background:#3A2616}
-.dwa-pa-thermo .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-pa-thermo .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-pa-thermo .dwa-big{font-family:${FR};font-style:italic;font-weight:700;font-size:20px;line-height:1}
-.dwa-pa-thermo .dwa-max{font-family:${FR};font-style:italic;font-weight:700;font-size:17px;line-height:1.05;color:${ACC}}
+.dwa-pa-thermo .dwa-max{font-family:${FR};font-style:italic;font-weight:700;font-size:17px;line-height:1.05;color:#9A4514}
 .dwa-pa-thermo .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-pa-thermo .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-pa-thermo .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#B25722;color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${FR};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG}}
@@ -61,17 +61,9 @@
     return o;
   }
 
-  // Soft watercolour blob (static).
-  function blob(k, cx, cy, rx, ry, seed) {
-    const n = 12, pts = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2, w = 1 + (k.rnd(i, seed) - 0.5) * 0.22;
-      pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
-    }
-    return k.smooth(pts, true);
-  }
-  let WASH = null;
-
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -132 280 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
   // The bone with its wavy fill; `id` is the clipPath id.
   function bone(s, k, id) {
     const { f } = k;
@@ -100,7 +92,6 @@
     const footA = b ? clamp((age - 120) / 480) : 1;
     const isFinal = !!(b && s.top && age < 1400);
     const finalPop = isFinal ? 1 + 0.1 * Math.sin(Math.PI * clamp(age / 560)) : 1;
-    if (!WASH) WASH = [blob(k, 112, 96, 84, 80, 121), blob(k, 30, 50, 44, 34, 122)];
 
     let stars = "";
     if (s.maxed) {
@@ -119,26 +110,20 @@
 
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:${ACC}">${esc(s.next.label)} off</b></span>`
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#9A4514">${esc(s.next.label)} off</b></span>`
       : `<span class="dwa-max">Bone is full. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${layer(`    <defs><clipPath id="dwa-pa-thermo-land"><rect x="0" y="0" width="208" height="208" rx="6"/></clipPath></defs><defs><linearGradient id="dwaBoneWall" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="190"><stop offset="0" stop-color="#8CC8BD"/><stop offset="1" stop-color="#B3DDD4"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaBoneWall)"/><g class="dwa-bg"><circle cx="100" cy="100" r="86" fill="#C6E7E0" fill-opacity=".8"/>${PAWS}</g>
+    <path class="dwa-land" d="M-40 198 Q-20 198 0 196 Q60 190 120 194 Q170 197 208 192 Q230 189 248 190 V300 H-40 Z" fill="#6FAE9F"/><path class="dwa-bg" d="M-40 214 C20 204 80 208 130 211 C176 214 214 210 248 206 V310 H-40 Z" fill="#DDF0E6"/>
+    ${stars}
+    ${ticks}
+    <g transform="translate(98 186) scale(${finalPop.toFixed(4)}) rotate(${f(Math.sin(t * 0.0015) * 1.2)}) translate(-112 -186)">${bone(s, k, "dwa-pa-thermo-bone")}</g>`)}
 <div class="dwa-confetti">${confettiAt(s, k, 10, 216, 90, 60, [ACC, "#F2B134", "#FFFFFF", "#5A3A22", "#D1495B", BG])}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage dwa-clear">
-  <svg width="208" height="208" viewBox="0 0 208 208">
-    <g class="dwa-bg"><path d="${WASH[0]}" fill="#BFE3DC" fill-opacity="0.9"/>
-    <path d="${WASH[1]}" fill="#7DBDB2" fill-opacity="0.5"/>
-    ${PAWS}</g>
-    <path d="M0 196 Q60 190 120 194 Q170 197 208 192 L208 208 L0 208 Z" fill="#6FAE9F"/>
-    ${stars}
-    ${ticks}
-    <g transform="translate(98 186) scale(${finalPop.toFixed(4)}) rotate(${f(Math.sin(t * 0.0015) * 1.2)}) translate(-112 -186)">${bone(s, k, "dwa-pa-thermo-bone")}</g>
-  </svg>
-  <div class="dwa-grain"></div>
+<div class="dwa-stage">
   ${nextTxt}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

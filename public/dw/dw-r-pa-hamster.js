@@ -13,10 +13,10 @@
   const NU = "Nunito,system-ui,sans-serif";
 
   const CSS = `
-.dwa-pa-hamster .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:18px;background:${BG};box-shadow:0 18px 40px rgba(0,0,0,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif}
+.dwa-pa-hamster .dwa-card{position:relative;box-sizing:border-box;width:240px;padding:12px 14px 12px;display:flex;flex-direction:column;gap:4px;border-radius:24px;box-shadow:0 18px 40px rgba(0,0,0,.16);color:${INK};font-family:'DM Sans',system-ui,sans-serif}
 .dwa-pa-hamster .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-pa-hamster .dwa-confetti span{position:absolute}
-.dwa-pa-hamster .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0}
+.dwa-pa-hamster .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0;position:relative;z-index:2}
 .dwa-pa-hamster .dwa-now{font-family:${NU};font-weight:900;font-size:30px;line-height:1.08;color:${INK};transform-origin:left center;white-space:nowrap}
 .dwa-pa-hamster .dwa-sub{margin-top:3px;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;opacity:.75}
 .dwa-pa-hamster .dwa-x{width:26px;height:26px;margin:-2px -2px 0 0;display:flex;align-items:center;justify-content:center}
@@ -24,9 +24,9 @@
 .dwa-pa-hamster .dwa-stage{position:relative;width:212px;height:206px}
 .dwa-pa-hamster .dwa-stage>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-pa-hamster .dwa-lbl{position:absolute;white-space:nowrap;width:30px;text-align:center;font-family:${NU};font-weight:900;font-size:12px;line-height:18px}
-.dwa-pa-hamster .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
+.dwa-pa-hamster .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-pa-hamster .dwa-big{font-family:${NU};font-size:19px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-pa-hamster .dwa-max{font-family:${NU};font-size:16px;font-weight:700;line-height:1.1;color:${ACC}}
+.dwa-pa-hamster .dwa-max{font-family:${NU};font-size:16px;font-weight:700;line-height:1.1;color:#9A4E08}
 .dwa-pa-hamster .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-pa-hamster .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-pa-hamster .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
@@ -34,6 +34,15 @@
 .dwa-pa-hamster .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${ACC};color:${BG};text-align:center;white-space:nowrap;font-family:${NU};font-weight:900;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${BG}}
 `;
 
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -136 284 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  // The hamster's home: a warm cage with a water bottle, a little house and wood shavings.
+  const SCENE = layer(`<defs><linearGradient id="dwaHamWall" gradientUnits="userSpaceOnUse" x1="0" y1="-70" x2="0" y2="158"><stop offset="0" stop-color="#FBE0A6"/><stop offset="1" stop-color="#FEF3D4"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaHamWall)"/><g class="dwa-bg"><path d="M-30 -190 V158 M-8 -190 V158 M14 -190 V158 M36 -190 V158 M58 -190 V158 M80 -190 V158 M102 -190 V158 M124 -190 V158 M146 -190 V158 M168 -190 V158 M190 -190 V158 M212 -190 V158 M234 -190 V158" stroke="#FFFFFF" stroke-opacity=".6" stroke-width="2"/>
+<g transform="translate(0 14)"><path d="M4 -4 V10 M4 52 V60 L12 68" fill="none" stroke="#A58A5C" stroke-width="3" stroke-linecap="round"/><rect x="-5" y="8" width="18" height="44" rx="6" fill="#E3F1F6" stroke="#8FA9B3" stroke-width="1.400"/><path d="M-4 26 H12 V46 Q12 51 7 51 H1 Q-4 51 -4 46 Z" fill="#9CCBE0"/><rect x="-3" y="4" width="14" height="7" rx="2" fill="#E8654A"/></g>
+<path d="M172 160 V124 L198 104 L224 124 V160 Z" fill="#D9A566"/><path d="M166 127 L198 101 L230 127" fill="none" stroke="#B5533C" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M188 160 V142 A10 10 0 0 1 208 142 V160 Z" fill="#6B4526"/>
+<rect x="-40" y="156" width="292" height="150" fill="#F6DDAD"/><path d="M-40 156 H252" stroke="#DDB878" stroke-width="2"/><path d="M-28 166 q4 3 9 0 M-4 170 q4 -3 9 0 M26 166 q4 3 9 0 M48 172 q4 -3 9 0 M84 168 q4 3 9 0 M122 172 q4 3 9 0 M156 166 q4 -3 9 0 M184 171 q5 -3 9 0 M214 167 q5 3 9 0 M-12 206 q4 -3 9 0 M176 204 q4 -3 9 0 M206 212 q4 -3 9 0 M150 236 q4 -3 9 0 M190 246 q4 -3 9 0 M-20 250 q4 -3 9 0 M110 252 q4 -3 9 0" fill="none" stroke="#DDB878" stroke-width="1.800" stroke-linecap="round"/>
+<path d="M2 150 H34 L30 162 H6 Z" fill="#E8654A"/><path d="M6 150 Q18 140 30 150 Z" fill="#A9713B"/></g>`);
   const CX = 106, CY = 92, R = 56, RD = Math.PI / 180;
 
   // Falling confetti spans for a top-tier burst (positions relative to the parent).
@@ -133,10 +142,10 @@
     const topLabel = s.tiers[n - 1].label;
     const headText = s.current ? `${esc(s.current.label)} off` : `Unlock ${esc(s.tiers[0].label)} off`;
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">faster at <b style="color:${ACC}">${esc(s.next.label)}</b></span>`
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">faster at <b style="color:#9A4E08">${esc(s.next.label)}</b></span>`
       : `<span class="dwa-max">Top speed! ${esc(topLabel)} off</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column"><span class="dwa-now" style="font-size:${s.current ? 30 : 18.6}px;transform:scale(${head.toFixed(3)})">${headText}</span><span class="dwa-sub">Faster per tier</span></div>

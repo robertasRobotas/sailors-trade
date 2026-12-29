@@ -20,21 +20,26 @@
   const KITE = `<path d="M0 -21 L15 -4 L0 -4 Z" fill="#F08A6B"/><path d="M0 -21 L-15 -4 L0 -4 Z" fill="#E8654A"/><path d="M-15 -4 L0 23 L0 -4 Z" fill="#C94F38"/><path d="M15 -4 L0 23 L0 -4 Z" fill="#F4A98B"/><path d="M0 -21 L0 23 M-15 -4 Q0 -8 15 -4" fill="none" stroke="${NAVY}" stroke-width="1.3" stroke-linecap="round"/><path d="M0 -21 L15 -4 L0 23 L-15 -4 Z" fill="none" stroke="${NAVY}" stroke-width="1.3" stroke-linejoin="round"/><circle cx="7" cy="-9" r="1.3" fill="#FFFFFF" fill-opacity="0.7"/><circle cx="4" cy="-13" r="1" fill="#FFFFFF" fill-opacity="0.7"/><circle cx="9.5" cy="-5.8" r="1" fill="#FFFFFF" fill-opacity="0.7"/><path d="M-9 0 L-3 0 M-7 5 L-3 5 M-5 10 L-2.5 10" fill="none" stroke="#F4A98B" stroke-width="1.4" stroke-linecap="round"/>`;
 
   const CSS = `
-.dwa-th-kite .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${BG};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-th-kite .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-th-kite .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-th-kite .dwa-confetti span{position:absolute}
 .dwa-th-kite .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-th-kite .dwa-now{font-family:${FR};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-th-kite .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-th-kite .dwa-x:hover{opacity:.7}
-.dwa-th-kite .dwa-stage{position:relative;width:208px;height:208px;border-radius:6px;overflow:hidden;background:#F1E9D6}
-.dwa-th-kite .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-th-kite .dwa-grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(90,70,40,.14) .6px,transparent .9px),radial-gradient(rgba(90,70,40,.09) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+.dwa-th-kite .dwa-stage{position:relative;width:208px;height:208px;margin:0 -2px}
+/* Background off: the land is cut to the drawing's own box, not the card. */
+[data-dw-root][data-nobg] .dwa-th-kite .dwa-land{clip-path:url(#dwa-th-kite-land)}
+/* The last lines stand on the dark hill, so they are light; without it they go dark. */
+.dwa-th-kite .dwa-foot{color:#FBF5E6}
+.dwa-th-kite .dwa-foot :is(b,.dwa-max){color:#FFB59C}
+[data-dw-root][data-nobg] .dwa-th-kite .dwa-foot{color:${INK}}
+[data-dw-root][data-nobg] .dwa-th-kite .dwa-foot :is(b,.dwa-max){color:#B23C25}
 .dwa-th-kite .dwa-next{position:absolute;right:5px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;white-space:nowrap;font-size:10.5px;line-height:16px;font-weight:700;color:#FFFFFF;background:${NAVY}}
 .dwa-th-kite .dwa-next.is-long{right:1px;padding:0 3px}
-.dwa-th-kite .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-th-kite .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-th-kite .dwa-big{font-family:${FR};font-style:italic;font-weight:700;font-size:20px;line-height:1}
-.dwa-th-kite .dwa-max{font-family:${FR};font-style:italic;font-weight:700;font-size:17px;line-height:1.05;color:${ACC}}
+.dwa-th-kite .dwa-max{font-family:${FR};font-style:italic;font-weight:700;font-size:17px;line-height:1.05}
 .dwa-th-kite .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-th-kite .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-th-kite .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#C4452D;color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${FR};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG}}
@@ -63,17 +68,9 @@
     return o;
   }
 
-  // Soft watercolour blob (static).
-  function blob(k, cx, cy, rx, ry, seed) {
-    const n = 12, pts = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2, w = 1 + (k.rnd(i, seed) - 0.5) * 0.22;
-      pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
-    }
-    return k.smooth(pts, true);
-  }
-  let WASH = null;
-
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -132 280 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
   // Kite position, tail and bows for the current state (card coordinates).
   function flight(s, k) {
     const { f, clamp } = k;
@@ -103,7 +100,6 @@
     const b = s.burst;
     const F = flight(s, k), fr = F.fr, kx = F.kx, ky = F.ky, age = F.age;
     const footA = b ? clamp((age - 120) / 480) : 1;
-    if (!WASH) WASH = [blob(k, 110, 80, 90, 66, 131), blob(k, 40, 40, 50, 30, 132)];
 
     const hx = 47.5 + clamp(fr * 3) * 1.5, hy = 151 - clamp(fr * 3) * 2;
     let stars = "";
@@ -116,32 +112,23 @@
     let ticks = "";
     s.tiers.forEach((x) => {
       const ty = f(Y0 - x.y);
-      ticks += `<path d="M${x.next ? 158 : 161} ${ty} L170 ${ty}" fill="none" stroke="${x.reached ? ACC : x.next ? NAVY : "#B8AD95"}" stroke-width="${x.reached ? 2.6 : x.next ? 2.2 : 1.7}" stroke-linecap="round"/>`;
+      ticks += `<path d="M${x.next ? 158 : 161} ${ty} L170 ${ty}" fill="none" stroke="${x.reached ? ACC : x.next ? NAVY : "#7F8C92"}" stroke-width="${x.reached ? 2.6 : x.next ? 2.2 : 1.7}" stroke-linecap="round"/>`;
     });
     const nx = s.tiers.find((x) => x.next);
     const nextTxt = nx ? `<span class="dwa-next${String(nx.label).length > 3 ? " is-long" : ""}" style="top:${f(Y0 - nx.y - 8)}px">${esc(nx.label)}</span>` : "";
 
     const head = F.isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:${ACC}">${esc(s.next.label)} off</b></span>`
+      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b>${esc(s.next.label)} off</b></span>`
       : `<span class="dwa-max">Sky high. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
-<div class="dwa-confetti">${confettiAt(s, k, 10, 216, 90, 60, ["#E8654A", NAVY, "#A9C4CC", "#F2B134", "#F4A98B", BG])}</div>
-<div class="dwa-head">
-  <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
-  <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
-</div>
-<div class="dwa-stage dwa-clear">
-  <svg width="208" height="208" viewBox="0 0 208 208">
-    <g class="dwa-bg"><path d="${WASH[0]}" fill="#F8F2E4" fill-opacity="0.9"/>
-    <path d="${WASH[1]}" fill="#E6DCC4" fill-opacity="0.6"/></g>
-    <path d="${CLOUD}" fill="#C9D6DB" fill-opacity="0.8" transform="translate(${f(52 + Math.sin(t * 0.0003) * 8)} ${f(44 + fr * 30)})"/>
-    <path d="${CLOUD}" fill="#D8C9C0" fill-opacity="0.7" transform="translate(${f(104 + Math.sin(t * 0.00025 + 2) * 8)} ${f(112 + fr * 30)}) scale(0.8)"/>
+    return `<div class="dwa-card dwa-clear">${layer(`    <defs><clipPath id="dwa-th-kite-land"><rect x="0" y="0" width="208" height="208" rx="6"/></clipPath></defs><defs><linearGradient id="dwaKiteSky" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="175"><stop offset="0" stop-color="#BCD8E0"/><stop offset="1" stop-color="#FBEAC8"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaKiteSky)"/><g class="dwa-bg"><circle cx="196" cy="118" r="34" fill="#FFF3D0" fill-opacity=".7"/><path d="${CLOUD}" fill="#FFF" fill-opacity=".7" transform="translate(${f(196 + Math.sin(t * 0.0003) * 6)} ${f(-2 + fr * 14)}) scale(.7)"/><path d="M-40 176 Q10 146 60 168 Q120 140 170 158 Q214 140 248 146 V200 H-40 Z" fill="#A9B7BE" fill-opacity=".7"/></g>
+    <path class="dwa-cloud" d="${CLOUD}" fill="#FFFFFF" fill-opacity="0.8" transform="translate(${f(52 + Math.sin(t * 0.0003) * 8)} ${f(44 + fr * 30)})"/>
+    <path class="dwa-cloud" d="${CLOUD}" fill="#FFFFFF" fill-opacity="0.7" transform="translate(${f(104 + Math.sin(t * 0.00025 + 2) * 8)} ${f(112 + fr * 30)}) scale(0.8)"/>
     <path d="${BIRD}" fill="none" stroke="${NAVY}" stroke-width="1.3" stroke-linecap="round" transform="translate(${f(150 + Math.sin(t * 0.0004) * 10)} ${f(26 + Math.sin(t * 0.001) * 2)}) rotate(-8)"/>
     <path d="${BIRD}" fill="none" stroke="${NAVY}" stroke-width="1.3" stroke-linecap="round" transform="translate(${f(30 + Math.sin(t * 0.00035 + 1) * 8)} ${f(84 + Math.sin(t * 0.0012) * 2)}) rotate(10) scale(0.8)"/>
-    <path d="M0 176 Q40 168 80 180 Q130 196 208 160 L208 208 L0 208 Z" fill="#5A6170"/>
-    <path d="M0 192 Q60 178 120 192 Q170 202 208 186 L208 208 L0 208 Z" fill="#3F4654"/>
+    <g class="dwa-land"><path d="M-40 178 Q-20 180 0 176 Q40 168 80 180 Q130 196 208 160 Q232 149 248 150 V300 H-40 Z" fill="#5A6170"/>
+    <path d="M-40 196 Q-20 196.700 0 192 Q60 178 120 192 Q170 202 208 186 Q228 177.600 248 178 V310 H-40 Z" fill="#3F4654"/></g>
     ${stars}
     <path d="M${f(kx + 18)} ${f(F.lvl)} L158 ${f(F.lvl)}" fill="none" stroke="${NAVY}" stroke-opacity="0.4" stroke-width="1" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>
     ${ticks}
@@ -150,9 +137,13 @@
     <path d="M36.4 157.5 Q40 156 43.6 157.5 L43 167.5 L37 167.5 Z" fill="${NAVY}"/>
     <path d="M38.3 167 L37.7 174.5 M41.7 167 L42.3 174.5 M37 158.5 L34.8 165" fill="none" stroke="${NAVY}" stroke-width="2.4" stroke-linecap="round"/>
     <path d="M43 158.5 L${f(hx)} ${f(hy)}" fill="none" stroke="${NAVY}" stroke-width="2.2" stroke-linecap="round"/>
-    ${F.art}
-  </svg>
-  <div class="dwa-grain"></div>
+    ${F.art}`)}
+<div class="dwa-confetti">${confettiAt(s, k, 10, 216, 90, 60, ["#E8654A", NAVY, "#A9C4CC", "#F2B134", "#F4A98B", BG])}</div>
+<div class="dwa-head">
+  <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
+  <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
+</div>
+<div class="dwa-stage">
   ${nextTxt}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>

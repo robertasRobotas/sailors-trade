@@ -1,6 +1,6 @@
 /*
   Renderer: fd-thermo ("Hot sauce thermometer" theme of the Food & drink widget).
-  One hot sauce bottle on a yellow card: the sauce inside the glass rises with
+  One hot sauce bottle on a kitchen table painted to the card edges: the sauce inside the glass rises with
   the cart (a wobbling surface, rising bubbles) and each tier is a tick beside
   the bottle (the next one carries its label). At the top tier a flame lights
   on the cap and confetti flies.
@@ -20,18 +20,16 @@
   const FLAME = "M74 48 Q60 28 75 10 Q77 20 83 17 Q78 0 93 -16 Q93 -2 103 4 Q106 -4 104 -10 Q122 10 110 48 Z";
 
   const CSS = `
-.dwa-fd-thermo .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:12px 14px 12px;border-radius:10px;background-color:${PAPER};box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
+.dwa-fd-thermo .dwa-card{position:relative;box-sizing:border-box;width:236px;padding:14px 16px 12px;border-radius:24px;box-shadow:0 18px 40px rgba(60,45,15,.28);color:${INK};display:flex;flex-direction:column;gap:6px;overflow:visible;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-fd-thermo .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-fd-thermo .dwa-confetti span{position:absolute}
 .dwa-fd-thermo .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;position:relative;z-index:2}
 .dwa-fd-thermo .dwa-now{font-family:${SERIF};font-style:italic;font-weight:700;font-size:26px;line-height:.95;transform-origin:left center;white-space:nowrap}
 .dwa-fd-thermo .dwa-x{width:28px;height:28px;margin:-4px -6px 0 0;display:flex;align-items:center;justify-content:center}
 .dwa-fd-thermo .dwa-x:hover{opacity:.7}
-.dwa-fd-thermo .dwa-stage{position:relative;width:208px;height:208px;border-radius:6px;overflow:hidden;background:#F5C54A}
-.dwa-fd-thermo .dwa-stage>svg{position:absolute;left:0;top:0}
-.dwa-fd-thermo .dwa-grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;background-image:radial-gradient(rgba(120,70,10,.16) .6px,transparent .9px),radial-gradient(rgba(120,70,10,.1) .6px,transparent .9px);background-size:3px 3px,5px 5px;background-position:0 0,1px 2px}
+.dwa-fd-thermo .dwa-stage{position:relative;width:208px;height:208px;margin:0 -2px}
 .dwa-fd-thermo .dwa-next{position:absolute;left:${(92 + SC * (144 - 92)).toFixed(1)}px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;font-size:10.5px;line-height:16px;font-weight:700;color:#FFFFFF;background:${DARK};white-space:nowrap}
-.dwa-fd-thermo .dwa-foot{height:40px;display:flex;flex-direction:column;justify-content:center}
+.dwa-fd-thermo .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-fd-thermo .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:20px;line-height:1;white-space:nowrap}
 .dwa-fd-thermo .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-fd-thermo .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
@@ -40,16 +38,12 @@
 
   const ez = (c) => c * c * (3 - 2 * c);
 
-  // Static paper washes behind the bottle.
-  function blob(k, cx, cy, rx, ry, j) {
-    const n = 12, pts = [];
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * Math.PI * 2, w = 1 + (k.rnd(i, j) - 0.5) * 0.22;
-      pts.push([cx + Math.cos(a) * rx * w, cy + Math.sin(a) * ry * w]);
-    }
-    return k.smooth(pts, true);
-  }
-  let WASH = "";
+  // The scene is painted to the card's edges and 22px past them, in stage units; it
+  // hangs from the card's bottom edge. .dwa-bg parts go when the background is off.
+  const layer = (art) => `<svg class="dwa-fill" viewBox="-36 -132 280 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${art}</svg>`;
+  // A sunny kitchen wall and a table with a pale checked cloth.
+  const SCENE = `<defs><linearGradient id="dwaSauceWall" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="190"><stop offset="0" stop-color="#F3BC3A"/><stop offset="1" stop-color="#F8D266"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaSauceWall)"/><g class="dwa-bg"><defs><pattern id="dwaSauceCloth" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 0 H10 V20 H0 Z M0 0 H20 V10 H0 Z" fill="#F0B79A" fill-opacity=".22"/></pattern></defs><circle cx="92" cy="104" r="86" fill="#FBE093" fill-opacity=".85"/>
+<rect x="-40" y="190" width="292" height="120" fill="#FCEFD6"/><rect x="-40" y="190" width="292" height="120" fill="url(#dwaSauceCloth)"/><path d="M-40 190 H252" stroke="#D3201F" stroke-width="3"/><g transform="translate(178 203) rotate(-8)"><path d="M-12 0 Q-4 7 14 2 Q4 -1 -3 -5 Q-12 -7 -12 0 Z" fill="#D3201F"/><path d="M-11 -3 Q-16 -5 -18 -9" fill="none" stroke="#2F6B3A" stroke-width="2.400" stroke-linecap="round"/></g><g transform="translate(8 204) rotate(12)"><path d="M-12 0 Q-4 7 14 2 Q4 -1 -3 -5 Q-12 -7 -12 0 Z" fill="#D3201F"/><path d="M-11 -3 Q-16 -5 -18 -9" fill="none" stroke="#2F6B3A" stroke-width="2.400" stroke-linecap="round"/></g></g>`;
 
   // The top-tier pop, shared by the card and the badge.
   function kit(s, k) {
@@ -151,26 +145,20 @@ ${extra || ""}
     const nt = s.tiers.find((x) => x.next);
     const nextPill = s.next && nt ? `<span class="dwa-next" style="top:${f(203 + SC * (Y0 - nt.y - 200) - 8)}px">${esc(s.next.label)}</span>` : "";
 
-    if (!WASH) WASH = `<path d="${blob(k, 96, 104, 86, 78, 91)}" fill="#F9DA85" fill-opacity="0.9"/><path d="${blob(k, 180, 178, 46, 38, 92)}" fill="#EE9A2E" fill-opacity="0.5"/>`;
-
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const confetti = confettiAt(s, k, 10, 216, 90, 60, [RED, "#F5C54A", "#FFFFFF", DARK, "#2F6B3A", PAPER]);
     const foot = s.next
       ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:${RED}">${esc(s.next.label)} off</b></span>`
       : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">Full heat. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
 
-    return `<div class="dwa-card">
+    return `<div class="dwa-card dwa-clear">${layer(`    ${SCENE}${stars}
+    ${bottle(s, k, K, `translate(92 203) scale(${(SC * K.finalPop).toFixed(4)}) translate(-92 -200)`, "dwa-fd-thermo-stb", ticks)}`)}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">
   <div style="display:flex;flex-direction:column;gap:2px"><span class="dwa-now" style="transform:scale(${head.toFixed(3)})">${esc(s.current ? s.current.label : "0%")} off</span></div>
   <span class="dwa-x" data-dwa-close><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5 L10.5 10.5 M10.5 1.5 L1.5 10.5"/></svg></span>
 </div>
-<div class="dwa-stage dwa-clear">
-  <svg width="208" height="208" viewBox="0 0 208 208" aria-hidden="true">
-    <g class="dwa-bg">${WASH}</g>${stars}
-    ${bottle(s, k, K, `translate(92 203) scale(${(SC * K.finalPop).toFixed(4)}) translate(-92 -200)`, "dwa-fd-thermo-stb", ticks)}
-  </svg>
-  <div class="dwa-grain"></div>
+<div class="dwa-stage">
   ${nextPill}
 </div>
 <div class="dwa-foot" style="opacity:${footA.toFixed(3)};transform:translateY(${(6 * (1 - out3(footA))).toFixed(1)}px)">${foot}</div>
