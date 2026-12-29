@@ -138,13 +138,7 @@
     // ---------- minimize ----------
     const pill = window.DiscountThermometerPill;
     function minimize() {
-      widget.classList.add("is-minimized");
-      widget.style.top = "auto";
-      widget.style.left = "";
-      // The admin preview keeps the pill where the card was, so it doesn't jump.
-      widget.style.bottom = ctx.preview ? "" : "20px";
-      widget.style.right = "";
-      widget.style[ctx.side] = ctx.preview ? "" : "20px";
+      ctx.placeMinimized(widget);
       ctx.storage.set(MIN_KEY, "1");
     }
     widget.querySelector(".close-btn").addEventListener("click", minimize);

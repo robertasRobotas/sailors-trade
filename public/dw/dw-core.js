@@ -257,8 +257,9 @@
     let homeTimer = 0;
     const settle = () => {
       home = null;
-      el.style.top = el.style.left = el.style.bottom = el.style.right = el.style.transition = "";
       el.classList.remove("dw-dragging");
+      if (el.classList.contains("is-minimized")) return; // closed on its way back
+      el.style.top = el.style.left = el.style.bottom = el.style.right = el.style.transition = "";
     };
 
     const point = (e) => (e.touches && e.touches[0]) || e;
@@ -358,6 +359,26 @@
     el.appendChild(x);
   }
 
+  // Closes the widget to its badge. On a store the badge goes to the corner; in
+  // previews (admin, landing page) to the bottom centre of where the card was.
+  function placeMinimized(el, ctx) {
+    const card = ctx.preview && el.getBoundingClientRect();
+    el.classList.remove("is-closing", "is-opening");
+    el.classList.add("is-minimized");
+    el.style.top = "auto";
+    el.style.left = el.style.right = "";
+    if (ctx.preview) {
+      el.style.bottom = "";
+      if (!card.width) return;
+      el.classList.add("dw-mid"); // centres it on `left`, see widget-pill.css
+      el.style.left = card.left + card.width / 2 + "px";
+      el.style.right = "auto";
+      return;
+    }
+    el.style.bottom = "20px";
+    el.style[ctx.side] = "20px";
+  }
+
   // ---------- mounting ----------
   function buildCtx(root) {
     const catalog = window.DiscountWidgetsCatalog || { widgets: {} };
@@ -378,7 +399,7 @@
       window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches
     );
 
-    return {
+    const ctx = {
       root,
       widgetId,
       // The app embed sends "left" by default; previews leave it out and stay right.
@@ -398,6 +419,7 @@
       storage,
       loadScript,
       makeDraggable,
+      placeMinimized: (el) => placeMinimized(el, ctx),
       addDismiss: (el) => addDismiss(root, el),
       progressFor: (total) => progressFor(tiers, total),
       onCart(cb) {
@@ -409,6 +431,7 @@
       },
       refreshCart: readCart,
     };
+    return ctx;
   }
 
   function mount(root, ctx, name) {
@@ -521,6 +544,8 @@
       // On the left everything mirrors: badge at the edge, its text beside it.
       ".dw-left .dwa-body{transform-origin:42px calc(100% - 42px)}" +
       ".dw-left .dwa-mini{transform-origin:42px 50%;flex-direction:row-reverse}" +
+      // Previews: the badge is at the bottom centre, so the card shrinks to there.
+      "[data-dw-preview] .dwa-body{transform-origin:50% calc(100% - 42px)!important}" +
       "@keyframes dwa-out{to{transform:scale(.14);opacity:0}}" +
       "@keyframes dwa-in{from{transform:scale(.14);opacity:0}}" +
       "@keyframes dwa-pop{from{transform:scale(0);opacity:0}}" +
@@ -816,14 +841,7 @@
       document.addEventListener("visibilitychange", wake);
 
       function minimize() {
-        el.classList.remove("is-closing", "is-opening");
-        el.classList.add("is-minimized");
-        el.style.top = "auto";
-        el.style.left = "";
-        // The admin preview keeps the badge where the card was, so it doesn't jump.
-        el.style.bottom = ctx.preview ? "" : "20px";
-        el.style.right = "";
-        el.style[ctx.side] = ctx.preview ? "" : "20px";
+        ctx.placeMinimized(el);
         ctx.storage.set(MIN_KEY, "1");
         if (miniEl) draw(performance.now());
       }

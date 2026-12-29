@@ -211,6 +211,11 @@
   display: none;
 }
 
+/* Previews: the closed badge is centred under where the card was. */
+.discount-thermometer-widget.dw-mid.is-minimized {
+  translate: -50% 0;
+}
+
 /* Dragging or double-clicking a widget must not select its text. */
 .discount-thermometer-widget,
 .discount-thermometer-widget * {
