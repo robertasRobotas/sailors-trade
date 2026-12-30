@@ -936,7 +936,7 @@
       });
     }
 
-    return { mount, k, pace, slowStep };
+    return { mount, k, pace, slowStep, font };
   })();
 
   window.DiscountWidgets = {
@@ -951,6 +951,9 @@
       }
     },
     start,
+    // For the cart layout (dw-bar.js).
+    context: buildCtx,
+    rewardText,
     progressFor,
     money,
   };
