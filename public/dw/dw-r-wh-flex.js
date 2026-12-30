@@ -28,7 +28,6 @@
 .dwa-wh-flex .dwa-lbl{position:absolute;white-space:nowrap;width:30px;text-align:center;font-family:Anton,system-ui,sans-serif;font-weight:400;letter-spacing:.5px;font-size:12px;line-height:18px}
 .dwa-wh-flex .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-wh-flex .dwa-big{font-family:Anton,system-ui,sans-serif;font-weight:700;letter-spacing:.5px;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-wh-flex .dwa-max{font-family:Anton,system-ui,sans-serif;font-weight:700;letter-spacing:.5px;font-size:16px;line-height:1.1;color:#B5301A}
 .dwa-wh-flex .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-wh-flex .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-wh-flex .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
@@ -159,11 +158,8 @@ ${floor}${bar}<path transform="translate(188 40) scale(${f(ss)})" d="M0 -10 L2.4
 
     const confetti = confettiAt(s, k, 10, 224, 60, 55, [RED, "#FFC93C", INK, "#7FC8F8", "#F0508A"]);
     const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
-    const topLabel = s.tiers[n - 1].label;
     const headText = s.current ? `${esc(s.current.label)} off` : `Unlock ${esc(s.tiers[0].label)} off`;
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">more muscle at <b style="color:#B5301A">${esc(s.next.label)}</b></span>`
-      : `<span class="dwa-max">Beast mode! ${esc(topLabel)} off</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:11px;line-height:1.4"', 'class="dwa-big"', 'style="color:#B5301A"');
 
     return `<div class="dwa-card dwa-clear">${layer(scene(s, k, "dwa-wh-flex-", true))}
 <div class="dwa-confetti">${confetti}</div>

@@ -158,9 +158,7 @@
       ? `<span class="dwa-next" style="top:${f(lvl(s.tiers[s.index + 1].y) - 8)}px">${esc(s.next.label)}</span>`
       : "";
     const confetti = confettiAt(s, k, 10, 216, 90, 60, ["#D93A32", "#F7A8C4", "#FFFFFF", DARK, "#FBD9B8", BG]);
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to reach <b style="color:${RED}">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">Fully painted. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'class="dwa-small"', 'class="dwa-big"', `style="color:${RED}"`);
 
     return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>

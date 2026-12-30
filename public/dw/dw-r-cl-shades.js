@@ -25,7 +25,6 @@
 .dwa-cl-shades .dwa-next{position:absolute;right:4px;min-width:28px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;text-align:center;white-space:nowrap;font-size:10px;line-height:16px;font-weight:700;color:${PAPER};background:${NAVY}}
 .dwa-cl-shades .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-cl-shades .dwa-big{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
-.dwa-cl-shades .dwa-max{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:17px;line-height:1.05;color:#A63A26}
 .dwa-cl-shades .dwa-mini{color:${INK};font-family:'Work Sans',system-ui,sans-serif}
 .dwa-cl-shades .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-cl-shades .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
@@ -151,9 +150,7 @@ ${glintD ? `<path d="${glintD}" fill="#FFFFFF" fill-opacity="0.55"/>` : ""}
       : "";
 
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#A63A26">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-max">Full colour. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:12px;line-height:1.4"', 'class="dwa-big"', 'style="color:#A63A26"');
 
     return `<div class="dwa-card dwa-clear">${layer(`${SCENE}<ellipse cx="46" cy="124" rx="34" ry="5" fill="#E9A66A" fill-opacity="0.45"/>
     <ellipse cx="126" cy="124" rx="34" ry="5" fill="#E9A66A" fill-opacity="0.45"/>

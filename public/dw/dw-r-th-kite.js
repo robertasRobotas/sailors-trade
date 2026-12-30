@@ -32,14 +32,13 @@
 [data-dw-root][data-nobg] .dwa-th-kite .dwa-land{clip-path:url(#dwa-th-kite-land)}
 /* The last lines stand on the dark hill, so they are light; without it they go dark. */
 .dwa-th-kite .dwa-foot{color:#FBF5E6}
-.dwa-th-kite .dwa-foot :is(b,.dwa-max){color:#FFB59C}
+.dwa-th-kite .dwa-foot b{color:#FFB59C}
 [data-dw-root][data-nobg] .dwa-th-kite .dwa-foot{color:${INK}}
-[data-dw-root][data-nobg] .dwa-th-kite .dwa-foot :is(b,.dwa-max){color:#B23C25}
+[data-dw-root][data-nobg] .dwa-th-kite .dwa-foot b{color:#B23C25}
 .dwa-th-kite .dwa-next{position:absolute;right:5px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;white-space:nowrap;font-size:10.5px;line-height:16px;font-weight:700;color:#FFFFFF;background:${NAVY}}
 .dwa-th-kite .dwa-next.is-long{right:1px;padding:0 3px}
 .dwa-th-kite .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-th-kite .dwa-big{font-family:${FR};font-style:italic;font-weight:700;font-size:20px;line-height:1}
-.dwa-th-kite .dwa-max{font-family:${FR};font-style:italic;font-weight:700;font-size:17px;line-height:1.05}
 .dwa-th-kite .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-th-kite .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-th-kite .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#C4452D;color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${FR};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG}}
@@ -118,9 +117,7 @@
     const nextTxt = nx ? `<span class="dwa-next${String(nx.label).length > 3 ? " is-long" : ""}" style="top:${f(Y0 - nx.y - 8)}px">${esc(nx.label)}</span>` : "";
 
     const head = F.isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b>${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-max">Sky high. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:12px;line-height:1.4"', 'class="dwa-big"');
 
     return `<div class="dwa-card dwa-clear">${layer(`    <defs><clipPath id="dwa-th-kite-land"><rect x="0" y="0" width="208" height="208" rx="6"/></clipPath></defs><defs><linearGradient id="dwaKiteSky" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="175"><stop offset="0" stop-color="#BCD8E0"/><stop offset="1" stop-color="#FBEAC8"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaKiteSky)"/><g class="dwa-bg"><circle cx="196" cy="118" r="34" fill="#FFF3D0" fill-opacity=".7"/><path d="${CLOUD}" fill="#FFF" fill-opacity=".7" transform="translate(${f(196 + Math.sin(t * 0.0003) * 6)} ${f(-2 + fr * 14)}) scale(.7)"/><path d="M-40 176 Q10 146 60 168 Q120 140 170 158 Q214 140 248 146 V200 H-40 Z" fill="#A9B7BE" fill-opacity=".7"/></g>
     <path class="dwa-cloud" d="${CLOUD}" fill="#FFFFFF" fill-opacity="0.8" transform="translate(${f(52 + Math.sin(t * 0.0003) * 8)} ${f(44 + fr * 30)})"/>

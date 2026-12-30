@@ -141,9 +141,7 @@
     const confetti = confettiAt(s, k, 10, 224, 60, 55, [INK, "#FFFFFF", "#E22E22", "#2F6BFF", INK]);
 
     const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
-    const foot = s.next
-      ? `<span style="font-size:19px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">stamps the <b>${esc(s.next.label)}</b> mark</span>`
-      : `<span style="font-size:16px;font-weight:700;line-height:1.1;color:${INK}">Fully inked! ${esc(s.current ? s.current.label : "")} off</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:11px;line-height:1.4"', 'style="font-size:19px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums"');
 
     return `<div class="dwa-card">
 <div class="dwa-confetti">${confetti}</div>

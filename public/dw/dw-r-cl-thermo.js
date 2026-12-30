@@ -25,7 +25,6 @@
 .dwa-cl-thermo .dwa-next{position:absolute;left:166px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;white-space:nowrap;font-size:10.5px;line-height:16px;font-weight:700;color:${INK};background:${ACC}}
 .dwa-cl-thermo .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-cl-thermo .dwa-big{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
-.dwa-cl-thermo .dwa-max{font-family:'Fraunces',Georgia,serif;font-style:italic;font-weight:700;font-size:17px;line-height:1.05;color:${INK}}
 .dwa-cl-thermo .dwa-mini{color:#1F2A18;font-family:'Work Sans',system-ui,sans-serif}
 .dwa-cl-thermo .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-cl-thermo .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
@@ -136,9 +135,7 @@ ${between || ""}
     const nextPill = s.next ? `<span class="dwa-next" style="top:${f(sy(s.next.threshold) - 8)}px">${esc(s.next.label)}</span>` : "";
 
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to zip up to <b style="color:${INK};background:${ACC};padding:0 4px;border-radius:4px">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-max">All zipped up. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:12px;line-height:1.4"', 'class="dwa-big"', `style="color:${INK};background:${ACC};padding:0 4px;border-radius:4px"`);
 
     return `<div class="dwa-card dwa-clear">${layer(`${CLOTH}<g clip-path="url(#dwa-cl-thermo-run)">${zipper(s, k, PANEL, marks)}</g>${TRIM}`)}
 <div class="dwa-confetti">${confettiAt(s, k, 10, 216, 90, 60, [INK, ACC, PANEL, INK, ACC, "#FBF5E6"])}</div>

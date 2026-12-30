@@ -32,7 +32,6 @@
 .dwa-pa-thermo .dwa-next{position:absolute;left:150px;min-width:30px;height:16px;padding:0 5px;box-sizing:border-box;border-radius:8px;text-align:center;white-space:nowrap;font-size:10.5px;line-height:16px;font-weight:700;color:#FFFFFF;background:#3A2616}
 .dwa-pa-thermo .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center}
 .dwa-pa-thermo .dwa-big{font-family:${FR};font-style:italic;font-weight:700;font-size:20px;line-height:1}
-.dwa-pa-thermo .dwa-max{font-family:${FR};font-style:italic;font-weight:700;font-size:17px;line-height:1.05;color:#9A4514}
 .dwa-pa-thermo .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-pa-thermo .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-pa-thermo .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:#B25722;color:#FFFFFF;text-align:center;white-space:nowrap;font-family:${FR};font-style:italic;font-weight:700;font-size:13px;line-height:15px;transform:translateX(-50%);box-shadow:0 0 0 2px ${BG}}
@@ -109,9 +108,7 @@
     const nextTxt = nx ? `<span class="dwa-next" style="top:${f(Y0 - nx.y - 8)}px">${esc(nx.label)}</span>` : "";
 
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#9A4514">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-max">Bone is full. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:12px;line-height:1.4"', 'class="dwa-big"', 'style="color:#9A4514"');
 
     return `<div class="dwa-card dwa-clear">${layer(`    <defs><clipPath id="dwa-pa-thermo-land"><rect x="0" y="0" width="208" height="208" rx="6"/></clipPath></defs><defs><linearGradient id="dwaBoneWall" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="190"><stop offset="0" stop-color="#8CC8BD"/><stop offset="1" stop-color="#B3DDD4"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaBoneWall)"/><g class="dwa-bg"><circle cx="100" cy="100" r="86" fill="#C6E7E0" fill-opacity=".8"/>${PAWS}</g>
     <path class="dwa-land" d="M-40 198 Q-20 198 0 196 Q60 190 120 194 Q170 197 208 192 Q230 189 248 190 V300 H-40 Z" fill="#6FAE9F"/><path class="dwa-bg" d="M-40 214 C20 204 80 208 130 211 C176 214 214 210 248 206 V310 H-40 Z" fill="#DDF0E6"/>

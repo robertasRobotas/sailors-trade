@@ -22,7 +22,7 @@
     text: [17, 18],
     pill: 16,
     note: "background:#FFE600;color:#1A1060;border-radius:4px;transform:rotate(2deg);box-shadow:3px 3px 0 #1A1060",
-    foot: [22, 14, 20, 14],
+    foot: [22, 14],
     footAcc: "#2B1BD9",
     jit: 0.9,
     sunTop: ["#FFE600", "#E8402E", "#FFF6E0", "#F0508A"],
@@ -186,9 +186,8 @@
 
     const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
     const now = `<span class="dwa-big">${esc(s.current ? s.current.label : "0%")}</span><span class="dwa-off">off</span>`;
-    const foot = s.next
-      ? `<span style="font-size:${T.foot[0]}px;font-weight:700;line-height:1">${esc(s.money(s.remaining))}</span><span style="font-size:${T.foot[1]}px;font-weight:700;line-height:1.1;white-space:nowrap">more for <span style="color:${T.footAcc}">${esc(s.next.label)} off!</span></span>`
-      : `<span style="font-size:${T.foot[2]}px;font-weight:700;line-height:1;color:${T.footAcc}">Best unlocked!</span><span style="font-size:${T.foot[3]}px;font-weight:700;line-height:1.1;text-align:center">Add more ${/\d/.test(s.current.label) ? `at ${esc(s.current.label)}\u00a0off` : "with free\u00a0shipping"}.</span>`;
+    const [small, big] = k.pitchSizes(s, 162, T.foot[1], T.foot[0], 0.56), line = "font-weight:700;line-height:1.15;white-space:nowrap";
+    const foot = k.pitch(s, `style="font-size:${small}px;${line}"`, `style="font-size:${big}px;${line}"`, `style="color:${T.footAcc}"`);
 
     return `<div class="dwa-card">
 <div class="dwa-confetti">${confettiAt(s, k, 20, 210, 30, 64)}</div>

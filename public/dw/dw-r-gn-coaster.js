@@ -180,9 +180,7 @@
     const cs = Math.sin(t * 0.0004) * 5;
     const confetti = confettiAt(s, 10, 216, 90, 60, [RED, "#F7D774", "#62B8B3", "#3F8F8B", "#F4A46A", PAPER]);
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#B2321E">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#B2321E">What a ride. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:12px;line-height:1.4"', 'class="dwa-big"', 'style="color:#B2321E"');
     return `<div class="dwa-card dwa-clear">${layer(`<defs><clipPath id="dwa-gn-coaster-land"><rect x="0" y="0" width="208" height="184" rx="6"/></clipPath></defs><defs><linearGradient id="dwaCoasterSky" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="170"><stop offset="0" stop-color="#62B8B3"/><stop offset="1" stop-color="#93D3CC"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaCoasterSky)"/><g class="dwa-bg">${WASH}<g transform="translate(${f(198 + cs)} 8) scale(.7)"><path d="${CLOUD}" fill="#F6EBC8"/></g></g>
 <g transform="translate(${f(104 + cs)} 26) scale(0.9)"><path class="dwa-cloud" d="${CLOUD}" fill="#F6EBC8"/></g>
 <g transform="translate(${f(18 - cs)} 66) scale(0.6)"><path class="dwa-cloud" d="${CLOUD}" fill="#F6EBC8"/></g>

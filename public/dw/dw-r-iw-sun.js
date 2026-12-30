@@ -24,9 +24,9 @@
 /* Background off: the land is cut to the drawing's own box, not the card. */
 [data-dw-root][data-nobg] .dwa-iw-sun .dwa-land{clip-path:url(#dwa-iw-sun-land)}
 /* Light text on the red; without the red card behind it, dark. */
-.dwa-iw-sun .dwa-foot :is(b,.dwa-max){color:#FFE08A}
+.dwa-iw-sun .dwa-foot b{color:#FFE08A}
 [data-dw-root][data-nobg] .dwa-iw-sun .dwa-card{color:${INK}}
-[data-dw-root][data-nobg] .dwa-iw-sun .dwa-foot :is(b,.dwa-max){color:${ACC}}
+[data-dw-root][data-nobg] .dwa-iw-sun .dwa-foot b{color:${ACC}}
 .dwa-iw-sun .dwa-confetti{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:30}
 .dwa-iw-sun .dwa-confetti span{position:absolute}
 .dwa-iw-sun .dwa-head{display:flex;align-items:flex-start;justify-content:space-between;padding:2px 2px 0;position:relative;z-index:2}
@@ -44,7 +44,6 @@
 .dwa-iw-sun .dwa-lbl.is-cur{color:${BG};background:${ACC}}
 .dwa-iw-sun .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-iw-sun .dwa-big{font-family:${FR};font-weight:700;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-iw-sun .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1}
 .dwa-iw-sun .dwa-mbadge{position:relative;display:block;width:84px;height:84px;flex:none}
 .dwa-iw-sun .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-iw-sun .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
@@ -135,9 +134,7 @@
     }
 
     const head = s.current ? esc(s.current.label) + " off" : "Unlock " + esc(s.tiers[0].label) + " off";
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">brighter at <b>${esc(s.next.label)}</b></span>`
-      : `<span class="dwa-max">Full sunshine! Best price</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:11px;line-height:1.4"', 'class="dwa-big"');
 
     return `<div class="dwa-card dwa-clear">${layer(`<defs>${DEFS}</defs><g class="dwa-land"><rect x="-40" y="-190" width="292" height="500" fill="#CB3023"/>
 <ellipse cx="30" cy="20" rx="110" ry="70" fill="url(#dwa-iw-sun-cl)"/><ellipse cx="190" cy="120" rx="90" ry="80" fill="url(#dwa-iw-sun-cl)"/><ellipse cx="40" cy="220" rx="120" ry="60" fill="url(#dwa-iw-sun-cl)"/>

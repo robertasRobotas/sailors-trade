@@ -33,15 +33,14 @@
 /* Background off: the land is cut to the drawing's own box, not the card. */
 [data-dw-root][data-nobg] .dwa-${NAME} .dwa-land{clip-path:url(#dwa-${NAME}-land)}
 [data-dw-root][data-nobg] .dwa-${NAME} .dwa-card{color:${INK}}
-[data-dw-root][data-nobg] .dwa-${NAME} .dwa-foot :is(b,.dwa-max){color:#C23F2B}
+[data-dw-root][data-nobg] .dwa-${NAME} .dwa-foot b{color:#C23F2B}
 .dwa-${NAME} .dwa-lbl{position:absolute;left:${SCALE + 10}px;padding:0 6px;border-radius:9px;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:17px;background:#D5D9F2;color:${INK};transform-origin:left center}
 .dwa-${NAME} .dwa-lbl.is-sm{font-size:10px;line-height:13px;padding:0 5px}
 .dwa-${NAME} .dwa-lbl.is-on{background:${CREAM}}
 .dwa-${NAME} .dwa-lbl.is-cur{background:${CORAL};color:#FFF}
 .dwa-${NAME} .dwa-foot{position:relative;color:${INK};height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px;font-size:11px;line-height:1.4}
-.dwa-${NAME} .dwa-foot :is(b,.dwa-max){color:#8A2314}
+.dwa-${NAME} .dwa-foot b{color:#8A2314}
 .dwa-${NAME} .dwa-big{font-family:${FR};font-weight:700;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-${NAME} .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1}
 .dwa-${NAME} .dwa-mbadge{position:relative;width:84px;height:88px;flex:none}
 .dwa-${NAME} .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-${NAME} .dwa-mlbl{position:absolute;left:50%;top:69px;min-width:34px;padding:2px 7px;box-sizing:border-box;border-radius:10px;background:${CORAL};color:#FFF;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${BG}}
@@ -149,9 +148,7 @@
       });
       const stars = DOTS.map(([a, b, r], i) => `<circle cx="${a}" cy="${b}" r="${r}" fill="#FFF" opacity="${f(0.65 + 0.35 * Math.sin(s.t * 0.002 + i * 2))}"/>`).join("");
       const craters = CRATERS.map(([a, b, w, h]) => `<ellipse cx="${a}" cy="${b}" rx="${w}" ry="${h}" fill="#9EA5CB"/><ellipse cx="${a}" cy="${b + 1.2}" rx="${w - 1.5}" ry="${h - 1.2}" fill="#AEB4D6"/>`).join("");
-      const foot = s.next
-        ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span>${s.index === n - 2 ? "touchdown at" : "closer at"} <b>${esc(s.next.label)}</b></span>`
-        : `<span class="dwa-max">Touchdown! Best price</span><span>best price unlocked</span>`;
+      const foot = k.pitch(s, 'class="dwa-line"', 'class="dwa-big"');
       const fade = s.burst ? clamp((age - 120) / 480) : 1;
       return `<div class="dwa-card dwa-clear">${layer(`<defs><clipPath id="dwa-${NAME}-land"><rect width="${W}" height="${H}" rx="22"/></clipPath></defs><g class="dwa-land"><rect class="dwa-bg" x="-40" y="-190" width="292" height="500" fill="${SKY}"/><g class="dwa-bg">${stars}</g><g class="dwa-bg" fill="#FFF"><circle cx="150" cy="-36" r="1.4"/><circle cx="176" cy="-16" r="1.1"/><circle cx="160" cy="-6" r="1"/><circle cx="-6" cy="44" r="1.3"/><circle cx="-9" cy="92" r="1"/><circle cx="219" cy="46" r="1.2"/><circle cx="222" cy="8" r="1"/></g>${earth(f, 30, 34, 15 - 4 * F.down)}
 <circle cx="84" cy="366" r="200" fill="#C9CDE6"/><circle cx="84" cy="372" r="200" fill="#B9BEDD"/>${craters}<g class="dwa-bg" fill="#A7ADD0"><ellipse cx="196" cy="238" rx="16" ry="5"/><ellipse cx="-8" cy="207" rx="9" ry="3"/><ellipse cx="150" cy="258" rx="12" ry="3.4"/></g>

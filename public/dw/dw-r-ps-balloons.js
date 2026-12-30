@@ -118,9 +118,7 @@
 
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const confetti = confettiAt(s, k, 10, 216, 90, 60, ["#E4572E", "#F2B134", "#2A9D8F", "#B565A7", "#76B041", PAPER]);
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#A82C40">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#A82C40">Up and away. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:12px;line-height:1.4"', 'class="dwa-big"', 'style="color:#A82C40"');
 
     return `<div class="dwa-card dwa-clear">${layer(`    <defs><clipPath id="dwa-ps-balloons-land"><rect x="0" y="0" width="208" height="208" rx="6"/></clipPath></defs><defs><linearGradient id="dwaHouseSky" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="190"><stop offset="0" stop-color="#A9D3E2"/><stop offset="1" stop-color="#E6F1E4"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaHouseSky)"/><g class="dwa-bg"><path d="${CLOUD}" fill="#FFF" fill-opacity=".7" transform="translate(${f(196 - Math.sin(t * 0.0003) * 6)} ${f(4 + fr * 18)}) scale(.7)"/><path d="${CLOUD}" fill="#FFF" fill-opacity=".55" transform="translate(${f(2 + Math.sin(t * 0.00027) * 6)} ${f(98 + fr * 30)}) scale(.8)"/><path d="M-40 184 Q0 158 44 178 Q100 154 150 176 Q200 156 248 172 V210 H-40 Z" fill="#BFDCC0"/></g>
 <g class="dwa-land">

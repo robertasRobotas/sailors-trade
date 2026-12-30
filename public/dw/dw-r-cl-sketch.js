@@ -75,9 +75,8 @@
   // ---------- card and badge ----------
   function render(s, k) {
     const { esc } = k;
-    const note = s.next
-      ? `${esc(s.money(s.remaining))} away from ${esc(s.next.label)} off`
-      : `${esc(s.current ? s.current.label : "")} off unlocked`;
+    const { got, reward, sum } = k.words(s);
+    const note = got ? `Add more with ${esc(reward)} off` : `${esc(reward)} off is just ${esc(sum)} away`;
     const longest = Math.max(...s.tiers.map((x) => String(x.label).length));
     const size = Math.min(13, (Math.min(52, 246 / s.tiers.length) - 5) / (longest * 0.55));
     const tiers = s.tiers

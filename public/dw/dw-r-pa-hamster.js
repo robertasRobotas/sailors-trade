@@ -26,7 +26,6 @@
 .dwa-pa-hamster .dwa-lbl{position:absolute;white-space:nowrap;width:30px;text-align:center;font-family:${NU};font-weight:900;font-size:12px;line-height:18px}
 .dwa-pa-hamster .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-pa-hamster .dwa-big{font-family:${NU};font-size:19px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-pa-hamster .dwa-max{font-family:${NU};font-size:16px;font-weight:700;line-height:1.1;color:#9A4E08}
 .dwa-pa-hamster .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-pa-hamster .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-pa-hamster .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
@@ -139,11 +138,8 @@
 
     const confetti = confettiAt(s, k, 10, 224, 60, 55, [ACC, "#FFC93C", INK, "#7FC8F8", "#F0508A"]);
     const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
-    const topLabel = s.tiers[n - 1].label;
     const headText = s.current ? `${esc(s.current.label)} off` : `Unlock ${esc(s.tiers[0].label)} off`;
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">faster at <b style="color:#9A4E08">${esc(s.next.label)}</b></span>`
-      : `<span class="dwa-max">Top speed! ${esc(topLabel)} off</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:11px;line-height:1.4"', 'class="dwa-big"', 'style="color:#9A4E08"');
 
     return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>

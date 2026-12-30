@@ -203,9 +203,8 @@
     }
 
     const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
-    const foot = s.next
-      ? `<span style="font-size:23px;font-weight:700;line-height:1">${esc(s.money(s.remaining))}</span><span style="font-size:${/^\d+(\.\d+)?%$/.test(s.next.label) ? 15 : 12}px;font-weight:700;line-height:1.1;white-space:nowrap">more for <span style="color:#C7281A">${esc(s.next.label)} off!</span></span>`
-      : `<span style="font-size:13.5px;font-weight:700;line-height:1.15;color:#C7281A;white-space:nowrap">Best unlocked!</span><span style="font-size:13.5px;font-weight:700;line-height:1.15">Add more ${/\d/.test(s.current.label) ? `at ${esc(s.current.label)}\u00a0off` : "with free\u00a0shipping"}.</span>`;
+    const [small, big] = k.pitchSizes(s, 106, 14, 21, 0.57), line = "font-weight:700;line-height:1.2;white-space:nowrap";
+    const foot = k.pitch(s, `style="font-size:${small}px;${line}"`, `style="font-size:${big}px;${line}"`, 'style="color:#C7281A"');
     const svgH = bulbY + 36;
 
     // Too narrow for "Unlock free shipping": the host draws a truck for a bare "0%".

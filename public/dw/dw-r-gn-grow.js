@@ -31,8 +31,6 @@
 .dwa-gn-grow .dwa-stage>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-gn-grow .dwa-lbl{position:absolute;left:136px;white-space:nowrap;font-size:10px;font-weight:600;line-height:16px;padding:0 4px;border-radius:2px;transform-origin:left center}
 .dwa-gn-grow .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;margin:0 4px}
-.dwa-gn-grow .dwa-row{display:flex;align-items:center;gap:8px;white-space:nowrap}
-.dwa-gn-grow .dwa-row svg{flex:none}
 .dwa-gn-grow .dwa-big{font-family:${SERIF};font-style:italic;font-weight:700;font-size:24px;line-height:1}
 .dwa-gn-grow .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-gn-grow .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
@@ -184,9 +182,7 @@
     });
     const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
     const confetti = confettiAt(s, k, 10, 220, 60, 60, ["#E8B04A", "#9BBF6A", "#C8643B", "#F2A0B5", RUST, PAPER]);
-    const foot = s.next
-      ? `<span class="dwa-row"><span class="dwa-big">${esc(s.money(s.remaining))}</span><svg width="22" height="12" viewBox="0 0 22 12" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:.7"><path d="M1 6 L20 6 M15 1.5 L20 6 L15 10.5"/></svg><span class="dwa-big" style="color:${RUST}">${reward(s.next.label)}</span></span>`
-      : `<span class="dwa-row"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="${RUST}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.5 L7 12 L16 2"/></svg><span class="dwa-big" style="color:${RUST}">${reward(s.current ? s.current.label : s.tiers[n - 1].label)}</span></span>`;
+    const foot = k.pitch(s, 'style="font-size:12px;line-height:1.4"', 'class="dwa-big" style="font-size:20px;white-space:nowrap"', `style="color:${RUST}"`);
     return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>
 <div class="dwa-head">

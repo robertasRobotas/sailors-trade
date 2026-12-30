@@ -17,7 +17,7 @@
   const CREAM = "#F3E6C8";
   const FR = "'Fraunces',Georgia,serif";
   const ID = "dwa-" + NAME + "-";
-  const TXT = { sub: "Higher per tier", next: "higher at", max: "Lift off! Best price" };
+  const TXT = { sub: "Higher per tier" };
   const RAYS = [ACC, "#FFC93C", INK];
   const MINI_COLS = [ACC, "#E8B04A", "#F0A8B8", "#7FB3C8"];
   const CONF_COLS = [ACC, "#FFC93C", INK, "#7FC8F8", "#F0508A"];
@@ -40,9 +40,9 @@
 [data-dw-root][data-nobg] .dwa-${NAME} .dwa-land{clip-path:url(#dwa-${NAME}-land)}
 /* Text on the painted card; without it, dark. */
 .dwa-${NAME} :is(.dwa-lbl,.dwa-foot){color:${INK}}
-.dwa-${NAME} .dwa-foot :is(b,.dwa-max){color:#1A3299}
+.dwa-${NAME} .dwa-foot b{color:#1A3299}
 [data-dw-root][data-nobg] .dwa-${NAME} :is(.dwa-card,.dwa-lbl:not(.is-cur),.dwa-foot){color:${INK}}
-[data-dw-root][data-nobg] .dwa-${NAME} .dwa-foot :is(b,.dwa-max){color:${ACC}}
+[data-dw-root][data-nobg] .dwa-${NAME} .dwa-foot b{color:${ACC}}
 .dwa-${NAME} .dwa-off{display:none}
 [data-dw-root][data-nobg] .dwa-${NAME} .dwa-off{display:inline}
 .dwa-${NAME} .dwa-lbl{position:absolute;top:180px;min-width:30px;box-sizing:border-box;padding:0 2px;border-radius:9px;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px}
@@ -52,7 +52,6 @@
 .dwa-${NAME} .dwa-lbl.is-cur{color:${BG};background:${ACC}}
 .dwa-${NAME} .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-${NAME} .dwa-big{font-family:${FR};font-weight:700;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-${NAME} .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1}
 .dwa-${NAME} .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-${NAME} .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-${NAME} .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
@@ -158,9 +157,7 @@
     }
 
     const head = s.current ? `${esc(s.current.label)} off` : `Unlock ${esc(s.tiers[0].label)} off`;
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">${TXT.next} <b>${esc(s.next.label)}</b></span>`
-      : `<span class="dwa-max">${TXT.max}</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:11px;line-height:1.4"', 'class="dwa-big"');
 
     return `<div class="dwa-card dwa-clear">${layer(`${DEFS}<g class="dwa-land"><rect x="-40" y="-190" width="292" height="500" fill="#4656AE"/>
 <ellipse cx="30" cy="20" rx="110" ry="70" fill="url(#${ID}cl)"/><ellipse cx="190" cy="120" rx="90" ry="80" fill="url(#${ID}cl)"/><ellipse cx="40" cy="220" rx="120" ry="60" fill="url(#${ID}cl)"/><rect x="-40" y="-190" width="292" height="500" fill="#1B2050" opacity="${(0.94 * G.sm(G.p)).toFixed(3)}"/><g class="dwa-off">${A.bg}</g>

@@ -398,10 +398,9 @@
   font-size: 19px;
   line-height: 1.05;
   color: var(--dtg-ink);
-  word-break: break-word;
 }
-.dtg-left.is-long {
-  font-size: 15px;
+.dtg-foot-inner > span {
+  white-space: nowrap;
 }
 .dtg-sub {
   font-size: 12px;

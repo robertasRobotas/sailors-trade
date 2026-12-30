@@ -149,9 +149,7 @@
     const nextLbl = s.next && nextIdx >= 0 ? `<span class="dwa-next" style="top:${f(GROUND - s.tiers[nextIdx].y - 8)}px${wide ? ";left:176px;padding:0 2px" : ""}">${esc(s.next.label)}</span>` : "";
     const confetti = confettiAt(s, 10, 216, 90, 60, [RED, "#3E6FA3", "#F2C14E", "#7FAE7A", "#F4A46A", PAPER]);
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to rise to <b style="color:#A32D1A">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#A32D1A">Top of the sky. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:12px;line-height:1.4"', 'class="dwa-big"', 'style="color:#A32D1A"');
     return `<div class="dwa-card dwa-clear">${layer(`<defs><clipPath id="dwa-gn-balloon-land"><rect x="8" y="0" width="152" height="204" rx="0"/></clipPath></defs><defs><linearGradient id="dwaBalSky" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="150"><stop offset="0" stop-color="#A6D0EE"/><stop offset="0.7" stop-color="#DDEEF3"/><stop offset="1" stop-color="#FBEBCB"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaBalSky)"/><g class="dwa-bg"><g transform="translate(${f(190 - cs)} 26) scale(.85)"><path d="${CLOUD}" fill="#FFF" fill-opacity=".85"/></g><g transform="translate(${f(2 + cs)} 12) scale(.7)"><path d="${CLOUD}" fill="#FFF" fill-opacity=".8"/></g></g>
 <circle cx="124" cy="50" r="9" fill="#FBE3A0" fill-opacity="0.9"/><circle cx="124" cy="50" r="13" fill="#FBE3A0" fill-opacity="0.3"/>
 ${clouds}

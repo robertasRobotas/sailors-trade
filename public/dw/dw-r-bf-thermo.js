@@ -153,9 +153,7 @@
 
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const confetti = confettiAt(s, k, 10, 216, 90, 60, ["#E2453C", "#F4B1AD", "#FFFFFF", DARK, "#F6C61E", PAPER]);
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:#B02A26">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#B02A26">All the way up. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:12px;line-height:1.4"', 'class="dwa-big"', 'style="color:#B02A26"');
 
     return `<div class="dwa-card dwa-clear">${layer(`    ${WALL}${swatch}${TABLE}${stars}${ticks}
     ${lipstick(s, k, K, `translate(98 204) scale(${K.finalPop.toFixed(4)}) translate(-98 -204)`)}`)}

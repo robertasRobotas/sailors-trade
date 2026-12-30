@@ -182,9 +182,7 @@ ${blossoms}`;
     }
     const treeTf = `translate(${GX} ${GY}) rotate(${f(Math.sin(t * 0.0014) * (!s.next ? 2 : 0.9))}) scale(${fin.pop.toFixed(4)})`;
     const confetti = confettiAt(s, 10, 216, 90, 60, COLS.concat(["#F7D774", "#F8EEDC"]));
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to grow to <b style="color:${RED}">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">Fully grown. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'class="dwa-small"', 'class="dwa-big"', `style="color:${RED}"`);
 
     return `<div class="dwa-card dwa-clear">${layer(`<defs><linearGradient id="dwa-gn-bloom-edge"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".14" stop-color="#fff"/><stop offset=".86" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="dwa-gn-bloom-fade" maskUnits="userSpaceOnUse" x="0" y="0" width="208" height="176"><rect width="208" height="176" fill="url(#dwa-gn-bloom-edge)"/></mask><clipPath id="dwa-gn-bloom-land"><rect x="0" y="0" width="208" height="176" rx="6"/></clipPath></defs><defs><linearGradient id="dwaBloomSky" gradientUnits="userSpaceOnUse" x1="0" y1="-45" x2="0" y2="110"><stop offset="0" stop-color="#7DADE4"/><stop offset="1" stop-color="#CFE3F3"/></linearGradient></defs><rect class="dwa-bg" x="-40" y="-190" width="292" height="470" fill="url(#dwaBloomSky)"/>
 <circle cx="${f(22 + 164 * fr)}" cy="${f(66 - 44 * Math.sin(Math.PI * Math.min(1, fr * 0.9)))}" r="12" fill="#F7D774"/>

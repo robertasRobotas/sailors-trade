@@ -1,7 +1,7 @@
 /*
-  Cart layout of ps-handshake ("Seal the deal"): a hand reaches to the right for
-  the hand waiting at the end, over a contract that gets written on the way. Every
-  discount is a wax seal on the contract; at the last one the two hands shake.
+  Cart layout of ps-handshake ("Seal the deal"): two hands come in from both
+  sides, over a contract that gets written to the right. Every discount is a wax seal
+  on the contract; at the last one the hands meet in the middle and shake.
 */
 (function () {
   const ACC = "#9A3B2E", GOLD = "#E9B43C", DARK = "#3A2E28", CREAM = "#FBF5E6";
@@ -73,7 +73,7 @@
   window.DiscountWidgets.bar.scene("ps-handshake", {
     fonts: "https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,700&display=swap",
     look: { ink: "#1F2A18", accent: "#8E3226", paper: "#E2D9C6", font: "'Fraunces',Georgia,serif", weight: 700, italic: true, size: 19, wide: 0.52 },
-    layout: (W) => ({ from: 58, to: W - 86 }),
+    layout: (W) => ({ from: 58, to: W - 66 }),
 
     back(s, k) {
       const { W, H } = s, f = k.f;
@@ -86,15 +86,16 @@
 
     draw(s, k) {
       const { f } = k, { W, t, x, p } = s;
-      // On the last stretch both hands go on past the fingertips, into the shake.
+      // The fingertips meet in the middle; on the last stretch both hands go on into the shake.
       const close = k.ease((p - 0.9) / 0.1), age = s.top ? s.burst.age : 1e9, open = 1 - close;
       const shake = age < 1900 ? Math.sin(age * 0.0135) * 7 * k.clamp((1900 - age) / 900) : Math.sin(t * 0.0022) * 1.1 * close;
-      const lx = x - 42 * SIZE + 33 * SIZE * close, rx = s.to + 38 * SIZE - 24 * SIZE * close;
+      const mid = W / 2, go = k.clamp(p) * (mid - 58);
+      const lx = 58 + go - 42 * SIZE + 33 * SIZE * close, rx = W - 58 - go + 42 * SIZE - 28 * SIZE * close;
       const ly = ARM + 4 * open * (1 - p) + Math.sin(t * 0.0019) * 1.5 * open + Math.sin(t * 0.011) * 1.4 * s.mv * open + shake;
-      const ry = ARM + Math.sin(t * 0.0016 + 1) * 1.8 * open + shake;
-      const tl = `translate(${f(lx)} ${f(ly)}) rotate(${f(-3 * open - 2 * s.v)}) scale(${SIZE})`, tr = `translate(${f(rx)} ${f(ry)}) rotate(${f(-4 * open)}) scale(${-SIZE} ${SIZE})`;
+      const ry = ARM + 4 * open * (1 - p) + Math.sin(t * 0.0016 + 1) * 1.8 * open + Math.sin(t * 0.011 + 1.5) * 1.4 * s.mv * open + shake;
+      const tl = `translate(${f(lx)} ${f(ly)}) rotate(${f(-3 * open - 2 * s.v)}) scale(${SIZE})`, tr = `translate(${f(rx)} ${f(ry)}) rotate(${f(3 * open + 2 * s.v)}) scale(${-SIZE} ${SIZE})`;
 
-      const cuff = lx - 27 * SIZE; // while it is still outside, there is no sleeve to see
+      const cuff = lx - 27 * SIZE, cuffR = rx + 27 * SIZE; // while they are still outside, there is no sleeve to see
       const ink = s.maxed ? W : p > 0 ? x : 0;
       const scroll = (cx, dir) => `<rect x="${cx - 5}" y="${PAPER - 20}" width="10" height="39" rx="5" fill="#EFE2C4" stroke="#BFA878" stroke-width="1.2"/><path d="M${cx + dir * 1.5} ${PAPER - 16}V${PAPER + 15}" stroke="#D6C296" stroke-width="2" stroke-linecap="round"/>`;
       const contract = `<path d="M16 ${PAPER + 18}H${W - 16}L${W - 12} ${PAPER + 21}H12Z" fill="${DARK}" fill-opacity=".16"/><rect x="16" y="${PAPER - 18}" width="${W - 32}" height="36" fill="#FFFAEC" stroke="#CDB98C" stroke-width="1.2"/>
@@ -110,7 +111,7 @@
       }).join("");
 
       // Light between the hands: a hint when they get close, rays when they meet.
-      const mx = s.to + 2, near = k.ease((p - 0.6) / 0.4), lit = s.maxed ? k.ease(Math.min(1, age / 400)) : 0;
+      const mx = mid + 2, near = k.ease((p - 0.6) / 0.4), lit = s.maxed ? k.ease(Math.min(1, age / 400)) : 0;
       let glow = near > 0 ? `<circle cx="${f(mx)}" cy="${ARM}" r="${f(10 + 22 * near + 2 * Math.sin(t * 0.004))}" fill="#FFF0B8" fill-opacity="${(0.55 * near).toFixed(2)}"/>` : "";
       if (lit) for (let i = 0; i < 14; i++) {
         const a = (i / 14) * Math.PI * 2 + 0.2, r0 = 31, r1 = r0 + (i % 2 ? 5 : 9) * lit * (1 + 0.18 * Math.sin(t * 0.005 + i));
@@ -122,9 +123,9 @@
         if (on > 0.02) stars += `<path d="${STAR}" fill="${i % 2 ? "#C9703F" : GOLD}" transform="translate(${f(sx)} ${f(48 + 5 * k.rnd(i, 4))}) scale(${(on * (0.42 + 0.3 * k.rnd(i, 5)) * (0.75 + 0.25 * Math.sin(t * 0.003 + i * 1.9))).toFixed(2)})"/>`;
       }
       return `${stars}${glow}${contract}${seals}
-<ellipse cx="${f(lx - 10)}" cy="${PAPER - 19}" rx="30" ry="2.5" fill="${DARK}" fill-opacity=".13"/>
+<ellipse cx="${f(lx - 10)}" cy="${PAPER - 19}" rx="30" ry="2.5" fill="${DARK}" fill-opacity=".13"/><ellipse cx="${f(rx + 10)}" cy="${PAPER - 19}" rx="30" ry="2.5" fill="${DARK}" fill-opacity=".13"/>
 <g transform="${tl}">${hand(LEFT, close * 0.4, f)}</g><g transform="${tr}">${hand(RIGHT, close, f)}${thumb(RIGHT)}</g><g transform="${tl}">${thumb(LEFT)}</g>
-${cuff > 0 ? sleeve(LEFT, -14, cuff, ARM + 16, ly, k) : ""}${sleeve(RIGHT, W + 14, rx + 27 * SIZE, ARM - 4, ry, k)}
+${cuff > 0 ? sleeve(LEFT, -14, cuff, ARM + 16, ly, k) : ""}${cuffR < W ? sleeve(RIGHT, W + 14, cuffR, ARM + 16, ry, k) : ""}
 ${k.confetti(s, s.to, 70, [ACC, GOLD, "#7F8BB0", "#6F8A5E", CREAM])}`;
     },
   });

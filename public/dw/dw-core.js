@@ -163,6 +163,15 @@
       .replace(/[\uE011\uE012]/g, TRUCK)
       .replace(/\uE010/g, "");
   }
+  // What every widget says, so that it is the same everywhere: how little is missing
+  // for the next reward, and for a moment after each reward (and at the last one) to
+  // add more with it. Write "<reward> off is just <sum> away" and "Add more with <reward> off".
+  const words = (s) => {
+    const got = s.maxed || (s.burst && s.burst.age < 2400) ? s.current : null;
+    return got
+      ? { got: true, reward: got.label.replace(SHIPPING_NOW, SHIPPING), sum: "" }
+      : { got: false, reward: s.next.label === SHIPPING ? SHIPPING_NOW : s.next.label, sum: s.money(s.remaining) };
+  };
   // The same in words, for screen readers.
   const rewardText = (label) =>
     label === SHIPPING || label === SHIPPING_NOW
@@ -636,6 +645,22 @@
     // Shared drawing helpers.
     const k = {
       esc,
+      words: (s) => words(s),
+      // For narrow cards: the text sizes [line 1, line 2] that fit `room` px, at most
+      // `small` and `big`. `wide`: the font's average letter width in em.
+      pitchSizes(s, room, small, big, wide) {
+        const w = words(s), reward = w.reward.length < 2 ? 13 : w.reward.includes(PLUS_SHIPPING) ? 12 : w.reward.length + 4;
+        const fit = (most, chars) => Math.min(most, room / (chars * wide)).toFixed(1);
+        return w.got ? [fit(small, 13), fit(big, reward)] : [fit(small, reward + 8), fit(big, w.sum.length + 5)];
+      },
+      // The same as two lines: `small` and `big` are the attributes of each line, `bold`
+      // those of the reward. "10% off is just / $30.00 away", "Add more with / 10% off".
+      pitch(s, small, big, bold) {
+        const w = words(s), reward = `<b ${bold || ""}>${esc(w.reward)} off</b>`;
+        return w.got
+          ? `<span ${small}>Add more with</span><span ${big}>${reward}</span>`
+          : `<span ${small}>${reward} is just</span><span ${big}>${esc(w.sum)} away</span>`;
+      },
       f: (v) => (Math.round(v * 10) / 10).toString(),
       clamp: (v) => Math.max(0, Math.min(1, v)),
       out3: (p) => 1 - Math.pow(1 - p, 3),
@@ -828,7 +853,7 @@
         if (key !== srKey && (lastIdx === null || s.index !== lastIdx || !s.next)) {
           sr.textContent = s.next
             ? `${s.current ? rewardText(s.current.label) + " unlocked. " : ""}${s.money(s.remaining)} more for ${rewardText(s.next.label)}.`
-            : `${rewardText(s.current.label)} unlocked. Best price.`;
+            : `${rewardText(s.current.label)} unlocked. Add more with it.`;
         }
         srKey = key;
         return s;
@@ -954,6 +979,7 @@
     // For the cart layout (dw-bar.js).
     context: buildCtx,
     rewardText,
+    words,
     progressFor,
     money,
   };

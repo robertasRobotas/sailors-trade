@@ -147,9 +147,7 @@ ${extra || ""}
 
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const confetti = confettiAt(s, k, 10, 216, 90, 60, [RED, "#F5C54A", "#FFFFFF", DARK, "#2F6B3A", PAPER]);
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:${RED}">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">Full heat. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:12px;line-height:1.4"', 'class="dwa-big"', `style="color:${RED}"`);
 
     return `<div class="dwa-card dwa-clear">${layer(`    ${SCENE}${stars}
     ${bottle(s, k, K, `translate(92 203) scale(${(SC * K.finalPop).toFixed(4)}) translate(-92 -200)`, "dwa-fd-thermo-stb", ticks)}`)}

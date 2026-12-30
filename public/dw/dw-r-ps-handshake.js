@@ -124,9 +124,7 @@
 
     const head = isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const confetti = confettiAt(s, k, 10, 216, 90, 60, [ACC, GOLD, "#FFFFFF", DARK, "#7F8BB0", PAPER]);
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:12px;line-height:1.4">to reach <b style="color:${ACC}">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${ACC}">Deal sealed. Maxed out</span><span style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:12px;line-height:1.4"', 'class="dwa-big"', `style="color:${ACC}"`);
 
     return `<div class="dwa-card dwa-clear">${layer(`<defs><clipPath id="dwa-ps-handshake-land"><rect x="0" y="0" width="208" height="208" rx="6"/></clipPath></defs><g class="dwa-land"><rect x="-40" y="-190" width="292" height="500" fill="#E2D9C6"/><ellipse cx="66" cy="54" rx="96" ry="62" fill="#EEE7D8" fill-opacity=".8"/><ellipse cx="176" cy="182" rx="84" ry="44" fill="#D3C8B2" fill-opacity=".5"/>
     <path d="M55 -13 L52 0 L49 18 L55 34 L50 52 L53 70 M112 -44 L116 -26 L113 -12 L118 0 L121 14 L116 30 L119 44 M150 150 L156 166 L152 184 L158 208 M20 60 L28 66 L34 78" fill="none" stroke="#B9AD96" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>

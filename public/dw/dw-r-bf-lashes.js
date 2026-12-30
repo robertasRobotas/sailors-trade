@@ -160,9 +160,7 @@
       nextTxt = `<span class="dwa-next" style="left:${f(Math.min(174, 100 + 1.1 * (nP[0] - 104) - 15))}px;top:${f(104 + 1.1 * (nP[1] - 112) - 37)}px">${esc(s.next.label)}</span>`;
     }
     const confetti = confettiAt(s, k, 10, 216, 90, 60, ["#C7386A", "#F8C9D4", "#FFFFFF", DARK, "#F6C61E", BG]);
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to reach <b style="color:#A8285A">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#A8285A">Fully lifted. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'class="dwa-small"', 'class="dwa-big"', 'style="color:#A8285A"');
 
     return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>

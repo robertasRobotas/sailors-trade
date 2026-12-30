@@ -302,18 +302,8 @@ ${vans.join("")}${rollOpacity ? roll(g, f, rollX, r, rollOpacity) : ""}${boxes.j
 
     function render(s, k) {
       const { esc, f } = k;
-      let more = "", reward, end = "";
-      if (many && s.burst && s.tiers[s.burst.index].reached && !s.maxed) {
-        // For a moment: what the shopper just got.
-        reward = starting(s.tiers[s.burst.index].label);
-        end = " \u200ais yours";
-      } else if (s.next) {
-        more = `${s.moneyShort(s.remaining)} more for `;
-        reward = s.next.label;
-      } else {
-        reward = many ? starting(s.tiers[last].label) : s.current.label;
-        end = last > 0 ? " \u200ais yours too" : " \u200ais yours";
-      }
+      const { got, reward } = k.words(s);
+      const more = got ? "Add more with " : "", end = got ? "" : ` \u200ais just ${s.moneyShort(s.remaining)} away`;
       // Free shipping and big currencies make a long line: shrink it to fit.
       const chars = more.length + (isNumber(reward) ? reward.length + 5 : 13) + end.length;
       const fit = (most) => f(Math.min(most, 405 / (chars * 0.47)));

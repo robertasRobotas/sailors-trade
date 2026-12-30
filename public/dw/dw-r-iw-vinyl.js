@@ -38,14 +38,13 @@
 /* Background off: the land is cut to the drawing's own box, not the card. */
 [data-dw-root][data-nobg] .dwa-iw-vinyl .dwa-land{clip-path:url(#dwa-iw-vinyl-land)}
 /* Text on the painted card; without it, dark. */
-.dwa-iw-vinyl .dwa-foot :is(b,.dwa-max){color:#96300A}
+.dwa-iw-vinyl .dwa-foot b{color:#96300A}
 [data-dw-root][data-nobg] .dwa-iw-vinyl :is(.dwa-card,.dwa-lbl:not(.is-cur),.dwa-foot){color:${INK}}
-[data-dw-root][data-nobg] .dwa-iw-vinyl .dwa-foot :is(b,.dwa-max){color:${ACC}}
+[data-dw-root][data-nobg] .dwa-iw-vinyl .dwa-foot b{color:${ACC}}
 .dwa-iw-vinyl .dwa-lbl{position:absolute;top:180px;min-width:30px;padding:0 3px;box-sizing:border-box;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px;border-radius:9px;transform-origin:center}
 .dwa-iw-vinyl .dwa-lbl.is-sm{font-size:10px;min-width:22px;padding:0 2px}
 .dwa-iw-vinyl .dwa-lbl.is-cur{color:${BG};background:${ACC}}
 .dwa-iw-vinyl .dwa-big{font-family:${FR};font-weight:700;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-iw-vinyl .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1}
 .dwa-iw-vinyl .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-iw-vinyl .dwa-mlbl{position:absolute;left:50%;top:70px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${ACC};color:${BG};text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${BG}}
 `;
@@ -162,9 +161,7 @@ ${grooves}
     });
 
     const headText = s.current ? `${s.current.label} off` : `Unlock ${s.tiers[0].label} off`;
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">next track at <b>${esc(s.next.label)}</b></span>`
-      : `<span class="dwa-max">Last track! Best price</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:11px;line-height:1.4"', 'class="dwa-big"');
 
     return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confettiAt(s, k, 10, 224, 60, 55, [ACC, "#FFC93C", INK, "#7FC8F8", "#F0508A"])}</div>

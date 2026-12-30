@@ -37,9 +37,9 @@
 [data-dw-root][data-nobg] .dwa-iw-sunrise .dwa-land{clip-path:url(#dwa-iw-sunrise-land)}
 /* Text on the painted card; without it, dark. */
 .dwa-iw-sunrise :is(.dwa-lbl,.dwa-foot){color:${BG}}
-.dwa-iw-sunrise .dwa-foot :is(b,.dwa-max){color:#FFE08A}
+.dwa-iw-sunrise .dwa-foot b{color:#FFE08A}
 [data-dw-root][data-nobg] .dwa-iw-sunrise :is(.dwa-card,.dwa-lbl:not(.is-cur),.dwa-foot){color:${INK}}
-[data-dw-root][data-nobg] .dwa-iw-sunrise .dwa-foot :is(b,.dwa-max){color:${ACC}}
+[data-dw-root][data-nobg] .dwa-iw-sunrise .dwa-foot b{color:${ACC}}
 .dwa-iw-sunrise .dwa-lbl{position:absolute;top:180px;min-width:30px;margin-left:-15px;padding:0;box-sizing:border-box;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px;border-radius:9px;transform-origin:center}
 .dwa-iw-sunrise .dwa-lbl.is-long{min-width:34px;margin-left:-17px;font-size:11px;padding:0 3px}
 .dwa-iw-sunrise .dwa-lbl.is-tight{font-size:10.5px;min-width:28px;margin-left:-14px}
@@ -47,7 +47,6 @@
 .dwa-iw-sunrise .dwa-lbl.is-cur{color:${BG};background:${ACC}}
 .dwa-iw-sunrise .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-iw-sunrise .dwa-big{font-family:${FR};font-weight:700;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-iw-sunrise .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1}
 .dwa-iw-sunrise .dwa-mbadge{position:relative;display:block;width:84px;height:84px;flex:none}
 .dwa-iw-sunrise .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-iw-sunrise .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
@@ -145,9 +144,7 @@
     }
 
     const head = s.current ? esc(s.current.label) + " off" : "Unlock " + esc(s.tiers[0].label) + " off";
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">higher at <b>${esc(s.next.label)}</b></span>`
-      : `<span class="dwa-max">Full sunrise! Best price</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:11px;line-height:1.4"', 'class="dwa-big"');
 
     return `<div class="dwa-card dwa-clear">${layer(`<defs>${DEFS}</defs><g class="dwa-land"><rect x="-40" y="-190" width="292" height="500" fill="#EBD6AA"/>
 <ellipse cx="30" cy="20" rx="110" ry="70" fill="url(#dwa-iw-sunrise-cl)"/><ellipse cx="190" cy="120" rx="90" ry="80" fill="url(#dwa-iw-sunrise-cl)"/><ellipse cx="40" cy="220" rx="120" ry="60" fill="url(#dwa-iw-sunrise-cl)"/><rect x="-40" y="111" width="292" height="200" fill="#2346C8"/>

@@ -152,9 +152,7 @@
       nextTxt = `<span class="dwa-next" style="left:${f1(np[0] + 10)}px;top:${f1(np[1] - 9)}px">${esc(s.next.label)}</span>`;
     }
     const confetti = confettiAt(s, k, 10, 216, 90, 60, ["#E0402E", "#EE8A3A", "#F4D03F", "#6CA653", "#C9603A", BG]);
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to ripen to <b style="color:${RED}">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">All ripe. Maxed out</span><span class="dwa-small" style="font-size:13px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'class="dwa-small"', 'class="dwa-big"', `style="color:${RED}"`);
 
     return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>

@@ -35,14 +35,13 @@
 /* Background off: the land is cut to the drawing's own box, not the card. */
 [data-dw-root][data-nobg] .dwa-iw-climb .dwa-land{clip-path:url(#dwa-iw-climb-land)}
 /* Text on the painted card; without it, dark. */
-.dwa-iw-climb .dwa-foot :is(b,.dwa-max){color:${BLK}}
+.dwa-iw-climb .dwa-foot b{color:${BLK}}
 [data-dw-root][data-nobg] .dwa-iw-climb :is(.dwa-card,.dwa-foot){color:${INK}}
-[data-dw-root][data-nobg] .dwa-iw-climb .dwa-foot :is(b,.dwa-max){color:${BLK}}
+[data-dw-root][data-nobg] .dwa-iw-climb .dwa-foot b{color:${BLK}}
 .dwa-iw-climb .dwa-sub{opacity:.9}
 .dwa-iw-climb .dwa-lbl{position:absolute;left:82px;min-width:30px;padding:0 3px;box-sizing:border-box;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px;border-radius:9px;transform-origin:center}
 .dwa-iw-climb .dwa-lbl.is-cur{color:${BG};background:${BLK}}
 .dwa-iw-climb .dwa-big{font-family:${FR};font-weight:700;font-size:16px;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
-.dwa-iw-climb .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1}
 .dwa-iw-climb .dwa-mbadge{position:relative;width:84px;height:136px;flex:none}
 .dwa-iw-climb .dwa-mlbl{position:absolute;left:50%;top:120px;min-width:34px;padding:2px 6px;box-sizing:border-box;border-radius:10px;background:${BLK};color:${BG};text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:13px;line-height:15px;box-shadow:0 0 0 2px ${BG}}
 `;
@@ -138,9 +137,7 @@ ${knots}
 
     const headText = s.current ? `${s.current.label} off` : `Unlock ${s.tiers[0].label} off`;
     const headCls = s.current ? (String(s.current.label).length > 3 ? " is-long" : "") : " is-zero";
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">next knot at <b>${esc(s.next.label)}</b></span>`
-      : `<span class="dwa-max">At the top!</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:11px;line-height:1.4"', 'class="dwa-big"');
 
     return `<div class="dwa-card dwa-clear">${layer(`<defs><clipPath id="dwa-iw-climb-land"><rect x="0" y="0" width="152" height="206" rx="22"/></clipPath></defs><g class="dwa-land"><rect x="-40" y="-190" width="232" height="500" fill="#E5615A"/><g class="dwa-bg"><path d="M-40 190 C10 186 100 186 192 190 V310 H-40 Z" fill="#F08D82"/></g>
 ${scene(s, k, CRM, 2.4, 0.85)}</g>`)}

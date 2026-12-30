@@ -13,7 +13,6 @@
   const INK = "#141414", GREEN = "#1B4512", PAPER = "#FDFDFD";
   const SERIF = "'Noto Serif',Georgia,serif";
   // The host's placeholder for free shipping, with a capital letter.
-  const FREE_SHIPPING = "\uE012";
   // The drawing is W x H and scaled down. The razor goes from START to END along
   // FLOOR; the first of several goals is at FIRST, the last at LAST.
   const W = 722, H = 382, CARD = 320 / W, MINI = 170 / W;
@@ -141,18 +140,15 @@ ${foam}${heap > 0 && !small ? `<span class="dwa-heap" style="opacity:${f(heap)};
 ${svg(`${glint}${flecks ? `<path d="${flecks}" fill="#FFF" stroke="#9A9A9A" stroke-width="1.5" opacity="${done ? 1 : f(Math.min(1, mv * 1.6))}"/>` : ""}${s.tiers.map((_, i) => badge(s, k, i, small)).join("")}${small ? "" : amounts(s, k)}`)}</span>`;
     }
 
-    // "Free shipping" at the start of a line, "10% off" as it is.
-    const starting = (label) => (/\d/.test(label) ? label : FREE_SHIPPING);
-
     function render(s, k) {
       const { esc, f } = k, age = s.burst ? s.burst.age : 1e9;
       // For a moment after each goal: what the shopper just got.
-      const got = s.maxed ? s.tiers[last] : age < 2200 && s.tiers[s.burst.index].reached ? s.tiers[s.burst.index] : null;
+      const { got, reward, sum: left } = k.words(s);
       const pop = got && age < 500 ? 1 + 0.14 * sin((PI * age) / 500) : 1;
-      const sum = got ? "is yours" : s.money(s.remaining);
+      const sum = got ? `with ${reward} off` : left;
       const fit = Math.min(1, 24 / (sum.length + (got ? 0 : 10)));
       return `<div class="dwa-card">
-<div class="dwa-title"><div>${esc(starting((got || s.next).label))} off${got ? "" : " is"}</div><div style="font-size:${f(17.5 * fit)}px">${got ? "" : "just "}<b style="font-size:${f(20 * fit)}px;transform:scale(${pop.toFixed(3)})">${esc(sum)}</b>${got ? "" : " away"}</div></div>
+<div class="dwa-title"><div>${got ? "Add more" : `${esc(reward)} off is`}</div><div style="font-size:${f(17.5 * fit)}px">${got ? "" : "just "}<b style="font-size:${f(20 * fit)}px;transform:scale(${pop.toFixed(3)})">${esc(sum)}</b>${got ? "" : " away"}</div></div>
 ${scene(s, k, false)}
 <span class="dwa-x" data-dwa-close><svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="${INK}" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5L10.5 10.5M10.5 1.5L1.5 10.5"/></svg></span>
 </div>`;

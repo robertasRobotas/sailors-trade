@@ -160,9 +160,7 @@
       return `<span class="dwa-tier" style="left:${f(cx - w / 2)}px;width:${f(w)}px;font-size:${f(size)}px;transform:scale(${popOf(s, k, i).toFixed(3)});${look}">${esc(x.label)}</span>`;
     }).join("");
 
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">flies the shoe to <b>${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px">Perfect fit. ${esc(s.current ? s.current.label : "")} off</span><span style="font-size:11px;line-height:1.4">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:11px;line-height:1.4"', 'class="dwa-big"');
 
     return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti(s, k)}</div>

@@ -173,9 +173,7 @@
     const flap = (0.25 + 0.75 * Math.abs(Math.sin(t * 0.014))).toFixed(2);
     const fly = `<g transform="translate(${f(fx)} ${f(fy)}) rotate(${f(Math.cos(t * 0.0007) * 20)})" opacity="${fo.toFixed(2)}"><path d="M0 0 L-5 -4.6 Q-7 -1 -4 1.6 Z" fill="#F2B632" transform="scale(${flap} 1)"/><path d="M0 0 L5 -4.6 Q7 -1 4 1.6 Z" fill="#F6C940" transform="scale(${flap} 1)"/><path d="M0 -2 L0 2.4" stroke="#3A2A22" stroke-width="0.9" stroke-linecap="round"/></g>`;
     const confetti = confettiAt(s, k, 10, 216, 90, 60, ["#5B86D6", "#E8503A", "#F6C940", "#F08DB0", "#6E9A63", BG]);
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to grow to <b style="color:#2B4590">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:#2B4590">Full bloom. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'class="dwa-small"', 'class="dwa-big"', 'style="color:#2B4590"');
 
     return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>

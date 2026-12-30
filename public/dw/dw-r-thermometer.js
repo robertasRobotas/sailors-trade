@@ -255,25 +255,22 @@
     let raf = 0;
     let lastFrame = 0;
 
+    let gotAt = -1e9; // when the last reward was reached
     function setFooter(p, animate) {
-      const key = p.next ? `n${p.index}` : "max";
-      if (p.next) {
-        let leftEl = textEl.querySelector(".dtg-left");
-        if (key !== footKey || !leftEl) {
-          textEl.innerHTML = '<span class="dtg-left dtg-num"></span><span class="dtg-sub">to unlock <b></b></span>';
-          textEl.querySelector("b").innerHTML = ctx.reward(`${p.next.label} off`);
-          leftEl = textEl.querySelector(".dtg-left");
-        }
-        const left = money(p.remaining, 2);
-        leftEl.textContent = left;
-        leftEl.classList.toggle("is-long", left.length > 10);
-      } else if (key !== footKey) {
-        textEl.innerHTML = '<span class="dtg-max dtg-num">Maxed out</span>';
-      }
+      const { words, art } = window.DiscountWidgets;
+      const state = { ...p, burst: { age: performance.now() - gotAt }, money: (v) => money(v, 2) };
+      const w = words(state), key = `${w.got}|${w.reward}`;
       if (key !== footKey) {
+        const reward = `<b>${ctx.reward(`${w.reward} off`)}</b>`;
+        textEl.innerHTML = w.got
+          ? `<span class="dtg-sub">Add more with</span><span class="dtg-max dtg-num">${reward}</span>`
+          : `<span class="dtg-sub">${reward} is just</span><span class="dtg-left dtg-num"></span>`;
         if (animate && !reduceMotion) restart(textEl, "is-swapping");
         footKey = key;
       }
+      if (!w.got) textEl.lastElementChild.textContent = `${w.sum} away`;
+      // The card is narrow: both lines shrink to fit.
+      art.k.pitchSizes(state, 104, 12, 17, 0.6).forEach((size, i) => (textEl.children[i].style.fontSize = `${size}px`));
     }
 
     function draw(animate) {
@@ -302,6 +299,10 @@
         row.classList.toggle("is-current", i === p.index);
         row.classList.toggle("is-next", i === p.index + 1);
       });
+      if (animate && p.index > lastIdx) {
+        gotAt = performance.now();
+        setTimeout(() => setFooter(ctx.progressFor(shown), true), 2450);
+      }
       setFooter(p, animate);
 
       if (animate && p.index > lastIdx) {

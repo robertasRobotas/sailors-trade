@@ -1,115 +1,139 @@
 /*
-  Cart layout of cl-sketch ("The fashion sketch"): a pencil works its way to the
-  right over a sketchbook page and draws a high heel at every discount, line by
-  line. A finished shoe gets a wash of colour, and the last one is the largest.
+  Cart layout of cl-sketch ("The fashion sketch"): fine pencil drawings on white
+  paper, as in the floating widget. On the way to a discount the pencil draws that
+  discount's piece (bag, dress, hat, ...), line by line; the last is always the high
+  heel with the red bow. The red line below shows how far the cart is.
 */
 (function () {
-  const INK = "#292929", RED = "#941D24", ID = "dwb-cl-sketch-", GROUND = 136;
-  // The shoe of the floating widget, stroke by stroke: [start, end, curves].
-  const STROKES = [
-    [0, 0.25, [[84, 64, 104, 70, 122, 97, 146, 107], [146, 107, 164, 112, 188, 112, 207, 109]]],
-    [0.25, 0.48, [[76, 57, 78, 78, 81, 96, 83, 113], [83, 113, 85, 113, 86, 113, 88, 113], [88, 113, 88, 98, 92, 84, 103, 74]]],
-    [0.48, 0.62, [[76, 57, 72, 48, 71, 38, 73, 28], [73, 28, 92, 54, 116, 76, 150, 80]]],
-    [0.62, 0.74, [[150, 80, 176, 82, 198, 94, 208, 103], [208, 103, 211, 107, 210, 109, 207, 109]]]];
-  // Three ways to finish it: a bow, an ankle strap, a round buckle.
-  const TRIMS = [
-    [[0.74, 0.88, [[152, 80, 140, 60, 124, 66, 132, 77], [132, 77, 136, 86, 146, 85, 152, 80], [152, 80, 160, 58, 180, 62, 173, 75], [173, 75, 170, 84, 160, 85, 152, 80]]],
-      [0.88, 1, [[152, 80, 146, 88, 141, 94, 134, 97], [134, 97, 142, 94, 150, 88, 152, 80], [152, 80, 157, 90, 163, 95, 171, 98]]]],
-    [[0.74, 0.9, [[74, 36, 82, 22, 108, 18, 122, 28], [122, 28, 128, 36, 116, 46, 96, 52]]],
-      [0.9, 1, [[116, 24, 122, 22, 128, 26, 127, 32], [127, 32, 124, 37, 116, 35, 115, 29], [115, 29, 115, 26, 116, 24, 116, 24]]]],
-    [[0.74, 0.88, [[148, 79, 146, 70, 156, 66, 163, 70], [163, 70, 170, 75, 168, 86, 160, 87], [160, 87, 152, 88, 148, 84, 148, 79]]],
-      [0.88, 1, [[154, 78, 154, 74, 160, 73, 162, 77], [162, 77, 163, 81, 157, 83, 154, 78]]]]];
-  const SHOE = "M73 28C92 54 116 76 150 80C176 82 198 94 208 103C211 107 210 109 207 109C188 112 164 112 146 107C122 97 104 70 84 64L76 57C72 48 71 38 73 28Z";
-  const HEEL = "M76 57C78 78 81 96 83 113H88C88 98 92 84 103 74C96 69 90 66 84 64Z";
-  const WASH = ["#C4404A", "#C98A3C", "#5B7C99", "#B0597E", "#6E8B62"];
-
-  const curve = (cs) => `M${cs[0][0]} ${cs[0][1]}${cs.map((c) => `C${c.slice(2).join(" ")}`).join("")}`;
-  const cubic = (p, u) => {
-    const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 * v * u * u, d = u * u * u;
-    return [a * p[0] + b * p[2] + c * p[4] + d * p[6], a * p[1] + b * p[3] + c * p[5] + d * p[7]];
+  const INK = "#292929", RED = "#941D24", ID = "dwb-cl-sketch-", LINE = 128, GROUND = 109;
+  // Every piece stands on 0,0. `ink` and then `red` are drawn in this order; `fine`
+  // comes along with the ink; `wash` is the shape that gets a light tint.
+  const HEEL = {
+    w: 84, big: 1, tr: "translate(-85.2 -68.1) scale(.6)", z: 0.6, ox: -85.2, oy: -68.1,
+    ink: ["M84 64C104 70 122 97 146 107C164 112 188 112 207 109", "M76 57C78 78 81 96 83 113L88 113C88 98 92 84 103 74", "M76 57C72 48 71 38 73 28C92 54 116 76 150 80", "M150 80C176 82 198 94 208 103C211 107 210 109 207 109"],
+    red: ["M152 80C140 60 124 66 132 77C136 86 146 85 152 80C160 58 180 62 173 75C170 84 160 85 152 80", "M152 80C146 88 141 94 134 97", "M152 80C157 90 163 95 171 98"],
+    fine: "M73 28C82 30 90 40 98 48C112 62 130 74 150 80M172 88C184 92 194 98 200 104M80 60C81 74 83 90 85 106",
+    wash: "M73 28C92 54 116 76 150 80C176 82 198 94 208 103C211 107 210 109 207 109C188 112 164 112 146 107C122 97 104 70 84 64L76 57C72 48 71 38 73 28Z",
   };
-  // Points along a stroke with their distance, for the pencil's tip.
-  const measure = (cs) => {
+  const PIECES = [
+    { // Handbag
+      w: 60, ink: ["M-24-32C-26-22-28-10-28.500-4C-28.500-1-27 0-24 0C-10 1 10 1 24 0C27 0 28.500-1 28.500-4C28-10 26-22 24-32", "M-24-32C-10-33.500 10-33.500 24-32", "M-13-32.600C-14-60 14-60 13-32.600", "M-24-32C-22-19-9-14 0-14C9-14 22-19 24-32"],
+      red: ["M0-17.500C4.600-17.500 4.600-10.500 0-10.500C-4.600-10.500-4.600-17.500 0-17.500", "M13-32C18-29 18-25 17-21L14.500-12M17-21L17.500-11M17-21L20.500-12.500"],
+      fine: "M-10-32.600C-10.500-55 10.500-55 10-32.600M-26-5C-10-3.500 10-3.500 26-5M-20.500-29C-18-20-8-16.500-4-16.200",
+      wash: "M-24-32C-26-22-28-10-28.500-4C-28.500-1-27 0-24 0C-10 1 10 1 24 0C27 0 28.500-1 28.500-4C28-10 26-22 24-32C10-33.500-10-33.500-24-32Z",
+    },
+    { // Dress
+      w: 54, ink: ["M-7-60C-8.500-56-10-53-10-49C-6-45-2-45 0-48C2-45 6-45 10-49C10-53 8.500-56 7-60", "M-10-49C-10.500-43-8-39-7-35C-9-23-17-11-24-2", "M-24-2C-17 3-10-2-4 0C3 2.500 9-2.500 14-.5C18 1 21 0 24-2", "M10-49C10.500-43 8-39 7-35C9-23 17-11 24-2"],
+      red: ["M-7.200-35.500C-3-34 3-34 7.200-35.500", "M6-34.500C1-41-1-33 6-34.500C12-42 14-33 6-34.500", "M6-34.500C6-29 5-26 3-22M6-34.500C8-29 10-27 12-24"],
+      fine: "M-3.500-33C-5-21-9-10-12-1M1-33C1-21 0-10-1 0M9-20C12-12 15-6 17-1M-6-46C-6-42-5-39-4-36",
+      wash: "M-10-49C-6-45-2-45 0-48C2-45 6-45 10-49C10.500-43 8-39 7-35C9-23 17-11 24-2C21 0 18 1 14-.5C9-2.500 3 2.500-4 0C-10-2-17 3-24-2C-17-11-9-23-7-35C-8-39-10.500-43-10-49Z",
+    },
+    { // Sun hat
+      w: 78, ink: ["M-19-22C-20-40-12-46-3-44.500C0-43.500 3-44 6-45C14-46 20-39 19-22", "M-19-22C-30-19-38-15-37-10C-35-3-17-4 0-4C17-4 35-1 37-9C38-14 30-19 19-22", "M-19-22C-9-16 9-16 19-22"],
+      red: ["M-19.500-28C-9-22 9-22 19.500-28", "M17-21.500C22-27 27-24 17-21.500C21-14 26-17 17-21.500", "M17-21.500C20-15 23-11 28-8"],
+      fine: "M-31-11C-18-7 16-7 31-11M-9-41C-13-38-14-33-14-29M-26-15C-14-11 8-11 20-13",
+      wash: "M-19-22C-20-40-12-46-3-44.500C0-43.500 3-44 6-45C14-46 20-39 19-22C30-19 38-14 37-9C35-1 17-4 0-4C-17-4-35-3-37-10C-38-15-30-19-19-22Z",
+    },
+    { // Perfume
+      w: 46, ink: ["M-12-34C-18-34-20-32-20-27L-20-5C-20-1-18 0-14 0L14 0C18 0 20-1 20-5L20-27C20-32 18-34 12-34L-12-34", "M-5-34L-5-39L5-39L5-34", "M-8-39L-8-53C-8-56 8-56 8-53L8-39L-8-39"],
+      red: ["M-10-24L10-24L10-10L-10-10L-10-24", "M-5-17C-2-20 2-14 5-17"],
+      fine: "M-16-28L-16-6C-16-4-15-3.500-13-3.500L13-3.500C15-3.500 16-4 16-6L16-28M-4-52L-4-42M0-52.500L0-42M4-52L4-42",
+      wash: "M-12-34C-18-34-20-32-20-27L-20-5C-20-1-18 0-14 0L14 0C18 0 20-1 20-5L20-27C20-32 18-34 12-34Z",
+    },
+    { // Sunglasses
+      w: 78, ink: ["M-36-36C-26-39-10-37-5-32C-3-20-10-12-19-12C-29-12-33-22-36-36", "M-5-30C-2-33.500 2-33.500 5-30", "M36-36C26-39 10-37 5-32C3-20 10-12 19-12C29-12 33-22 36-36"],
+      red: ["M-27-31C-26-25-24-21-21-18", "M13-32C13-26 14-21 17-18", "M-36-36C-37-37.500-36-39-34-38.500M36-36C37-37.500 36-39 34-38.500"],
+      fine: "M-32-33C-24-35-12-34-8-30C-7-21-12-15-19-15M32-33C24-35 12-34 8-30C7-21 12-15 19-15",
+      wash: "M-36-36C-26-39-10-37-5-32C-3-20-10-12-19-12C-29-12-33-22-36-36ZM36-36C26-39 10-37 5-32C3-20 10-12 19-12C29-12 33-22 36-36Z",
+    },
+  ];
+
+  // Points along a path (M, C and L, all absolute) with their distance, for the pencil's tip.
+  function measure(d) {
     const pts = [], len = [0];
-    cs.forEach((c) => { for (let i = 0; i <= 16; i++) pts.push(cubic(c, i / 16)); });
+    let cur = null;
+    (d.match(/[MCL][^MCL]*/g) || []).forEach((c) => {
+      const n = c.slice(1).match(/-?\d*\.?\d+/g).map(Number);
+      if (c[0] === "M") { cur = [n[0], n[1]]; pts.push(cur); return; }
+      for (let i = 0; i < n.length; i += c[0] === "C" ? 6 : 2) {
+        const q = c[0] === "C" ? n.slice(i, i + 6) : [...cur, n[i], n[i + 1], n[i], n[i + 1]], a = cur;
+        for (let j = 1; j <= 12; j++) { const u = j / 12, v = 1 - u; pts.push([0, 1].map((m) => v * v * v * a[m] + 3 * v * v * u * q[m] + 3 * v * u * u * q[m + 2] + u * u * u * q[m + 4])); }
+        cur = [q[4], q[5]];
+      }
+    });
     for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
     return { pts, len };
-  };
-  const SHOES = TRIMS.map((trim) => STROKES.concat(trim).map(([a, b, cs], i) => ({ a, b, d: curve(cs), trim: i > 3, ...measure(cs) })));
-  // Every line once; the shoes refer to them, which keeps a frame small.
-  const LINES = `<defs><path id="${ID}ghost" d="${SHOE}M83 113L76 57M88 113Q88 90 103 74"/><path id="${ID}guide" d="M80 12L87 120M58 22C96 66 150 74 222 108M146 116C140 88 164 70 190 82C218 94 222 114 204 118"/><g id="${ID}shade"><path d="M146 107C122 97 104 70 84 64L92 62C110 68 126 92 150 101C170 107 190 106 208 103C211 107 210 109 207 109C188 112 164 112 146 107Z" fill="${INK}" fill-opacity=".22"/><path d="M84 40C98 58 118 74 146 83M168 87C180 89 190 94 197 99" fill="none" stroke="#FFF" stroke-opacity=".6" stroke-width="3.4" stroke-linecap="round"/></g>${SHOES.map((shoe, i) => shoe.map((st, j) => `<path id="${ID}${i}-${j}" d="${st.d}" pathLength="100"/>`).join("")).join("")}</defs>`;
-  const along = (st, q) => {
-    const L = q * st.len[st.len.length - 1], i = Math.max(1, st.len.findIndex((v) => v >= L - 1e-6)), u = (L - st.len[i - 1]) / (st.len[i] - st.len[i - 1] || 1);
-    return [0, 1].map((j) => st.pts[i - 1][j] + (st.pts[i][j] - st.pts[i - 1][j]) * u);
+  }
+  [HEEL, ...PIECES].forEach((o, n) => {
+    o.id = ID + n;
+    o.lines = [...o.ink.map((d) => ({ d })), ...o.red.map((d) => ({ d, red: true }))].map((l) => ({ ...l, ...measure(l.d) }));
+    const total = o.lines.reduce((a, l) => a + l.len[l.len.length - 1], 0);
+    let at = 0;
+    o.lines.forEach((l) => { l.a = at / total; at += l.len[l.len.length - 1]; l.b = at / total; });
+  });
+  const tipOf = (o, l, q) => {
+    const L = q * l.len[l.len.length - 1], i = Math.max(1, l.len.findIndex((v) => v >= L - 1e-6)), u = (L - l.len[i - 1]) / (l.len[i] - l.len[i - 1] || 1), z = o.z || 1;
+    return [0, 1].map((m) => (l.pts[i - 1][m] + (l.pts[i][m] - l.pts[i - 1][m]) * u) * z + ((m ? o.oy : o.ox) || 0));
   };
 
   window.DiscountWidgets.bar.scene("cl-sketch", {
     fonts: "https://fonts.googleapis.com/css2?family=Jost:wght@500&display=swap",
-    look: { ink: INK, accent: RED, paper: "#FFFDF9", font: "'Jost','Century Gothic',system-ui,sans-serif", weight: 500, size: 18.5, wide: 0.53 },
-    layout: (W) => ({ from: 36, to: W - 74 }),
+    look: { ink: INK, accent: RED, paper: "#FFFFFF", font: "'Jost','Century Gothic',system-ui,sans-serif", weight: 500, size: 18.5, wide: 0.53 },
+    layout: (W) => ({ from: 26, to: W - 62 }),
 
-    // A page of a ring-bound sketchbook.
-    back(s) {
-      const { W, H } = s;
-      let coil = "";
-      for (let y = 13; y < H; y += 17.5) coil += `<circle cx="13" cy="${y}" r="2.6" fill="#D8D0C5"/><path d="M13 ${y}C8 ${y - 6} 2 ${y - 5} -3 ${y - 2}" fill="none" stroke="#6F6A64" stroke-width="2.2" stroke-linecap="round"/><path d="M12 ${y - 1.4}C8 ${y - 6} 3 ${y - 5.4} -2 ${y - 3}" fill="none" stroke="#FFF" stroke-opacity=".6" stroke-width=".7"/>`;
-      return `<defs><pattern id="${ID}grid" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".7" fill="#CFC6BA"/></pattern><linearGradient id="${ID}page" x1="0" x2="1"><stop offset="0" stop-color="#EFE8DD"/><stop offset=".07" stop-color="#FFFDF9"/><stop offset="1" stop-color="#FCF8F1"/></linearGradient></defs>
-<rect width="${W}" height="${H}" fill="url(#${ID}page)"/><rect x="24" y="44" width="${W - 24}" height="98" fill="url(#${ID}grid)"/>${coil}`;
-    },
+    back: (s) => `<rect width="${s.W}" height="${s.H}" fill="#FFF"/><rect x=".5" y=".5" width="${s.W - 1}" height="${s.H - 1}" rx="13.500" fill="none" stroke="#E8E4DF"/>`,
 
     draw(s, k) {
-      const { f, clamp } = k, { W, t, p } = s;
-      const sizes = s.tiers.map((q, i) => {
-        const prev = i ? s.tiers[i - 1].x : s.from - 8, next = q.last ? 200 : s.tiers[i + 1].x - q.x;
-        return Math.min(q.last ? 0.76 : 0.64, (Math.min(q.x - prev, next) * 0.94) / 138);
-      });
-      let tip = null, shoes = "", marks = "";
+      const { f, clamp } = k, { W, t } = s, n = s.tiers.length;
+      const wave = (a, b) => { const p = []; for (let q = a; q < b; q += 16) p.push([q, LINE + Math.sin(q * 0.06) * 0.8]); p.push([b, LINE + Math.sin(b * 0.06) * 0.8]); return k.smooth(p); };
+      let art = "", marks = "", tip = null, last = null;
       s.tiers.forEach((q, i) => {
-        const z = sizes[i], ox = q.x - 142 * z, oy = GROUND - 113.5 * z, prev = i ? s.tiers[i - 1].x : s.from;
-        // The shoe is drawn over the last stretch before its discount.
-        const start = Math.max(prev + (i ? 4 : 0), q.x - Math.max(120 * z, (q.x - prev) * 0.72));
-        const done = q.reached ? 1 : clamp((s.x - start) / (q.x - start)), kind = i % 3, wash = q.last ? RED : WASH[i % WASH.length];
-        const lw = 1.25 / z, tone = q.reached ? k.ease(q.age / 700) : 0;
-        let o = `<use href="#${ID}ghost" fill="none" stroke="#B3A999" stroke-width="${f(1 / z)}" stroke-dasharray="${f(3 / z)} ${f(2.6 / z)}"/>`;
-        // Construction lines, as on the card.
-        o += `<use href="#${ID}guide" fill="none" stroke="#DDD6CC" stroke-width="${f(0.6 / z)}"/>`;
-        if (tone > 0) o += `<g opacity="${tone.toFixed(2)}"><path d="${SHOE}${HEEL}" fill="${wash}" fill-opacity="${q.last ? 0.85 : 0.55}" transform="translate(${f(2.2 * (1 - tone) + 1.6)} 1.4)"/><use href="#${ID}shade"/></g>`;
-        SHOES[kind].forEach((st, j) => {
-          const d = clamp((done - st.a) / (st.b - st.a));
+        const o = q.last ? HEEL : PIECES[i % PIECES.length], prev = i ? s.tiers[i - 1].x : s.from;
+        const room = Math.min(q.x - prev, q.last ? 200 : s.tiers[i + 1].x - q.x), z = Math.min(1, (room * 0.94) / (n > 3 ? 78 : o.w));
+        // The piece is drawn on the whole way to its discount; the first bit is for moving over.
+        const done = q.reached ? 1 : clamp(((s.x - prev) / (q.x - prev) - 0.06) / 0.92), tone = q.reached ? k.ease(q.age / 700) : 0, w = 1.2 / z / (o.z || 1);
+        const ghost = o.lines.map((l) => l.d).join("");
+        let a = q.reached ? "" : `<path d="${ghost}" stroke="#D9D4CD" stroke-width="${f(w * 0.8)}"/>`;
+        if (tone) a += `<path d="${o.wash}" fill="${RED}" fill-opacity="${(tone * (q.last ? 0.2 : 0.11)).toFixed(3)}" stroke="none" transform="translate(${f(1.6 / (o.z || 1))} ${f(1 / (o.z || 1))})"/>`;
+        o.lines.forEach((l) => {
+          const d = clamp((done - l.a) / (l.b - l.a));
           if (d <= 0) return;
-          const dash = d < 1 ? ` stroke-dasharray="${f(d * 100)} 300"` : "", c = st.trim ? (q.last && tone > 0.5 ? "#5E0F15" : wash) : INK;
-          const line = `<use href="#${ID}${kind}-${j}"`;
-          o += `${line} fill="${st.trim && tone > 0.5 ? "#FFFDF9" : "none"}" fill-opacity=".7" stroke="${c}" stroke-width="${f(lw)}"${dash}/>${line} fill="none" stroke="${c}" stroke-opacity=".45" stroke-width="${f(lw * 0.45)}" transform="translate(1.6 -1.4)"${dash}/>`;
-          if (d < 1 && !tip) { const a = along(st, d); tip = [ox + a[0] * z, oy + a[1] * z]; }
+          const c = l.red ? RED : INK, dash = d < 1 ? ` pathLength="100" stroke-dasharray="${f(d * 100)} 300"` : "";
+          a += `<path d="${l.d}" stroke="${c}" stroke-width="${f(w)}"${dash}/><path d="${l.d}" stroke="${c}" stroke-opacity=".4" stroke-width="${f(w * 0.45)}" transform="translate(${f(w * 0.8)} ${f(-w * 0.7)})"${dash}/>`;
+          if (d < 1 && !tip) { const e = tipOf(o, l, d); tip = [q.x + e[0] * z, GROUND + e[1] * z]; }
         });
-        if (!tip && !q.reached && done > 0) tip = [ox + 84 * z, oy + 64 * z];
-        // Where the pencil has to be when it starts on this shoe and when it leaves it.
-        q.sx = start; q.first = [ox + 84 * z, oy + 64 * z];
-        shoes += `<g transform="translate(${f(ox)} ${f(oy)}) scale(${z.toFixed(3)})" stroke-linecap="round" stroke-linejoin="round">${o}</g>`;
+        const fine = clamp((done - 0.6) / 0.35);
+        if (fine > 0) a += `<path d="${o.fine}" stroke="${INK}" stroke-opacity="${(0.5 * fine).toFixed(2)}" stroke-width="${f(w * 0.5)}"/>`;
+        // Between two pieces the pencil moves over in a small arc.
+        const first = tipOf(o, o.lines[0], 0), start = [q.x + first[0] * z, GROUND + first[1] * z];
+        if (!q.reached && done <= 0 && !tip && (i === 0 || s.tiers[i - 1].reached)) {
+          const m = k.ease((s.x - prev) / (0.06 * (q.x - prev))), b = last || start;
+          tip = [k.lerp(b[0], start[0], m), k.lerp(b[1], start[1], m) - 8 * Math.sin(Math.PI * m)];
+        }
+        const end = tipOf(o, o.lines[o.lines.length - 1], 1);
+        last = [q.x + end[0] * z, GROUND + end[1] * z];
+        const pop = 1 + (q.pop - 1) * 0.35;
+        art += `<path d="M${f(q.x - 40 * z)} ${GROUND + 0.8}H${f(q.x + 42 * z)}" stroke="#DAD6D1" stroke-width=".7"/><g transform="translate(${f(q.x)} ${GROUND}) scale(${(z * pop).toFixed(3)})">${o.tr ? `<g transform="${o.tr}">${a}</g>` : a}</g>`;
 
-        const r = Math.min(q.last ? 12 : 11, 26 * z) * q.pop, mx = ox + 178 * z, my = Math.min(oy + 44 * z, GROUND - 76 * z), ink = q.reached ? "#FFF" : "#6B665F";
-        marks += `<g transform="translate(${f(mx)} ${f(my)}) scale(${(r / 11).toFixed(3)}) rotate(-6)"><path d="M-10.6 1.4C-11.4-6-5-11.4 1-10.8C7.6-10.4 11.4-5 10.8 1C10.2 7.4 4.6 11.2-1.2 10.8C-7 10.4-10.8 6.4-10.6 1.4Z" fill="${q.reached ? RED : "#FFFDF9"}" stroke="${q.reached ? RED : "#8C857B"}" stroke-width="1.3"/><path d="M-11.4-1C-11-8-3-12.6 3-11.4C9-10 12.4-4 11 2.6C9.6 8.6 3 12.4-3 11.2" fill="none" stroke="${q.reached ? RED : "#8C857B"}" stroke-opacity=".7" stroke-width=".9" stroke-linecap="round"/><g transform="scale(${q.truck ? 0.6 : 0.68})">${q.truck ? k.truck(ink, 2.2) : k.percent(ink, 2.4)}</g></g>`;
+        const r = Math.min(1, room / 27) * q.pop, c = q.reached ? "#FFF" : "#6B665F";
+        marks += `<g transform="translate(${f(q.x)} ${LINE}) scale(${r.toFixed(3)})"><circle r="10.500" fill="${q.reached ? RED : "#FFF"}" stroke="${q.reached ? RED : "#A9A39B"}" stroke-width="1.100"/><g transform="scale(${q.truck ? 0.54 : 0.6})">${q.truck ? k.truck(c, 2.2) : k.percent(c, 2.4)}</g></g>`;
       });
 
-      // The ground line grows with the pencil; between two shoes the pencil draws it.
-      const wob = (q) => GROUND + Math.sin(q * 0.09) * 0.7 + Math.sin(q * 0.031) * 0.6;
-      let ground = "", faint = "";
-      for (let q = s.from - 10; q <= W - 12; q += 14) { const c = `${q <= s.from - 10 ? "M" : "L"}${f(q)} ${f(wob(q))}`; faint += c; if (q < s.x) ground += c; }
-      if (ground) ground += `L${f(s.x)} ${f(wob(s.x))}`;
-      const next = s.tiers.find((q) => !q.reached);
-      if (!tip || (next && s.x < next.sx)) {
-        const from = [s.x, wob(s.x)];
-        const lift = next ? k.ease((s.x - (next.sx - 12)) / 12) : 0;
-        tip = next ? [k.lerp(from[0], next.first[0], lift), k.lerp(from[1], next.first[1], lift) - 6 * Math.sin(Math.PI * lift)] : from;
+      const line = `<path d="${wave(16, W - 16)}" stroke="#DAD6D1" stroke-width="1.200"/>${s.x > s.from || s.maxed ? `<path d="${wave(16, s.maxed ? W - 16 : s.x)}" stroke="${RED}" stroke-width="2"/>` : ""}`;
+      // The pencil lifts off when all is drawn.
+      const away = s.maxed ? k.ease((s.top ? s.burst.age : 1e9) / 600) : 0;
+      let pencil = "";
+      if (away < 0.98) {
+        const [px, py] = tip || last, L = 50, y = py - 14 * away - (s.mv > 0.05 ? 0 : 1 + Math.sin(t * 0.0025)), x = px + 10 * away;
+        // It leans to the right, further down when it would touch the heading.
+        const lean = Math.min(80, Math.max(38, Math.acos(clamp((y - 45) / L)) * 57.3)) + s.mv * 2.5 * Math.sin(t * 0.03);
+        pencil = `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(lean)})" stroke="${INK}" stroke-width=".8" opacity="${f(1 - away)}"><path d="M-2.600-9V-45H2.600V-9Z" fill="#FFF"/><path d="M-.9-9V-45" /><path d="M0 0L-2.600-9H2.600Z" fill="#EBDCC6"/><path d="M0 0L-.9-3H.9Z" fill="${INK}"/><path d="M-2.600-45V-50H2.600V-45Z" fill="${RED}"/></g>`;
       }
-      // Finished: the pencil stands beside the last shoe, clear of the drawing.
-      const still = Math.sin(t * 0.0021), shake = s.mv * Math.sin(t * 0.05) * 1.2;
-      const L = 64, px = s.maxed ? W - 15 : tip[0], py = s.maxed ? GROUND - 3 + still : tip[1] - (1 - Math.min(1, s.mv * 4)) * (1.5 + still);
-      // It leans to the right as a hand holds it, but stays on the page and off the heading.
-      const lean = Math.max(Math.acos(clamp((py - 46) / L)) * 57.3, Math.min(s.maxed ? 5 : 52, Math.asin(clamp((W - 9 - px) / L)) * 57.3)) + shake;
-      const pencil = `<path d="M${f(px + 2)} ${f(py + 2)}l${f(Math.sin(lean / 57.3) * L + 9)} ${f(-Math.cos(lean / 57.3) * L * 0.72)}" stroke="#7A6A55" stroke-opacity=".16" stroke-width="8" stroke-linecap="round"/><g transform="translate(${f(px)} ${f(py)}) rotate(${f(lean)})" stroke-linejoin="round"><path d="M-4.2-13V-54H4.2V-13L2.8-11.6L1.4-13L0-11.6L-1.4-13L-2.8-11.6Z" fill="#F2C14E" stroke="${INK}" stroke-width="1"/><path d="M1.4-13V-54H4.2V-13L2.8-11.6Z" fill="#C98F22" fill-opacity=".75"/><path d="M-1.4-14V-54" stroke="#FFF" stroke-opacity=".75" stroke-width="1.3"/><path d="M0 0L-4.2-13L-2.8-11.6L-1.4-13L0-11.6L1.4-13L2.8-11.6L4.2-13Z" fill="#EBDCC6" stroke="${INK}" stroke-width=".9"/><path d="M0 0L-1.4-4.4H1.4Z" fill="${INK}"/><path d="M-4.2-54V-58.5H4.2V-54Z" fill="#C9C4BC" stroke="${INK}" stroke-width=".9"/><path d="M-4.2-58.5V-62Q-4.2-65 0-65T4.2-62V-58.5Z" fill="${RED}" stroke="${INK}" stroke-width=".9"/></g>`;
-      return `${LINES}<path d="${faint}" fill="none" stroke="#DDD6CC" stroke-width=".9"/><path d="${ground}" fill="none" stroke="${INK}" stroke-width="1.3" stroke-linecap="round"/><path d="${ground}" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width=".8" transform="translate(2 1.6)"/>${shoes}${pencil}${marks}
-${k.confetti(s, s.to, 70, [RED, "#F2C14E", "#5B7C99", "#E3A0A4", INK])}`;
+      let stars = "";
+      if (s.maxed) [[-30, -58, 1], [38, -40, 0.7], [26, -52, 0.5]].forEach((q, i) => {
+        stars += `<path d="M0-6Q.7-.7 6 0Q.7.7 0 6Q-.7.7-6 0Q-.7-.7 0-6Z" fill="#E0A93B" transform="translate(${f(s.to + q[0] + 14)} ${GROUND + q[1]}) scale(${(q[2] * (0.75 + 0.35 * Math.sin(t * 0.004 + i * 2.1))).toFixed(2)})"/>`;
+      });
+      return `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${line}${art}${marks}${pencil}</g>${stars}${k.confetti(s, s.to, 70, [RED, "#E0A93B", "#E3A0A4", INK, "#E8E4DF"])}`;
     },
   });
 })();

@@ -140,15 +140,13 @@
   const starting = (label) => (label === SHIPPING ? SHIPPING_START : label);
 
   function heading(s, look) {
-    const age = s.burst ? s.burst.age : 1e9;
-    const got = s.maxed || (s.burst && age < 2400 && s.current);
+    const { got, reward, sum } = DW.words(s), age = s.burst ? s.burst.age : 1e9;
     const pop = got && age < 520 ? 1 + 0.12 * Math.sin((Math.PI * age) / 520) : 1;
     const accent = s.nobg ? look.nobgAccent || look.accent : look.accent;
-    const label = starting(got ? s.current.label : s.next.label), sum = got ? "" : s.money(s.remaining);
-    const chars = size(label) + 4 + (got ? 9 : 14 + sum.length);
+    const chars = size(reward) + 4 + (got ? 14 : 14 + sum.length);
     const px = Math.min(look.size || 18, (s.W - 28) / (chars * (look.wide || 0.55)));
     const strong = (x) => `<b style="color:${accent}">${x}</b>`;
-    return `<div class="dwb-t" style="font-size:${px.toFixed(1)}px${pop !== 1 ? `;transform:scale(${pop.toFixed(3)})` : ""}"><span>${got ? strong(`${k.esc(label)} off`) + " is yours" : `${k.esc(label)} off is just ${strong(k.esc(sum))} away`}</span></div>`;
+    return `<div class="dwb-t" style="font-size:${px.toFixed(1)}px${pop !== 1 ? `;transform:scale(${pop.toFixed(3)})` : ""}"><span>${got ? `Add more with ${strong(`${k.esc(reward)} off`)}` : `${k.esc(reward)} off is just ${strong(k.esc(sum))} away`}</span></div>`;
   }
 
   // Reward and amount under every mark. Where they don't fit next to each other,
@@ -260,7 +258,7 @@
       const p = ctx.progressFor(target);
       const text = p.next
         ? `${p.current ? DW.rewardText(p.current.label) + " unlocked. " : ""}${ctx.money(p.remaining, 2)} more for ${DW.rewardText(p.next.label)}.`
-        : `${DW.rewardText(p.current.label)} unlocked. Best price.`;
+        : `${DW.rewardText(p.current.label)} unlocked. Add more with it.`;
       if (text !== said) sr.textContent = said = text;
     }
     function tick(now) {

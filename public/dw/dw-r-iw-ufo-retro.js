@@ -11,7 +11,7 @@
   const NAME = "iw-ufo-retro";
   const ACC = "#1A1718";
   const SKY = "#E5615A";
-  const SUB = "Higher per tier", VERB = "higher", MAXTXT = "Beamed up! Best price";
+  const SUB = "Higher per tier";
   const SPARK = [ACC, "#FFC93C", "#23243A"];
 
   // The scene inside the print filter (shared by the card and the mini badge).
@@ -50,16 +50,15 @@
 [data-dw-root][data-nobg] .dwa-${NAME} .dwa-land{clip-path:url(#dwa-${NAME}-land)}
 /* Text on the painted card; without it, dark. */
 .dwa-${NAME} :is(.dwa-lbl,.dwa-foot){color:${BG}}
-.dwa-${NAME} .dwa-foot :is(b,.dwa-max){color:#FFB3A6}
+.dwa-${NAME} .dwa-foot b{color:#FFB3A6}
 [data-dw-root][data-nobg] .dwa-${NAME} :is(.dwa-card,.dwa-lbl:not(.is-cur),.dwa-foot){color:${INK}}
-[data-dw-root][data-nobg] .dwa-${NAME} .dwa-foot :is(b,.dwa-max){color:${ACC}}
+[data-dw-root][data-nobg] .dwa-${NAME} .dwa-foot b{color:${ACC}}
 .dwa-${NAME} .dwa-sub{opacity:.9}
 [data-dw-root][data-nobg] .dwa-${NAME} .dwa-lbl.is-cur{color:${BG};background:${ACC}}
 .dwa-${NAME} .dwa-lbl{position:absolute;top:180px;min-width:30px;padding:0 2px;box-sizing:border-box;text-align:center;white-space:nowrap;font-family:${FR};font-weight:700;font-size:12px;line-height:18px;transform-origin:center}
 .dwa-${NAME} .dwa-lbl.is-cur{color:${ACC};background:#EDE3CE;border-radius:9px}
 .dwa-${NAME} .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-${NAME} .dwa-big{font-family:${FR};font-weight:700;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-${NAME} .dwa-max{font-family:${FR};font-weight:700;font-size:16px;line-height:1.1}
 .dwa-${NAME} .dwa-mbadge{position:relative;width:84px;height:84px;flex:none;color:${INK}}
 .dwa-${NAME} .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-${NAME} .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
@@ -151,9 +150,7 @@
 
     const headScale = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
     const headText = s.current ? s.current.label + " off" : "Unlock " + s.tiers[0].label + " off";
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">${VERB} at <b>${esc(s.next.label)}</b></span>`
-      : `<span class="dwa-max">${MAXTXT}</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:11px;line-height:1.4"', 'class="dwa-big"');
 
     return `<div class="dwa-card dwa-clear">${layer(`${DEFS}<g class="dwa-land"><rect x="-40" y="-190" width="292" height="500" fill="${SKY}"/>
 <ellipse cx="30" cy="20" rx="110" ry="70" fill="url(#${ID}cl)"/><ellipse cx="190" cy="120" rx="90" ry="80" fill="url(#${ID}cl)"/><ellipse cx="40" cy="220" rx="120" ry="60" fill="url(#${ID}cl)"/><path d="M-40 160 C-26 160 -12 158 0 156.500 Q50 149.500 106 154.500 Q160 159.500 212 151.500 C224 149.500 236 151 252 154 V310 H-40 Z" fill="#1A1718"/>

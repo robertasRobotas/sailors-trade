@@ -183,9 +183,7 @@ ${rings}<path d="${hatch}" fill="none" stroke="#B9791C" stroke-opacity="0.55" st
     const nextLbl = nx ? `<span class="dwa-next" style="top:${f(EMPTY - nx.y - 8)}px">${esc(nx.label)}</span>` : "";
     const head = K.isFinal ? 1 + 0.15 * Math.sin(Math.PI * clamp(age / 560)) : 1;
     const confetti = confettiAt(s, 10, 216, 90, 60, COLS.concat([PAPER]));
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span class="dwa-small">to reach <b style="color:${RED}">${esc(s.next.label)} off</b></span>`
-      : `<span class="dwa-big" style="font-size:17px;line-height:1.05;color:${RED}">Jar is full. Maxed out</span><span class="dwa-small" style="font-size:11px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'class="dwa-small"', 'class="dwa-big"', `style="color:${RED}"`);
 
     return `<div class="dwa-card dwa-clear">${layer(`${BACKDROP}${stream}${hive}${K.jar}${bees}`)}
 <div class="dwa-confetti">${confetti}</div>

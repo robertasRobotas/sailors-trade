@@ -26,7 +26,6 @@
 .dwa-bs-cof-pour .dwa-lbl{position:absolute;top:180px;box-sizing:border-box;padding:0 2px;white-space:nowrap;text-align:center;font-family:${HF};font-weight:400;font-size:12px;line-height:18px;transform-origin:center}
 .dwa-bs-cof-pour .dwa-foot{position:relative;height:40px;display:flex;flex-direction:column;justify-content:center;padding:0 2px}
 .dwa-bs-cof-pour .dwa-big{font-family:${HF};font-weight:700;font-size:19px;line-height:1.05;font-variant-numeric:tabular-nums}
-.dwa-bs-cof-pour .dwa-max{font-family:${HF};font-weight:700;font-size:16px;line-height:1.1;color:#8A4318}
 .dwa-bs-cof-pour .dwa-mbadge{position:relative;width:84px;height:84px;flex:none}
 .dwa-bs-cof-pour .dwa-mbadge>svg{position:absolute;left:0;top:0;overflow:visible}
 .dwa-bs-cof-pour .dwa-mconf{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
@@ -197,9 +196,7 @@
 
     const confetti = confettiAt(s, k, 10, 224, 60, 55, [ACC, "#FFC93C", INK, "#7FC8F8", "#F0508A"]);
     const head = b && age < 520 ? 1 + 0.18 * Math.sin(Math.PI * (age / 520)) : 1;
-    const foot = s.next
-      ? `<span class="dwa-big">${esc(s.money(s.remaining))} more</span><span style="font-size:11px;line-height:1.4">fuller at <b style="color:#8A4318">${esc(s.next.label)}</b></span>`
-      : `<span class="dwa-max">Fresh cup! Best price</span><span style="font-size:10px;line-height:1.5">best price unlocked</span>`;
+    const foot = k.pitch(s, 'style="font-size:11px;line-height:1.4"', 'class="dwa-big"', 'style="color:#8A4318"');
 
     return `<div class="dwa-card dwa-clear">${SCENE}
 <div class="dwa-confetti">${confetti}</div>
